@@ -27,10 +27,19 @@ const schema = new mongoose.Schema(
     },
     message: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
-      minlength: 1,
       maxlength: 2000,
+    },
+    attachmentUrl: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    attachmentType: {
+      type: String,
+      enum: ["", "image"],
+      default: "",
     },
     readAt: {
       type: Date,

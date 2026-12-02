@@ -37,6 +37,7 @@ const phoneOtpSchema = new mongoose.Schema(
         "provider-registration",
         "driver-registration",
         "student-registration",
+        "owner-registration",
         "login",
         "customer-login",
         "provider-login",

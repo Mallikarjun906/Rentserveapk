@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const ServiceProvider = require("../models/ServiceProvider");
 const ProviderApplication = require("../models/ProviderApplication");
 const ServiceListing = require("../models/ServiceListing");
+const Review = require("../models/Review");
 const User = require("../models/User");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
@@ -71,24 +72,57 @@ const listPublicProviders = asyncHandler(async (req, res) => {
     ProviderApplication.countDocuments(filter)
   ]);
 
-  const items = applications.map(app => ({
-    id: app._id,
-    _id: app._id,
-    userId: app.userId?._id || app.userId,
-    name: app.fullName || app.userId?.name || "Professional Provider",
-    trade: app.category || "Service",
-    category: app.category || "Service",
-    area: app.city || app.address || app.userId?.location || "Bagalkot",
-    rating: 4.8,
-    reviews: 1,
-    price: app.price || "₹350",
-    rate: app.price || "₹350",
-    rateUnit: "/visit",
-    photo: app.profileImage?.url || app.userId?.profileImage?.url,
-    phone: app.phone || app.userId?.phone,
-    isAvailable: app.userId?.isOnline !== false,
-    experience: app.experience || "2+ years"
-  }));
+  const userIds = applications.map((app) => app.userId?._id || app.userId).filter(Boolean);
+  const listings = await ServiceListing.find({ providerId: { $in: userIds } }).select("_id providerId priceRange").lean();
+  const listingIds = listings.map((l) => l._id);
+  const reviewStats = listingIds.length
+    ? await Review.aggregate([
+        { $match: { listingId: { $in: listingIds }, listingType: "service" } },
+        { $group: { _id: "$listingId", avgRating: { $avg: "$rating" }, count: { $sum: 1 } } }
+      ])
+    : [];
+  const reviewByListing = new Map(reviewStats.map((r) => [r._id.toString(), r]));
+  const statsByProvider = new Map();
+  const minPriceByProvider = new Map();
+  for (const l of listings) {
+    const pid = l.providerId?.toString();
+    if (!pid) continue;
+    if (l.priceRange?.min != null) {
+      const prev = minPriceByProvider.get(pid);
+      if (prev === undefined || l.priceRange.min < prev) minPriceByProvider.set(pid, l.priceRange.min);
+    }
+    const stat = reviewByListing.get(l._id.toString());
+    if (stat) {
+      const cur = statsByProvider.get(pid) || { totalScore: 0, count: 0 };
+      cur.totalScore += stat.avgRating * stat.count;
+      cur.count += stat.count;
+      statsByProvider.set(pid, cur);
+    }
+  }
+
+  const items = applications.map(app => {
+    const pid = (app.userId?._id || app.userId)?.toString();
+    const agg = pid ? statsByProvider.get(pid) : null;
+    const minPrice = pid ? minPriceByProvider.get(pid) : undefined;
+    return {
+      id: app._id,
+      _id: app._id,
+      userId: app.userId?._id || app.userId,
+      name: app.fullName || app.userId?.name || "Professional Provider",
+      trade: app.category || "Service",
+      category: app.category || "Service",
+      area: app.city || app.address || app.userId?.location || "Bagalkot",
+      rating: agg && agg.count > 0 ? Number((agg.totalScore / agg.count).toFixed(1)) : null,
+      reviews: agg ? agg.count : 0,
+      price: app.price || (minPrice != null ? `₹${minPrice}` : ""),
+      rate: app.price || (minPrice != null ? `₹${minPrice}` : ""),
+      rateUnit: "/visit",
+      photo: app.profileImage?.url || app.userId?.profileImage?.url || "",
+      phone: app.phone || app.userId?.phone || "",
+      isAvailable: app.userId?.isOnline !== false,
+      experience: app.experience || ""
+    };
+  });
 
   res.json(new ApiResponse(200, { items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }));
 });
@@ -129,6 +163,15 @@ const getPublicProviderById = asyncHandler(async (req, res) => {
 
   const userId = user?._id || user || app?.userId;
   const services = await ServiceListing.find({ providerId: userId, status: "published" }).lean();
+  const sIds = services.map((s) => s._id);
+  const reviewAgg = sIds.length
+    ? await Review.aggregate([
+        { $match: { listingId: { $in: sIds }, listingType: "service" } },
+        { $group: { _id: null, avgRating: { $avg: "$rating" }, count: { $sum: 1 } } }
+      ])
+    : [];
+  const realRating = reviewAgg[0]?.count ? Number(reviewAgg[0].avgRating.toFixed(1)) : null;
+  const realReviewsCount = reviewAgg[0]?.count || 0;
 
   const formatted = {
     id: app?._id || id,
@@ -142,23 +185,23 @@ const getPublicProviderById = asyncHandler(async (req, res) => {
     },
     name: app?.fullName || user?.name || "Professional Provider",
     fullName: app?.fullName || user?.name || "Professional Provider",
-    trade: app?.category || "Professional Service",
-    category: app?.category || "Professional Service",
-    bio: profile?.bio || app?.description || "Local verified professional",
-    description: profile?.bio || app?.description || "Local verified professional",
+    trade: app?.category || "Service",
+    category: app?.category || "Service",
+    bio: profile?.bio || app?.description || "",
+    description: profile?.bio || app?.description || "",
     area: app?.city || app?.address || user?.location || "Bagalkot",
     location: app?.city || app?.address || user?.location || "Bagalkot",
-    rating: profile?.rating || 4.8,
-    reviews: profile?.reviewCount || 1,
-    rate: app?.price || (profile?.visitingFee ? `₹${profile.visitingFee}` : "₹350"),
-    priceRange: { min: 350, max: 1200 },
-    payUnit: "visit",
-    rateUnit: "/visit",
-    photo: app?.profileImage?.url || user?.profileImage?.url,
-    phone: app?.phone || user?.phone,
+    rating: realRating,
+    reviews: realReviewsCount,
+    rate: app?.price || (services[0]?.priceRange?.min != null ? `₹${services[0].priceRange.min}` : ""),
+    priceRange: services[0]?.priceRange || null,
+    payUnit: services[0]?.payUnit || "visit",
+    rateUnit: `/${services[0]?.payUnit || "visit"}`,
+    photo: app?.profileImage?.url || user?.profileImage?.url || "",
+    phone: app?.phone || user?.phone || "",
     isAvailable: user?.isOnline !== false,
     availability: user?.isOnline !== false,
-    experience: app?.experience || (profile?.experienceYears ? `${profile.experienceYears} years` : "2+ years"),
+    experience: app?.experience || (profile?.experienceYears ? `${profile.experienceYears} years` : ""),
     services: services || [],
   };
 

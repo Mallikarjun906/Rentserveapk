@@ -98,7 +98,8 @@ const sendOtp = asyncHandler(async (req, res) => {
     rawPurpose === "customer-registration" ||
     rawPurpose === "provider-registration" ||
     rawPurpose === "driver-registration" ||
-    rawPurpose === "student-registration";
+    rawPurpose === "student-registration" ||
+    rawPurpose === "owner-registration";
 
   const existingUser = await User.findOne(buildPhoneQuery(phoneNumber));
 
@@ -275,6 +276,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
   else if (rawPurpose.includes("provider")) sessionPurpose = "provider-registration";
   else if (rawPurpose.includes("driver")) sessionPurpose = "driver-registration";
   else if (rawPurpose.includes("student")) sessionPurpose = "student-registration";
+  else if (rawPurpose.includes("owner")) sessionPurpose = "owner-registration";
   else if (rawPurpose.includes("password") || rawPurpose.includes("reset")) sessionPurpose = "password-reset";
 
   // Create PhoneVerificationSession for registration / login consumption

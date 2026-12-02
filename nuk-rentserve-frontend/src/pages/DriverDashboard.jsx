@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { api, readUser, unwrapItems } from '../services/api';
+import { getSocket } from '../services/socket';
 import TransportChat from '../components/TransportChat.jsx';
 import TransportTripTracker from '../components/TransportTripTracker.jsx';
+import LiveLocationMap from '../components/LiveLocationMap.jsx';
 
 const statusLabel = (val) =>
   ({
@@ -22,7 +24,7 @@ export default function DriverDashboard() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [actionId, setActionId] = useState('');
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(user?.isOnline !== false);
   const [resubmitFile, setResubmitFile] = useState(null);
   const [resubmitDocType, setResubmitDocType] = useState('drivingLicenceDocument');
   const [resubmitting, setResubmitting] = useState(false);
@@ -34,20 +36,30 @@ export default function DriverDashboard() {
     const results = await Promise.allSettled([
       api('providers/me'),
       api('transport-bookings/available'),
-      api('transport-bookings/assigned')
+      api('transport-bookings/assigned'),
+      api('users/me')
     ]);
 
     if (results[0].status === 'fulfilled') setProfile(results[0].value);
     if (results[1].status === 'fulfilled') setAvailableRequests(unwrapItems(results[1].value));
     if (results[2].status === 'fulfilled') setAssignedTrips(unwrapItems(results[2].value));
+    if (results[3].status === 'fulfilled' && results[3].value?.isOnline !== undefined) {
+      setOnline(Boolean(results[3].value.isOnline));
+    }
 
     setLoading(false);
   }, []);
 
   useEffect(() => {
     loadData();
-    const interval = setInterval(loadData, 6000);
-    return () => clearInterval(interval);
+    const interval = setInterval(loadData, 10000);
+    const socket = getSocket();
+    const onNewReq = () => loadData();
+    socket?.on('transport:new_request', onNewReq);
+    return () => {
+      clearInterval(interval);
+      socket?.off('transport:new_request', onNewReq);
+    };
   }, [loadData]);
 
   if (!user || (user.role !== 'driver' && user.role !== 'admin')) {
@@ -57,6 +69,20 @@ export default function DriverDashboard() {
   const appStatus = user.approvalStatus || profile?.verificationStatus || 'pending';
   const isApproved = appStatus === 'approved' || appStatus === 'verified';
   const isRejected = appStatus === 'rejected';
+
+  // Toggle duty status and sync with Socket.IO & backend
+  async function toggleDutyStatus() {
+    const next = !online;
+    try {
+      await api('users/me', { method: 'PATCH', body: { isOnline: next } });
+      const socket = getSocket({ connectIfMissing: false });
+      socket?.emit('driver:toggle_online', { isOnline: next });
+      setOnline(next);
+      setNotice(next ? 'You are now Online and visible to nearby riders.' : 'You are now Offline.');
+    } catch (err) {
+      setError(err.message || 'Could not update duty status.');
+    }
+  }
 
   // Driver shares GPS location for nearby auto/car trip dispatching
   async function shareLocation() {
@@ -68,15 +94,13 @@ export default function DriverDashboard() {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
+          const coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
           await api('transport-bookings/location', {
             method: 'PATCH',
-            body: {
-              locationCoordinates: {
-                latitude: pos.coords.latitude,
-                longitude: pos.coords.longitude
-              }
-            }
+            body: { locationCoordinates: coords }
           });
+          const socket = getSocket({ connectIfMissing: false });
+          socket?.emit('driver:location_update', coords);
           setNotice('GPS location updated successfully! Nearby customers can now match with you.');
           loadData();
         } catch (e) {
@@ -207,7 +231,7 @@ export default function DriverDashboard() {
           <p>
             <button
               className="btn btn-small"
-              onClick={() => setOnline(o => !o)}
+              onClick={toggleDutyStatus}
               style={{ marginTop: '8px' }}
             >
               Toggle to {online ? 'Go Offline' : 'Go Online'}
@@ -221,15 +245,12 @@ export default function DriverDashboard() {
         </article>
       </div>
 
-      {/* GPS Location Share Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', border: '1px solid var(--line)', padding: '16px 20px', borderRadius: '12px', marginBottom: '24px' }}>
-        <div>
-          <b>Live GPS Matching</b>
-          <p className="muted" style={{ margin: 0, fontSize: '13px' }}>Broadcast current location to receive nearest auto & car requests.</p>
-        </div>
-        <button className="btn btn-small" onClick={shareLocation} disabled={!isApproved}>
-          Update GPS Location
-        </button>
+      {/* Interactive Live GPS Sharing & Map */}
+      <div style={{ marginBottom: '24px' }}>
+        <LiveLocationMap
+          enabled={isApproved}
+          title="Driver Live Location & Dispatch Map"
+        />
       </div>
 
       {/* Available Trip Requests */}
@@ -269,7 +290,7 @@ export default function DriverDashboard() {
                 <button
                   className="btn btn-outline"
                   disabled={actionId === req._id}
-                  onClick={() => handleTripAction(req._id, 'declined')}
+                  onClick={() => handleTripAction(req._id, 'rejected')}
                 >
                   Decline
                 </button>

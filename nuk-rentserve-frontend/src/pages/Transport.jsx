@@ -1,44 +1,100 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { api, readUser, unwrapItems } from '../services/api';
-import TransportChat from '../components/TransportChat.jsx';
-import TransportMapPicker from '../components/TransportMapPicker.jsx';
-import TransportTripTracker from '../components/TransportTripTracker.jsx';
+import { Link } from 'react-router-dom';
+import { Smartphone, Download, ShieldCheck, ArrowRight, Truck } from 'lucide-react';
+import { readUser } from '../services/api';
 
-const types = [
-  { id: 'auto', tag: 'AUTO', title: 'ಆಟೋ ರಿಕ್ಷಾ', en: 'Auto rickshaw', desc: 'ಸ್ಥಳೀಯ ಪ್ರಯಾಣ ಮತ್ತು ದಿನನಿತ್ಯದ ಓಡಾಟ.', image: 'https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=900&q=82' },
-  { id: 'car', tag: 'CAR', title: 'ಪ್ರಯಾಣಿಕರ ಕಾರು', en: 'Passenger car', desc: 'ನಗರದೊಳಗೆ ಅಥವಾ ಹೊರ ಊರಿಗೆ ಪ್ರಯಾಣ.', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=82' },
-  { id: 'goods-van', tag: 'VAN', title: 'ಸರಕು ವಾಹನ', en: 'Goods van', desc: 'ಮನೆ ಬದಲಾವಣೆ, ಸರಕು ಸಾಗಣೆ ಮತ್ತು ಡೆಲಿವರಿ.', image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=82' }
-];
+const CONFIGURED_DOWNLOAD_URL = (import.meta.env.VITE_APP_DOWNLOAD_URL || '').trim();
+const hasExternalDownload =
+  /^https?:\/\//i.test(CONFIGURED_DOWNLOAD_URL) &&
+  !CONFIGURED_DOWNLOAD_URL.includes('/download-app');
+
 export default function Transport() {
-  const user = readUser(); const navigate = useNavigate();
-  const [type, setType] = useState(''); const [pickup, setPickup] = useState(''); const [destination, setDestination] = useState(''); const [destinationCoordinates, setDestinationCoordinates] = useState(null); const [mapMode, setMapMode] = useState('pickup'); const [date, setDate] = useState(''); const [notes, setNotes] = useState(''); const [pickupCoordinates, setPickupCoordinates] = useState(null); const [locationNotice, setLocationNotice] = useState('');
-  const [assignedBookings, setAssignedBookings] = useState([]); const [message, setMessage] = useState(''); const [messageType, setMessageType] = useState('notice'); const [busy, setBusy] = useState(false); const [bookings, setBookings] = useState([]); const [loadingBookings, setLoadingBookings] = useState(false);
-  async function loadAssigned() { if (!user || user.role !== 'provider') return; try { setAssignedBookings(unwrapItems(await api('transport-bookings/assigned'))); } catch (e) { setMessage(e.message); setMessageType('notice error'); } }
-  async function loadBookings() { if (!user || !['customer','owner'].includes(user.role)) return; setLoadingBookings(true); try { setBookings(unwrapItems(await api('transport-bookings/mine'))); } catch (e) { setMessage(e.message); setMessageType('notice error'); } finally { setLoadingBookings(false); } }
-  useEffect(() => { loadBookings(); loadAssigned(); if (!user) return; const timer = window.setInterval(() => { loadBookings(); loadAssigned(); }, 5000); return () => window.clearInterval(timer); }, []);
-  function selectMapLocation(which, coordinates, label) { if (which === 'pickup') { setPickupCoordinates(coordinates); setPickup(label); setLocationNotice('Pickup selected on map.'); } else { setDestinationCoordinates(coordinates); setDestination(label); setLocationNotice('Destination selected on map.'); } }
-  async function submit(e) {
-    e.preventDefault(); setMessage('');
-    if (!user) { sessionStorage.setItem('nuk_pending_transport_request', JSON.stringify({ vehicleType: type, pickup, destination, scheduledAt: date, details: notes })); navigate('/login', { state: { from: '/transport' } }); return; }
-    if (!['customer','owner'].includes(user.role)) { setMessage('Only customer accounts can submit transport requests.'); setMessageType('notice error'); return; }
-    setBusy(true);
-    try {
-      const result = await api('transport-bookings', { method: 'POST', body: { vehicleType: type, pickup: pickup.trim(), destination: destination.trim(), scheduledAt: new Date(date).toISOString(), details: notes.trim(), ...(pickupCoordinates ? { pickupCoordinates } : {}), ...(destinationCoordinates ? { destinationCoordinates } : {}) } });
-      setMessage(result?.message || 'Your transport request has been saved.'); setMessageType('notice success'); setPickup(''); setDestination(''); setDate(''); setNotes(''); setPickupCoordinates(null); setDestinationCoordinates(null); setMapMode('pickup'); setLocationNotice(''); await loadBookings();
-    } catch (err) { setMessage(err.message); setMessageType('notice error'); }
-    finally { setBusy(false); }
-  }
-  async function cancel(id) { try { await api(`transport-bookings/${id}/status`, { method: 'PATCH', body: { status: 'cancelled' } }); await loadBookings(); } catch (e) { setMessage(e.message); setMessageType('notice error'); } }
-  return <>
-    <section className="transport-hero transport-heritage-hero"><img src="/assets/images/hampi-karnataka.webp" alt="ಹಂಪಿಯ ವಿಜಯನಗರ ಕಾಲದ ದೇವಾಲಯದ ವಾಸ್ತುಶಿಲ್ಪ" className="transport-hero-image"/><div className="transport-hero-overlay"/><div className="wrap transport-hero-content"><span className="pill">ಕರ್ನಾಟಕದಾದ್ಯಂತ · KARNATAKA-WIDE</span><h1>ನಿಮ್ಮ ಪ್ರಯಾಣ.<br/><em>ನಮ್ಮ ಊರಿನ ಸಂಪರ್ಕ.</em></h1><p>Choose an auto, passenger car or goods vehicle and send a real request to approved matching providers.</p><a className="btn" href="#transport-request">ವಿನಂತಿ ಪ್ರಾರಂಭಿಸಿ <span>↘</span></a></div></section>
-    <section className="wrap section transport-page-section"><div className="section-heading"><div><span className="eyebrow">ನಿಮಗೆ ಯಾವ ವಾಹನ ಬೇಕು?</span><h2>Transport for <em>real-life needs.</em></h2></div><p>ನಿಮ್ಮ ಪ್ರಯಾಣ ಅಥವಾ ಸರಕು ಸಾಗಣೆಗೆ ಸರಿಯಾದ ಆಯ್ಕೆಯನ್ನು ಆರಿಸಿ.</p></div>
-      <div className="transport-grid transport-photo-grid">{types.map(t=><button key={t.id} type="button" onClick={()=>{setType(t.id);setMessage('');}} className={`transport-card ${type===t.id?'selected':''}`} aria-pressed={type===t.id}><div className="transport-card-photo"><img src={t.image} alt={t.en} loading="lazy"/><span>{t.tag}</span></div><div className="transport-card-copy"><span className="transport-card-en">{t.en}</span><h3>{t.title}</h3><p>{t.desc}</p><span className="text-link">{type===t.id?'ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ ✓':'ಈ ಆಯ್ಕೆ ಮಾಡಿ ↗'}</span></div></button>)}</div>
-      <div className="booking-panel transport-booking-panel" id="transport-request"><div className="transport-booking-intro"><span className="eyebrow">ಹಂತ ೧ · ನಿಮ್ಮ ವಿವರಗಳನ್ನು ನೀಡಿ</span><h2>Tell us about <em>the trip.</em></h2><p className="muted">Your request is saved to the backend. The nearest eligible approved provider is notified first. If they reject or do not respond in 30 seconds, the next provider receives the request.</p><ol className="workflow-list"><li><span>01</span><div><b>Send a request</b><small>Enter pickup, destination and timing.</small></div></li><li><span>02</span><div><b>Provider responds</b><small>Eligible providers can accept or decline.</small></div></li><li><span>03</span><div><b>Track status</b><small>See pending, accepted, rejected or cancelled requests.</small></div></li></ol></div>
-        <form className="form-stack" onSubmit={submit}><label>ವಾಹನದ ಪ್ರಕಾರ / Vehicle type<select required value={type} onChange={e=>setType(e.target.value)}><option value="">Choose vehicle</option>{types.map(t=><option value={t.id} key={t.id}>{t.en}</option>)}</select></label><TransportMapPicker mode={mapMode} onModeChange={setMapMode} onSelectLocation={selectMapLocation} pickupCoordinates={pickupCoordinates} destinationCoordinates={destinationCoordinates}/><div className="form-two"><label>Pickup location<input required minLength={2} maxLength={200} placeholder="Choose on the map or type a fallback" value={pickup} onChange={e=>setPickup(e.target.value)}/><small className="location-note">{pickupCoordinates ? '✓ Map coordinates selected for nearby provider matching.' : 'Tip: select pickup on the map for accurate nearby matching.'}</small></label><label>Destination<input required minLength={2} maxLength={200} placeholder="Choose on the map or type a fallback" value={destination} onChange={e=>setDestination(e.target.value)}/><small className="location-note">{destinationCoordinates ? '✓ Destination coordinates selected.' : 'Choose destination on the map or enter an address.'}</small></label></div><label>ದಿನಾಂಕ ಮತ್ತು ಸಮಯ / Date and time<input type="datetime-local" required min={new Date(Date.now()+60000).toISOString().slice(0,16)} value={date} onChange={e=>setDate(e.target.value)}/></label><label>Passenger / goods details<textarea rows={3} maxLength={1200} placeholder="Passenger count, goods type, pickup notes…" value={notes} onChange={e=>setNotes(e.target.value)}/></label>{message&&<div className={messageType} role="status">{message}</div>}<button className="btn btn-full" disabled={busy}>{busy?'Sending request…':'Send transport request ↗'}</button><p className="muted tiny">You must be logged in as a customer to submit a request. A success message appears only after the backend saves it.</p></form>
+  const user = readUser();
+
+  return (
+    <div className="min-h-screen bg-[#fffdfb] py-14 sm:py-20">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-xl text-center">
+          <div className="w-16 h-16 rounded-2xl bg-[#fff0f2] text-[#c51d37] flex items-center justify-center mx-auto mb-5">
+            <Smartphone size={32} />
+          </div>
+
+          <span className="inline-block text-[11px] font-extrabold uppercase tracking-[0.14em] bg-[#fff0f2] text-[#c51d37] px-3 py-1 rounded-full mb-3">
+            MOBILE APP EXCLUSIVE
+          </span>
+
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+            UK RentServe Transport Services
+          </h1>
+
+          <p className="text-base sm:text-lg font-semibold text-slate-700 leading-relaxed mb-7">
+            To access UK RentServe transport services, please download our mobile application.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+            {hasExternalDownload ? (
+              <a
+                href={CONFIGURED_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#c51d37] hover:bg-[#97142b] text-white text-sm font-extrabold shadow-md transition-colors"
+              >
+                <Download size={17} />
+                Download App
+              </a>
+            ) : (
+              <Link
+                to="/download-app"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#c51d37] hover:bg-[#97142b] text-white text-sm font-extrabold shadow-md transition-colors"
+              >
+                <Download size={17} />
+                Download App
+              </Link>
+            )}
+
+            <Link
+              to="/rentals"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-bold transition-colors"
+            >
+              Browse Rentals &amp; Services
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          <div className="pt-6 border-t border-slate-100 text-left bg-slate-50 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#c51d37] shrink-0">
+                <Truck size={18} />
+              </div>
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-900 m-0">
+                  Driver Registration &amp; Verification
+                </h2>
+                <p className="text-xs text-slate-600 mt-1 mb-0">
+                  Auto, passenger car, and goods-van drivers can register, upload licence/RC documents, and
+                  check admin approval status online.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {user?.role === 'driver' ? (
+                <Link to="/driver/dashboard" className="btn btn-small">
+                  <ShieldCheck size={14} style={{ marginRight: '5px' }} /> Driver Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link to="/register/driver" className="btn btn-small">
+                    Register as Driver
+                  </Link>
+                  <Link to="/driver/login" className="btn btn-small btn-outline">
+                    Driver Sign In
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
-      {user&&['customer','owner'].includes(user.role)&&<div className="section"><div className="section-head"><div><span className="eyebrow">YOUR REQUESTS</span><h2>My transport requests</h2></div><button className="btn btn-outline" onClick={loadBookings}>Refresh</button></div>{loadingBookings?<p>Loading your requests…</p>:bookings.length?<div className="enquiry-list">{bookings.map(b=><article className="enquiry-card" key={b._id}><div><span className="eyebrow">{b.vehicleType} · {b.status}</span><h3>{b.pickup} → {b.destination}</h3><p>{new Date(b.scheduledAt).toLocaleString()} · {b.details||'No additional details'}</p><small>{b.providerId?.name?`Provider: ${b.providerId.name}`:b.status==='unmatched'?'No eligible provider found. Try again or expand the search area.':b.activeProviderId?'A provider has been notified. Waiting for their response…':'Waiting for an eligible provider'}</small></div>{b.status==='pending'&&<button className="btn btn-outline" onClick={()=>cancel(b._id)}>Cancel request</button>}{['accepted','in_progress'].includes(b.status)&&<><TransportTripTracker booking={b} role="customer" onChanged={loadBookings}/><TransportChat bookingId={b._id} title={`Chat · ${b.vehicleType}`}/></>}</article>)}</div>:<div className="empty-state"><h3>No transport requests yet</h3><p>Requests you send will appear here after the backend confirms they are saved.</p></div>}</div>}
-      {user?.role==='provider'&&<div className="section"><div className="section-head"><div><span className="eyebrow">DRIVER / PROVIDER</span><h2>Assigned transport trips</h2><p className="muted">Start an accepted trip to share GPS with the customer. Keep this page open while the trip is active.</p></div><button className="btn btn-outline" onClick={loadAssigned}>Refresh</button></div>{assignedBookings.length? <div className="enquiry-list">{assignedBookings.map(b=><article className="enquiry-card" key={b._id}><div><span className="eyebrow">{b.vehicleType} · {b.status}</span><h3>{b.pickup} → {b.destination}</h3><p>{new Date(b.scheduledAt).toLocaleString()}</p></div><TransportTripTracker booking={b} role="provider" onChanged={loadAssigned}/></article>)}</div>:<div className="empty-state"><h3>No assigned trips</h3><p>Accepted transport requests will appear here.</p></div>}</div>}
-    </section>
-  </>;
+    </div>
+  );
 }

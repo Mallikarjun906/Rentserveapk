@@ -1,28 +1,65 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+
+const CONSENT_KEY = 'nuk_cookie_consent';
+
+export function readCookieConsent() {
+  try {
+    const raw = localStorage.getItem(CONSENT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function openCookiePreferences() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('nuk-open-cookie-preferences'));
+  }
+}
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [functionalConsent, setFunctionalConsent] = useState(true);
+  const [analyticsConsent, setAnalyticsConsent] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('nuk_cookie_consent');
+    const saved = readCookieConsent();
     if (!saved) {
       setVisible(true);
+    } else {
+      setFunctionalConsent(Boolean(saved.functional));
+      setAnalyticsConsent(Boolean(saved.analytics));
     }
+
+    const onReopen = () => {
+      const latest = readCookieConsent();
+      if (latest) {
+        setFunctionalConsent(Boolean(latest.functional));
+        setAnalyticsConsent(Boolean(latest.analytics));
+      }
+      setVisible(true);
+      setPreferencesOpen(true);
+    };
+
+    window.addEventListener('nuk-open-cookie-preferences', onReopen);
+    return () => window.removeEventListener('nuk-open-cookie-preferences', onReopen);
   }, []);
 
   const saveConsent = (choice) => {
-    localStorage.setItem(
-      'nuk_cookie_consent',
-      JSON.stringify({
-        choice,
-        timestamp: new Date().toISOString(),
-        essential: true,
-        functional: choice === 'all' || (choice === 'custom' && functionalConsent),
-      })
-    );
+    const payload = {
+      choice,
+      timestamp: new Date().toISOString(),
+      essential: true,
+      functional: choice === 'all' ? true : choice === 'essential' ? false : Boolean(functionalConsent),
+      analytics: choice === 'all' ? true : choice === 'essential' ? false : Boolean(analyticsConsent),
+    };
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify(payload));
+      window.dispatchEvent(new CustomEvent('nuk-cookie-consent-change', { detail: payload }));
+    } catch {}
+    setPreferencesOpen(false);
     setVisible(false);
   };
 
@@ -64,13 +101,19 @@ export default function CookieBanner() {
               </h4>
             </div>
             <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8', lineHeight: 1.6 }}>
-              We use strictly essential local storage tokens to keep you securely signed in and cache local map tiles for rental properties. We do not use third-party advertising cookies or sell your personal information. Read our{' '}
+              We use strictly essential storage for secure authentication sessions and optional functional preferences
+              such as selected city and map usability. Optional analytics are disabled by default until you consent.
+              Read our{' '}
               <Link to="/cookies" style={{ color: '#38BDF8', textDecoration: 'underline' }}>
                 Cookie Policy
-              </Link>{' '}
-              and{' '}
+              </Link>
+              ,{' '}
               <Link to="/privacy" style={{ color: '#38BDF8', textDecoration: 'underline' }}>
                 Privacy Policy
+              </Link>
+              , and{' '}
+              <Link to="/terms" style={{ color: '#38BDF8', textDecoration: 'underline' }}>
+                Terms &amp; Conditions
               </Link>
               .
             </p>
@@ -80,7 +123,7 @@ export default function CookieBanner() {
             <button
               type="button"
               className="btn btn-small"
-              onClick={() => setPreferencesOpen(!preferencesOpen)}
+              onClick={() => setPreferencesOpen((v) => !v)}
               style={{
                 backgroundColor: 'transparent',
                 borderColor: '#64748B',
@@ -89,7 +132,7 @@ export default function CookieBanner() {
                 fontSize: '13px',
               }}
             >
-              {preferencesOpen ? 'Close Options' : 'Preferences'}
+              {preferencesOpen ? 'Hide Options' : 'Customize'}
             </button>
             <button
               type="button"
@@ -104,7 +147,7 @@ export default function CookieBanner() {
                 fontWeight: 700,
               }}
             >
-              Reject Non-Essential
+              Reject Optional Cookies
             </button>
             <button
               type="button"
@@ -137,24 +180,24 @@ export default function CookieBanner() {
               gap: '12px',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div>
-                <b style={{ fontSize: '13px', color: '#fff' }}>Strictly Essential Tokens (JWT & User Session)</b>
+                <b style={{ fontSize: '13px', color: '#fff' }}>Strictly Essential Storage (JWT &amp; Session)</b>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#94A3B8' }}>
-                  Required for user login, role routing, and mobile OTP authentication. Cannot be disabled.
+                  Required for user sign-in, role routing, and mobile OTP verification. Always active.
                 </p>
               </div>
-              <span style={{ fontSize: '12px', color: '#10B981', fontWeight: 800 }}>Always Active</span>
+              <span style={{ fontSize: '12px', color: '#10B981', fontWeight: 800, flexShrink: 0 }}>Always Active</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div>
-                <b style={{ fontSize: '13px', color: '#fff' }}>Functional Map Caching (OpenStreetMap Tiles)</b>
+                <b style={{ fontSize: '13px', color: '#fff' }}>Functional Preferences &amp; Maps</b>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#94A3B8' }}>
-                  Caches map tiles locally to save mobile data when viewing driver tracking or rentals.
+                  Remembers your chosen North Karnataka city and interactive OpenStreetMap display preferences.
                 </p>
               </div>
-              <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                 <input
                   type="checkbox"
                   checked={functionalConsent}
@@ -164,14 +207,31 @@ export default function CookieBanner() {
               </label>
             </div>
 
-            <div style={{ alignSelf: 'flex-end', marginTop: '6px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <div>
+                <b style={{ fontSize: '13px', color: '#fff' }}>Optional Analytics</b>
+                <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#94A3B8' }}>
+                  Never loaded without consent. Currently disabled by default across the platform.
+                </p>
+              </div>
+              <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={analyticsConsent}
+                  onChange={(e) => setAnalyticsConsent(e.target.checked)}
+                />
+                <span style={{ fontSize: '12px', color: '#E2E8F0' }}>Enable</span>
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
               <button
                 type="button"
                 className="btn btn-small"
                 onClick={() => saveConsent('custom')}
                 style={{
-                  backgroundColor: 'var(--blue)',
-                  borderColor: 'var(--blue)',
+                  backgroundColor: '#2563EB',
+                  borderColor: '#2563EB',
                   color: '#fff',
                   padding: '6px 14px',
                   fontSize: '12px',

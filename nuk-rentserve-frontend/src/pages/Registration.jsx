@@ -537,7 +537,9 @@ export function ProviderRegister() {
               <option value="Carpenter">Carpenter (ಬಡಗಿ)</option>
               <option value="Painter">Painter (ಪೇಂಟರ್)</option>
               <option value="Cleaning">Cleaning & Deep Wash</option>
+              <option value="AC Repair">AC Repair &amp; Servicing</option>
               <option value="Appliance Repair">Appliance Repair</option>
+              <option value="Home Maintenance">Home Maintenance</option>
               <option value="Other Services">Other Home & Commercial Services</option>
             </select>
           </label>
@@ -1145,6 +1147,8 @@ export function OwnerRegister() {
     terms: false
   });
   const [profileImage, setProfileImage] = useState(null);
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [verificationToken, setVerificationToken] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const nav = useNavigate();
@@ -1155,6 +1159,10 @@ export function OwnerRegister() {
     e.preventDefault();
     setError('');
 
+    if (!phoneVerified || !verificationToken) {
+      setError('Please complete mobile OTP verification before submitting.');
+      return;
+    }
     if (form.password !== form.confirmPassword) {
       setError('Password and Confirm Password do not match.');
       return;
@@ -1170,6 +1178,7 @@ export function OwnerRegister() {
       if (profileImage) {
         const fd = new FormData();
         Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+        fd.append('verificationToken', verificationToken);
         fd.append('profileImage', profileImage);
         data = await api('auth/register/owner', {
           method: 'POST',
@@ -1178,7 +1187,7 @@ export function OwnerRegister() {
       } else {
         data = await api('auth/register/owner', {
           method: 'POST',
-          body: form
+          body: { ...form, verificationToken }
         });
       }
       saveSession(data);
@@ -1193,8 +1202,8 @@ export function OwnerRegister() {
   return (
     <AuthShell
       title="Property Owner Registration"
-      subtitle="Register as a property owner to list houses, rooms, PGs, and commercial spaces."
-      badge="PROPERTY OWNER REGISTRATION"
+      subtitle="Verify your mobile number and register to list houses, rooms, PGs, and shops."
+      badge="PROPERTY OWNER REGISTRATION · OTP REQUIRED"
       asideTitle="List with confidence."
       asideSubtitle="Direct tenant enquiries with zero brokerage."
     >
@@ -1211,6 +1220,20 @@ export function OwnerRegister() {
           />
         </label>
 
+        <PhoneOtpVerification
+          purpose="owner-registration"
+          role="owner"
+          onVerified={(data) => {
+            setVerificationToken(data.verificationToken);
+            setPhoneVerified(true);
+            update('phone', data.phone);
+            setError('');
+          }}
+          onError={(msg) => setError(msg)}
+          initialPhone={form.phone}
+          buttonLabel="Send OTP"
+        />
+
         <div className="form-two">
           <label>
             Mobile Number
@@ -1221,6 +1244,8 @@ export function OwnerRegister() {
               title="Enter valid 10-digit Indian mobile number"
               placeholder="e.g. 9876543210"
               value={form.phone}
+              readOnly={phoneVerified}
+              style={phoneVerified ? { background: '#f8fafc', borderColor: '#22c55e', fontWeight: 600 } : {}}
               onChange={e => update('phone', e.target.value)}
             />
           </label>

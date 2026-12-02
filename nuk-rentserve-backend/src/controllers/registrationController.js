@@ -434,7 +434,7 @@ const registerStudent = asyncHandler(async (req, res) => {
 
 // 4. Property Owner Registration
 const registerOwner = asyncHandler(async (req, res) => {
-  const { name, fullName, email, phone, password, confirmPassword, address, location, city, terms } = req.body;
+  const { name, fullName, email, phone, password, confirmPassword, address, location, city, terms, verificationToken } = req.body;
   const ownerName = String(name || fullName || "").trim();
   const finalCity = String(location || city || "Bagalkot").trim();
   const normalizedEmail = String(email || "").trim().toLowerCase();
@@ -462,28 +462,45 @@ const registerOwner = asyncHandler(async (req, res) => {
     throw new ApiError(400, "You must accept the Terms and Conditions.");
   }
 
+  let verifiedSession = null;
+  if (verificationToken) {
+    const { consumeVerificationSession } = require("../services/phoneEmailService");
+    verifiedSession = await consumeVerificationSession({
+      verificationToken,
+      expectedPurpose: "owner-registration"
+    });
+  }
+
   if (await User.exists({ email: normalizedEmail })) {
     throw new ApiError(409, "Email is already registered. Please log in instead.");
   }
 
   const files = req.files || {};
   const profileFile = files.profileImage?.[0] || files.photo?.[0] || files.avatar?.[0];
-  let uploadedProfile = {
-    url: `https://ui-avatars.com/api/?name=${encodeURIComponent(ownerName)}&background=D71920&color=fff`,
-    publicId: ""
-  };
+  let uploadedProfile = { url: "", publicId: "" };
   if (profileFile) {
     uploadedProfile = await uploadPublicImage(profileFile);
   }
+
+  const finalPhone = verifiedSession ? verifiedSession.phoneNumber : normalizedPhone;
+  const finalCc = verifiedSession ? verifiedSession.phoneCountryCode : "+91";
+  const finalNorm = verifiedSession ? verifiedSession.normalizedPhoneNumber : `+91${finalPhone.replace(/\D/g, "").slice(-10)}`;
 
   const hashedPassword = await bcrypt.hash(password, 12);
   const user = await User.create({
     name: ownerName,
     email: normalizedEmail,
-    phone: normalizedPhone,
+    phone: finalPhone,
+    phoneCountryCode: finalCc,
+    phoneNumber: finalPhone,
+    normalizedPhoneNumber: finalNorm,
+    phoneVerified: Boolean(verifiedSession),
+    phoneVerifiedAt: verifiedSession ? new Date() : null,
+    profileCompleted: true,
     password: hashedPassword,
     role: "owner",
     approvalStatus: "approved",
+    registrationStatus: "approved",
     location: finalCity,
     profileImage: { url: uploadedProfile.url, publicId: uploadedProfile.publicId }
   });

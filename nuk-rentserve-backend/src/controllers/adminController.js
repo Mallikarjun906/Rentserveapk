@@ -497,6 +497,92 @@ const listAuditLogs = asyncHandler(async (req, res) => {
   res.json(new ApiResponse(200, { logs, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }));
 });
 
+// 10. Listing Moderation (Properties & Services)
+const listAdminProperties = asyncHandler(async (req, res) => {
+  const { status, search } = req.query;
+  const filter = {};
+  if (status) filter.status = status;
+  if (search) {
+    const term = String(search).trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = [{ title: { $regex: term, $options: "i" } }, { location: { $regex: term, $options: "i" } }];
+  }
+  const properties = await Property.find(filter)
+    .populate("ownerId", "name email phone role")
+    .sort({ createdAt: -1 })
+    .limit(100);
+  res.json(new ApiResponse(200, { properties }));
+});
+
+const updateAdminPropertyStatus = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { status, availability, rejectionReason = "" } = req.body;
+  const allowed = ["draft", "published", "rented", "closed"];
+  const item = await Property.findById(id);
+  if (!item) throw new ApiError(404, "Property not found.");
+  if (status !== undefined) {
+    if (!allowed.includes(status)) throw new ApiError(400, `status must be one of: ${allowed.join(", ")}`);
+    item.status = status;
+  }
+  if (availability !== undefined) item.availability = Boolean(availability);
+  if (rejectionReason !== undefined) item.rejectionReason = String(rejectionReason).slice(0, 400);
+  await item.save();
+
+  await AuditLog.create({
+    userId: req.user.id,
+    adminName: req.user.name,
+    adminEmail: req.user.email,
+    action: "PROPERTY_MODERATION_UPDATED",
+    targetUserId: item.ownerId,
+    details: `Property "${item.title}" updated to status=${item.status}, availability=${item.availability}`,
+    reason: rejectionReason,
+    ipAddress: req.ip || ""
+  });
+
+  res.json(new ApiResponse(200, item, "Property updated."));
+});
+
+const listAdminServices = asyncHandler(async (req, res) => {
+  const { status, search } = req.query;
+  const filter = {};
+  if (status) filter.status = status;
+  if (search) {
+    const term = String(search).trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = [{ title: { $regex: term, $options: "i" } }, { location: { $regex: term, $options: "i" } }];
+  }
+  const services = await ServiceListing.find(filter)
+    .populate("providerId", "name email phone role")
+    .populate("categoryId", "name")
+    .sort({ createdAt: -1 })
+    .limit(100);
+  res.json(new ApiResponse(200, { services }));
+});
+
+const updateAdminServiceStatus = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { status, availability } = req.body;
+  const allowed = ["draft", "published", "filled", "closed"];
+  const item = await ServiceListing.findById(id);
+  if (!item) throw new ApiError(404, "Service listing not found.");
+  if (status !== undefined) {
+    if (!allowed.includes(status)) throw new ApiError(400, `status must be one of: ${allowed.join(", ")}`);
+    item.status = status;
+  }
+  if (availability !== undefined) item.availability = Boolean(availability);
+  await item.save();
+
+  await AuditLog.create({
+    userId: req.user.id,
+    adminName: req.user.name,
+    adminEmail: req.user.email,
+    action: "SERVICE_MODERATION_UPDATED",
+    targetUserId: item.providerId,
+    details: `Service "${item.title}" updated to status=${item.status}, availability=${item.availability}`,
+    ipAddress: req.ip || ""
+  });
+
+  res.json(new ApiResponse(200, item, "Service listing updated."));
+});
+
 module.exports = {
   dashboardStats,
   listApplications,
@@ -508,5 +594,9 @@ module.exports = {
   setUserStatus,
   reviewIdentity,
   viewApplicationDocument,
-  listAuditLogs
+  listAuditLogs,
+  listAdminProperties,
+  updateAdminPropertyStatus,
+  listAdminServices,
+  updateAdminServiceStatus
 };

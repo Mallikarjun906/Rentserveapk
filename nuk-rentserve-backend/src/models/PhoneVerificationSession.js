@@ -38,6 +38,7 @@ const phoneVerificationSessionSchema = new mongoose.Schema(
         "provider-registration",
         "driver-registration",
         "student-registration",
+        "owner-registration",
         "registration",
         "login",
         "password-reset",

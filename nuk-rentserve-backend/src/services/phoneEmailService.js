@@ -163,6 +163,7 @@ function normalizeVerificationPurpose(rawPurpose) {
   if (p === "provider-registration") return "provider-registration";
   if (p === "driver-registration") return "driver-registration";
   if (p === "student-registration") return "student-registration";
+  if (p === "owner-registration") return "owner-registration";
   if (p === "password-reset" || p === "forgot-password") return "password-reset";
   if (p === "profile-verification") return "profile-verification";
   return p;

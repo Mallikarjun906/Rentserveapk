@@ -26,7 +26,13 @@ router.get("/users", controller.listUsers);
 router.patch("/users/:id/status", controller.setUserStatus);
 router.patch("/users/:id/suspend", controller.suspendUser);
 
-// 5. Activity & Audit Logs
+// 5. Listing Moderation (Properties & Services)
+router.get("/properties", controller.listAdminProperties);
+router.patch("/properties/:id/status", controller.updateAdminPropertyStatus);
+router.get("/services", controller.listAdminServices);
+router.patch("/services/:id/status", controller.updateAdminServiceStatus);
+
+// 6. Activity & Audit Logs
 router.get("/audit-logs", controller.listAuditLogs);
 
 module.exports = router;

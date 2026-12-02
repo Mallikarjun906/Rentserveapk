@@ -1,0 +1,333 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  MapPin, Calendar, MessageSquare, ChevronRight, ShieldCheck,
+  Clock, ArrowLeft, Phone, Wrench
+} from 'lucide-react';
+import { api, readToken, readUser } from '../services/api';
+import { useToast } from '../context/ToastContext';
+import { SpinnerOverlay, ErrorBox, rupee } from '../components/ui';
+import EnquiryModal from '../components/EnquiryModal';
+import ReviewSection from '../components/ReviewSection';
+
+export default function ServiceDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const user = readUser();
+  const [startingChat, setStartingChat] = useState(false);
+
+  const handleStartChat = async () => {
+    if (!readToken() || !user) {
+      navigate('/login', { state: { from: window.location.pathname } });
+      return;
+    }
+    const recipientId = item?.providerId?._id || item?.providerId;
+    if (!recipientId || String(recipientId) === String(user.id)) {
+      showToast('You cannot start a chat with your own service listing.', 'error');
+      return;
+    }
+    setStartingChat(true);
+    try {
+      const res = await api('chat/conversation', {
+        method: 'POST',
+        body: { recipientId, serviceId: id, title: item?.title || 'Service Enquiry' },
+      });
+      const convId = res?.conversationId || res?.id || res?.bookingId;
+      navigate(convId ? `/messages/${convId}` : '/messages');
+    } catch (err) {
+      showToast(err.message || 'Unable to start chat.', 'error');
+    } finally {
+      setStartingChat(false);
+    }
+  };
+
+  const [item, setItem] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [scheduledDate, setScheduledDate] = useState('');
+  const [bookingMessage, setBookingMessage] = useState('');
+  const [bookingBusy, setBookingBusy] = useState(false);
+  const [bookingNotice, setBookingNotice] = useState('');
+  const [bookingError, setBookingError] = useState('');
+  const [showEnquiry, setShowEnquiry] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
+    api(`services/${id}`)
+      .then((data) => {
+        if (active) setItem(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Service listing not found.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  const handleBookService = async (e) => {
+    e.preventDefault();
+    setBookingNotice('');
+    setBookingError('');
+
+    if (!readToken() || !user) {
+      navigate('/login', { state: { from: window.location.pathname } });
+      return;
+    }
+    if (!['customer', 'owner'].includes(user.role)) {
+      setBookingError('Please sign in with a customer account to book this service.');
+      return;
+    }
+
+    setBookingBusy(true);
+    try {
+      const cat = item?.categoryId?.name || item?.category?.name || item?.category || 'Home Service';
+      const provId = item?.providerId?._id || item?.providerId;
+      const res = await api('bookings', {
+        method: 'POST',
+        body: {
+          bookingType: 'service',
+          serviceId: id,
+          ...(provId ? { providerId: provId } : {}),
+          category: cat,
+          serviceCategory: cat,
+          scheduledDate: scheduledDate || undefined,
+          location: item?.location || user.location || 'Bagalkot',
+          message: bookingMessage.trim() || `Requested visit for ${item?.title || cat}.`
+        }
+      });
+      setBookingNotice(res?.message || 'Service booking request submitted.');
+      setBookingMessage('');
+      showToast('Booking request sent!', 'success');
+    } catch (err) {
+      setBookingError(err.message || 'Could not submit service booking.');
+    } finally {
+      setBookingBusy(false);
+    }
+  };
+
+  if (loading) return <SpinnerOverlay label="Loading service details…" />;
+
+  if (error || !item) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-14">
+        <ErrorBox message={error || 'Service listing not found.'} />
+        <Link to="/services" className="inline-flex items-center gap-2 text-sm font-bold text-[#c51d37] hover:underline">
+          <ArrowLeft size={16} /> Back to services
+        </Link>
+      </div>
+    );
+  }
+
+  const title = item.title || item.name || 'Local Service';
+  const category = item.categoryId?.name || item.category?.name || item.category || 'Local Service';
+  const location = item.location || item.city || 'North Karnataka';
+  const provider = item.providerId;
+  const image = item.images?.[0]?.url || item.images?.[0] || item.image || '';
+
+  let priceDisplay = 'Contact for quote';
+  if (item.priceRange?.min != null && (item.priceRange.min > 0 || item.priceRange.max > 0)) {
+    priceDisplay =
+      item.priceRange.max && item.priceRange.max !== item.priceRange.min
+        ? `${rupee(item.priceRange.min)}–${rupee(item.priceRange.max)}`
+        : `From ${rupee(item.priceRange.min)}`;
+  } else if (item.price) {
+    priceDisplay = String(item.price);
+  }
+
+  return (
+    <div className="min-h-screen bg-[#fffdfb] pb-16">
+      {showEnquiry && (
+        <EnquiryModal
+          listingId={id}
+          listingTitle={title}
+          listingType="service"
+          onClose={() => setShowEnquiry(false)}
+        />
+      )}
+
+      <div className="bg-white border-b border-slate-200/80 py-3.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs text-slate-500">
+          <Link to="/" className="hover:text-[#c51d37]">Home</Link>
+          <ChevronRight size={12} />
+          <Link to="/services" className="hover:text-[#c51d37]">Services</Link>
+          <ChevronRight size={12} />
+          <span className="text-[#c51d37] font-bold truncate">{title}</span>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8 space-y-6">
+            <div className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden">
+              {image ? (
+                <img src={image} alt={title} className="w-full h-64 sm:h-80 object-cover" />
+              ) : (
+                <div className="h-44 bg-gradient-to-r from-[#26161b] to-[#8f182e] flex items-center px-8 text-white">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center">
+                      <Wrench size={30} />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-rose-200">{category}</span>
+                      <p className="text-lg font-bold">Verified UK RentServe Listing</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="p-6 sm:p-8">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider bg-[#fff0f2] text-[#c51d37] px-3 py-1 rounded-full">
+                    {category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                    <ShieldCheck size={13} /> Verified Provider
+                  </span>
+                </div>
+
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                  {title}
+                </h1>
+
+                <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500 mb-6">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={15} className="text-[#c51d37]" />
+                    {location}
+                  </span>
+                  {item.workHours && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock size={15} className="text-slate-400" />
+                      {item.workHours}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="text-lg font-bold text-slate-900 mb-2">Service Details</h2>
+                <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                  {item.description || 'Contact this provider to discuss scope of work, visit schedule, and rates.'}
+                </p>
+
+                {provider && (
+                  <div className="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                        Service Provider
+                      </span>
+                      <b className="text-base font-bold text-slate-900">{provider.name}</b>
+                      {provider.location && (
+                        <span className="block text-xs text-slate-500">{provider.location}</span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={startingChat}
+                        onClick={handleStartChat}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#c51d37] text-white text-xs font-bold hover:bg-[#97142b] disabled:opacity-50"
+                      >
+                        <MessageSquare size={13} />
+                        {startingChat ? 'Opening Chat…' : 'Chat with Provider'}
+                      </button>
+                      {provider._id && (
+                        <Link
+                          to={`/providers/${provider._id}`}
+                          className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                        >
+                          View Provider Profile
+                        </Link>
+                      )}
+                      {provider.phone && (
+                        <a
+                          href={`tel:${provider.phone}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                        >
+                          <Phone size={13} />
+                          Call
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8">
+              <ReviewSection listingId={id} listingType="service" />
+            </div>
+          </div>
+
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-white border border-slate-200 rounded-3xl p-6 shadow-xl">
+            <div className="pb-4 border-b border-slate-100 mb-5">
+              <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">
+                Indicative Rate
+              </span>
+              <div className="text-2xl font-extrabold text-slate-900 mt-1">
+                {priceDisplay}
+                {item.payUnit && <span className="text-xs font-medium text-slate-500 ml-1">/ {item.payUnit}</span>}
+              </div>
+            </div>
+
+            <form onSubmit={handleBookService} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Preferred Date
+                </label>
+                <div className="relative">
+                  <Calendar size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="date"
+                    min={new Date().toISOString().slice(0, 10)}
+                    value={scheduledDate}
+                    onChange={(e) => setScheduledDate(e.target.value)}
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-900 outline-none focus:border-[#c51d37]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Work Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={bookingMessage}
+                  onChange={(e) => setBookingMessage(e.target.value)}
+                  placeholder="Describe the repair or installation needed…"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-900 outline-none focus:border-[#c51d37]"
+                />
+              </div>
+
+              {bookingNotice && <div className="notice success">{bookingNotice}</div>}
+              {bookingError && <div className="notice error">{bookingError}</div>}
+
+              <button
+                type="submit"
+                disabled={bookingBusy}
+                className="w-full py-3 rounded-xl bg-[#c51d37] hover:bg-[#97142b] text-white font-bold text-xs sm:text-sm uppercase tracking-wider shadow-sm transition-colors"
+              >
+                {bookingBusy ? 'Booking…' : 'Book Doorstep Visit'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowEnquiry(true)}
+                className="w-full py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+              >
+                <MessageSquare size={15} className="text-[#c51d37]" />
+                Send Direct Enquiry
+              </button>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

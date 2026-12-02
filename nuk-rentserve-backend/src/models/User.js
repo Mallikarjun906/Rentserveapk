@@ -171,6 +171,13 @@ const userSchema = new mongoose.Schema(
       default: []
     },
 
+    savedProperties: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Property"
+      }
+    ],
+
     notificationPreferences: {
       rideNotifications: { type: Boolean, default: true },
       bookingNotifications: { type: Boolean, default: true },

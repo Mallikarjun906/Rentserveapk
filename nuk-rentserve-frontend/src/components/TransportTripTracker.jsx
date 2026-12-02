@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../services/api';
+import { getSocket } from '../services/socket';
 
 const CSS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const JS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
@@ -19,16 +20,38 @@ function ensureLeaflet() {
 export default function TransportTripTracker({ booking, role, onChanged }) {
   const node = useRef(null); const map = useRef(null); const markers = useRef({}); const watchId = useRef(null); const lastSentAt = useRef(0);
   const [tracking, setTracking] = useState(null); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const [gpsSharing, setGpsSharing] = useState(false);
   const active = ['accepted', 'in_progress'].includes(booking.status);
 
   async function refresh() {
     try { const result = await api(`transport-bookings/${booking._id}/tracking`); setTracking(result); }
     catch (e) { setError(e.message); }
   }
+
   useEffect(() => {
     refresh();
-    const timer = window.setInterval(refresh, 4000);
-    return () => { window.clearInterval(timer); if (watchId.current !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current); if (map.current) { map.current.remove(); map.current = null; } };
+    const timer = window.setInterval(refresh, 8000);
+    const socket = getSocket();
+    socket?.emit('trip:join', { bookingId: booking._id });
+
+    const onTripLocation = (payload) => {
+      if (String(payload?.bookingId) !== String(booking._id)) return;
+      if (payload?.liveLocation) {
+        setTracking((prev) => ({ ...prev, liveLocation: payload.liveLocation }));
+      }
+    };
+    socket?.on('trip:location_update', onTripLocation);
+
+    return () => {
+      window.clearInterval(timer);
+      socket?.emit('trip:leave', { bookingId: booking._id });
+      socket?.off('trip:location_update', onTripLocation);
+      if (watchId.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId.current);
+        watchId.current = null;
+      }
+      if (map.current) { map.current.remove(); map.current = null; }
+    };
   }, [booking._id]);
 
   useEffect(() => {
@@ -67,22 +90,52 @@ export default function TransportTripTracker({ booking, role, onChanged }) {
     finally { setBusy(false); }
   }
 
+  function stopGps() {
+    if (watchId.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchId.current);
+      watchId.current = null;
+    }
+    setGpsSharing(false);
+  }
+
   function startGps() {
     if (!navigator.geolocation) { setError('This browser does not support GPS.'); return; }
     if (watchId.current !== null) return;
     setError('');
+    setGpsSharing(true);
     watchId.current = navigator.geolocation.watchPosition(async position => {
-      const now = Date.now(); if (now - lastSentAt.current < 5000) return; lastSentAt.current = now;
+      const now = Date.now(); if (now - lastSentAt.current < 4000) return; lastSentAt.current = now;
+      const coords = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy,
+        heading: position.coords.heading ?? undefined,
+        speed: position.coords.speed == null ? undefined : Math.max(0, position.coords.speed * 3.6)
+      };
+      const socket = getSocket({ connectIfMissing: false });
+      socket?.emit('driver:location_update', { bookingId: booking._id, ...coords });
       try {
-        await api(`transport-bookings/${booking._id}/location`, { method: 'PATCH', body: { locationCoordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude }, accuracy: position.coords.accuracy, heading: position.coords.heading ?? undefined, speed: position.coords.speed == null ? undefined : Math.max(0, position.coords.speed * 3.6) } });
-        setError(''); await refresh();
+        await api(`transport-bookings/${booking._id}/location`, {
+          method: 'PATCH',
+          body: {
+            locationCoordinates: { latitude: coords.latitude, longitude: coords.longitude },
+            accuracy: coords.accuracy,
+            heading: coords.heading,
+            speed: coords.speed
+          }
+        });
+        setError('');
+        await refresh();
       } catch (e) { setError(e.message); }
-    }, () => setError('GPS permission was denied or location is unavailable. Allow location access and try again.'), { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 });
+    }, () => {
+      setGpsSharing(false);
+      setError('GPS permission was denied or location is unavailable. Allow location access and try again.');
+    }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 });
   }
 
   useEffect(() => {
     if (role === 'provider' && booking.status === 'in_progress') startGps();
-    if (!active && watchId.current !== null && navigator.geolocation) { navigator.geolocation.clearWatch(watchId.current); watchId.current = null; }
+    if (!active) stopGps();
   }, [booking.status]);
 
   return <section className="trip-tracker-card">
@@ -90,7 +143,7 @@ export default function TransportTripTracker({ booking, role, onChanged }) {
     <div ref={node} className="trip-tracker-map" aria-label="Live trip map" />
     <div className="trip-tracker-meta"><span><i className="route-dot pickup-dot"/> Pickup: {booking.pickup}</span><span><i className="route-dot destination-dot"/> Destination: {booking.destination}</span></div>
     {role === 'provider' && booking.status === 'accepted' && <button className="btn btn-full" disabled={busy} onClick={() => updateStatus('in_progress')}>{busy ? 'Starting…' : 'Start trip & share live GPS'}</button>}
-    {role === 'provider' && booking.status === 'in_progress' && <><p className="muted tiny">Keep this page open and allow location permission while the trip is active. GPS updates are sent about every 5 seconds.</p><button className="btn btn-full" disabled={busy} onClick={() => updateStatus('completed')}>{busy ? 'Finishing…' : 'Complete trip & stop tracking'}</button></>}
+    {role === 'provider' && booking.status === 'in_progress' && <><p className="muted tiny">Live GPS coordinates stream via Socket.IO &amp; backend sync every ~4 seconds while enabled.</p><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}><button type="button" className="btn btn-small btn-outline" onClick={gpsSharing ? stopGps : startGps}>{gpsSharing ? 'Pause Live GPS' : 'Resume Live GPS'}</button></div><button className="btn btn-full" disabled={busy} onClick={() => updateStatus('completed')}>{busy ? 'Finishing…' : 'Complete trip & stop tracking'}</button></>}
     {tracking?.liveLocation?.updatedAt && <small className="muted">Last GPS update: {new Date(tracking.liveLocation.updatedAt).toLocaleTimeString()} {tracking.liveLocation.accuracy ? `· accuracy ±${Math.round(tracking.liveLocation.accuracy)} m` : ''}</small>}
     {error && <p className="notice error" role="alert">{error}</p>}
   </section>;

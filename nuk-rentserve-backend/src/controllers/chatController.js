@@ -8,6 +8,7 @@ const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 const socketService = require("../services/socketService");
+const { uploadPublicImage } = require("../services/documentService");
 
 // Helper to find and authorize a conversation thread across Conversation, TransportBooking, or Booking
 async function findAndAuthorizeBooking(bookingId, user) {
@@ -102,12 +103,19 @@ async function findAndAuthorizeBooking(bookingId, user) {
 const getOrCreateConversation = asyncHandler(async (req, res) => {
   let { recipientId, serviceId, propertyId, title } = req.body;
 
-  // Resolve recipientId from serviceId if not directly supplied
+  // Resolve recipientId from serviceId or propertyId if not directly supplied
   if (!recipientId && serviceId && mongoose.isValidObjectId(serviceId)) {
     const ServiceListing = require("../models/ServiceListing");
     const sl = await ServiceListing.findById(serviceId).select("providerId");
     if (sl?.providerId) {
       recipientId = sl.providerId.toString();
+    }
+  }
+  if (!recipientId && propertyId && mongoose.isValidObjectId(propertyId)) {
+    const Property = require("../models/Property");
+    const prop = await Property.findById(propertyId).select("ownerId");
+    if (prop?.ownerId) {
+      recipientId = prop.ownerId.toString();
     }
   }
 
@@ -213,15 +221,18 @@ const getConversations = asyncHandler(async (req, res) => {
       senderId: { $ne: userId },
       readAt: null,
     });
+    const otherId = other?._id?.toString() || "";
 
     threads.push({
       id: c._id.toString(),
       bookingId: c._id.toString(),
       bookingType: c.contextType || "direct",
+      otherUserId: otherId,
+      isOnline: socketService.isUserOnline(otherId),
       name: otherName,
       role: otherRole,
       phone: other?.phone || "",
-      lastMessage: lastMsg ? lastMsg.message : c.lastMessage || "Conversation started",
+      lastMessage: lastMsg ? (lastMsg.message || (lastMsg.attachmentUrl ? "📷 Photo attachment" : "")) : c.lastMessage || "Conversation started",
       time: lastMsg ? lastMsg.createdAt : c.lastMessageAt || c.updatedAt,
       unread: unreadCount,
       status: "active",
@@ -256,14 +267,18 @@ const getConversations = asyncHandler(async (req, res) => {
       readAt: null,
     });
 
+    const otherId = other?._id?.toString() || "";
+
     threads.push({
       id: t._id.toString(),
       bookingId: t._id.toString(),
       bookingType: "transport",
+      otherUserId: otherId,
+      isOnline: socketService.isUserOnline(otherId),
       name: otherName,
       role: otherRole,
       phone: otherPhone,
-      lastMessage: lastMsg ? lastMsg.message : `Trip: ${t.pickup} → ${t.destination}`,
+      lastMessage: lastMsg ? (lastMsg.message || (lastMsg.attachmentUrl ? "📷 Photo attachment" : "")) : `Trip: ${t.pickup} → ${t.destination}`,
       time: lastMsg ? lastMsg.createdAt : t.updatedAt,
       unread: unreadCount,
       status: t.status,
@@ -302,14 +317,18 @@ const getConversations = asyncHandler(async (req, res) => {
       readAt: null,
     });
 
+    const otherId = other?._id?.toString() || "";
+
     threads.push({
       id: b._id.toString(),
       bookingId: b._id.toString(),
       bookingType: b.bookingType || "service",
+      otherUserId: otherId,
+      isOnline: socketService.isUserOnline(otherId),
       name: otherName,
       role: otherRole,
       phone: otherPhone,
-      lastMessage: lastMsg ? lastMsg.message : b.message || `Service: ${b.category || "Booking"}`,
+      lastMessage: lastMsg ? (lastMsg.message || (lastMsg.attachmentUrl ? "📷 Photo attachment" : "")) : b.message || `Service: ${b.category || "Booking"}`,
       time: lastMsg ? lastMsg.createdAt : b.updatedAt,
       unread: unreadCount,
       status: b.status,
@@ -328,15 +347,24 @@ const getMessages = asyncHandler(async (req, res) => {
   const { bookingId } = req.params;
   await findAndAuthorizeBooking(bookingId, req.user);
 
-  // Mark all unread incoming messages as read
-  await TransportMessage.updateMany(
+  const readAt = new Date();
+  const markRes = await TransportMessage.updateMany(
     {
       bookingId,
       senderId: { $ne: req.user.id },
       readAt: null,
     },
-    { $set: { readAt: new Date() } }
+    { $set: { readAt } }
   );
+
+  if (markRes.modifiedCount > 0) {
+    socketService.emitToChat(bookingId, "chat:messages_read", {
+      conversationId: bookingId,
+      bookingId,
+      readerId: req.user.id,
+      readAt: readAt.toISOString(),
+    });
+  }
 
   const messages = await TransportMessage.find({ bookingId })
     .populate("senderId", "name role")
@@ -346,14 +374,32 @@ const getMessages = asyncHandler(async (req, res) => {
   res.json(new ApiResponse(200, messages));
 });
 
-// 4. Send a message
+// 4. Send a message (text and/or image attachment)
 const sendMessage = asyncHandler(async (req, res) => {
   const { bookingId } = req.params;
   const authInfo = await findAndAuthorizeBooking(bookingId, req.user);
 
-  const text = String(req.body.message || "").trim();
-  if (!text || text.length > 2000) {
-    throw new ApiError(400, "Message must contain between 1 and 2000 characters.");
+  const text = String(req.body?.message || "").trim();
+  const attachmentFile =
+    req.files?.image?.[0] ||
+    req.files?.attachment?.[0] ||
+    req.files?.profileImage?.[0] ||
+    req.files?.photo?.[0] ||
+    req.file;
+
+  let attachmentUrl = "";
+  let attachmentType = "";
+  if (attachmentFile) {
+    const uploaded = await uploadPublicImage(attachmentFile);
+    attachmentUrl = uploaded.url || "";
+    attachmentType = attachmentUrl ? "image" : "";
+  }
+
+  if (!text && !attachmentUrl) {
+    throw new ApiError(400, "Message text or image attachment is required.");
+  }
+  if (text.length > 2000) {
+    throw new ApiError(400, "Message must not exceed 2000 characters.");
   }
 
   const recipient = authInfo.recipient;
@@ -364,14 +410,18 @@ const sendMessage = asyncHandler(async (req, res) => {
     senderId: req.user.id,
     recipientId: recipient?._id || recipient || null,
     message: text,
+    attachmentUrl,
+    attachmentType,
   });
 
   await saved.populate("senderId", "name role");
 
-  // Update last message in Conversation or Booking
+  const previewText = text || "📷 Photo attachment";
+
+  // Update last message in Conversation
   if (authInfo.conversation) {
     await Conversation.findByIdAndUpdate(authInfo.conversation._id, {
-      lastMessage: text,
+      lastMessage: previewText,
       lastMessageAt: new Date(),
     });
   }
@@ -390,9 +440,41 @@ const sendMessage = asyncHandler(async (req, res) => {
   res.status(201).json(new ApiResponse(201, saved, "Message sent."));
 });
 
+// 5. Explicitly mark thread as read
+const markThreadRead = asyncHandler(async (req, res) => {
+  const { bookingId } = req.params;
+  await findAndAuthorizeBooking(bookingId, req.user);
+  const readAt = new Date();
+  const result = await TransportMessage.updateMany(
+    { bookingId, senderId: { $ne: req.user.id }, readAt: null },
+    { $set: { readAt } }
+  );
+  if (result.modifiedCount > 0) {
+    socketService.emitToChat(bookingId, "chat:messages_read", {
+      conversationId: bookingId,
+      bookingId,
+      readerId: req.user.id,
+      readAt: readAt.toISOString(),
+    });
+  }
+  res.json(new ApiResponse(200, { modifiedCount: result.modifiedCount, readAt }));
+});
+
+// 6. Total unread count for authenticated user
+const getUnreadCount = asyncHandler(async (req, res) => {
+  const unreadCount = await TransportMessage.countDocuments({
+    recipientId: req.user.id,
+    senderId: { $ne: req.user.id },
+    readAt: null,
+  });
+  res.json(new ApiResponse(200, { unreadCount }));
+});
+
 module.exports = {
   getOrCreateConversation,
   getConversations,
   getMessages,
   sendMessage,
+  markThreadRead,
+  getUnreadCount,
 };

@@ -27,14 +27,8 @@ export default function StudentDashboard() {
       setLoading(true);
       setError('');
       try {
-        const [appRes, rentalsRes] = await Promise.allSettled([
-          api('admin/provider-applications').catch(() => null),
-          api('properties', { query: { type: 'room,PG', limit: 8 } })
-        ]);
-
-        if (rentalsRes.status === 'fulfilled') {
-          setRentals(unwrapItems(rentalsRes.value));
-        }
+        const myProps = await api('properties/mine');
+        setRentals(unwrapItems(myProps));
       } catch (e) {
         setError(e.message);
       } finally {

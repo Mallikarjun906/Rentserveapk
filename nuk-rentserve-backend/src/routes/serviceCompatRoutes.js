@@ -22,6 +22,7 @@ router.get("/mine", authenticate, allowRoles("provider", "admin"), async (req, r
 router.get("/", async (req, res, next) => {
   try {
     const filter = { status: "published" };
+    if (req.query.available === "true") filter.availability = true;
     const location = req.query.location || req.query.city;
     if (location) filter.location = { $regex: esc(location), $options: "i" };
     if (req.query.category) { const c = await require("../models/ServiceCategory").findOne({ name: { $regex: esc(req.query.category), $options: "i" }, isActive: true }); if (c) filter.categoryId = c._id; else return res.json(new ApiResponse(200, [])); }

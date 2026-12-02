@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { readUser, clearSession } from '../services/api';
+import { Link } from 'react-router-dom';
+import { api, readUser, clearSession } from '../services/api';
 
 export default function DeleteAccount() {
   const user = readUser();
-  const navigate = useNavigate();
 
   const [reason, setReason] = useState('No longer using the platform');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -25,32 +24,18 @@ export default function DeleteAccount() {
 
     try {
       if (user) {
-        // Authenticated user direct deletion
-        const res = await fetch('/api/v1/users/me', {
+        await api('users/me', {
           method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('nuk_token')}`,
-          },
-          body: JSON.stringify({ reason }),
+          body: { reason }
         });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.message || 'Failed to process account deletion.');
-        }
         clearSession();
         setSuccess(true);
       } else {
-        // Non-authenticated deletion request submission
-        const res = await fetch('/api/v1/support/tickets', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            category: 'Account Deletion Request',
-            subject: `DPDP Data Deletion Request for +91 ${phone}`,
-            message: `User requested complete data deletion under DPDP Act 2023. Phone: ${phone}. Reason: ${reason}`,
-          }),
-        });
+        const subject = encodeURIComponent(`[UK RentServe] DPDP Data Deletion Request (+91 ${phone})`);
+        const body = encodeURIComponent(
+          `Requesting complete account and data deletion under DPDP Act 2023.\nRegistered Phone: +91 ${phone}\nReason: ${reason}`
+        );
+        window.location.href = `mailto:grievance@nukrentserve.com?subject=${subject}&body=${body}`;
         setSuccess(true);
       }
     } catch (err) {

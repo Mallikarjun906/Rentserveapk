@@ -1,4 +1,6 @@
+const mongoose = require("mongoose");
 const User = require("../models/User");
+const Property = require("../models/Property");
 const ServiceProvider = require("../models/ServiceProvider");
 const ProviderApplication = require("../models/ProviderApplication");
 const AuditLog = require("../models/AuditLog");
@@ -125,4 +127,97 @@ const deleteAccount = asyncHandler(async (req, res) => {
   res.json(new ApiResponse(200, null, "Your account and personal data have been successfully deleted."));
 });
 
-module.exports = { getMe, updateMe, updateProfilePhoto, deleteAccount };
+const listFavourites = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id)
+    .populate({
+      path: "savedProperties",
+      populate: { path: "ownerId", select: "name phone location" },
+    })
+    .select("savedProperties");
+  if (!user) throw new ApiError(404, "User not found.");
+
+  const items = (user.savedProperties || [])
+    .filter((p) => p && p.status === "published")
+    .map((p) => ({
+      ...p.toObject(),
+      id: p._id.toString(),
+      city: p.location,
+      locality: p.address,
+      available: Boolean(p.availability),
+    }));
+
+  res.json(new ApiResponse(200, items));
+});
+
+const toggleFavourite = asyncHandler(async (req, res) => {
+  const propertyId = req.params.propertyId || req.body?.propertyId;
+  if (!propertyId || !mongoose.isValidObjectId(propertyId)) {
+    throw new ApiError(400, "Valid propertyId is required.");
+  }
+
+  const property = await Property.findById(propertyId).select("_id status");
+  if (!property || property.status !== "published") {
+    throw new ApiError(404, "Property not found.");
+  }
+
+  const user = await User.findById(req.user.id).select("savedProperties");
+  if (!user) throw new ApiError(404, "User not found.");
+
+  const idx = (user.savedProperties || []).findIndex((id) => id.toString() === propertyId);
+  let saved = false;
+  if (idx >= 0) {
+    user.savedProperties.splice(idx, 1);
+    saved = false;
+  } else {
+    user.savedProperties.push(property._id);
+    saved = true;
+  }
+  await user.save();
+
+  res.json(
+    new ApiResponse(
+      200,
+      {
+        saved,
+        propertyId,
+        savedPropertyIds: user.savedProperties.map((id) => id.toString()),
+      },
+      saved ? "Added to saved properties." : "Removed from saved properties."
+    )
+  );
+});
+
+const removeFavourite = asyncHandler(async (req, res) => {
+  const { propertyId } = req.params;
+  if (!propertyId || !mongoose.isValidObjectId(propertyId)) {
+    throw new ApiError(400, "Valid propertyId is required.");
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { $pull: { savedProperties: propertyId } },
+    { new: true }
+  ).select("savedProperties");
+
+  res.json(
+    new ApiResponse(
+      200,
+      {
+        saved: false,
+        propertyId,
+        savedPropertyIds: (user?.savedProperties || []).map((id) => id.toString()),
+      },
+      "Removed from saved properties."
+    )
+  );
+});
+
+module.exports = {
+  getMe,
+  updateMe,
+  updateProfilePhoto,
+  deleteAccount,
+  listFavourites,
+  toggleFavourite,
+  removeFavourite,
+};

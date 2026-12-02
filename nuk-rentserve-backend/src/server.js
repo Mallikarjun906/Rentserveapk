@@ -15,7 +15,9 @@ async function startServer() {
     ["Electrician", "electrician"],
     ["Painter", "painter"],
     ["Cleaning", "cleaning"],
+    ["AC Repair", "ac-repair"],
     ["Appliance Repair", "appliance-repair"],
+    ["Home Maintenance", "home-maintenance"],
     ["Other Services", "other-services"]
   ];
   for (const [name, slug] of defaults) {

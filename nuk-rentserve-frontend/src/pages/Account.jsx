@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, clearSession, readUser, unwrapItems } from '../services/api';
+import { useFavourites } from '../context/FavouritesContext';
+import { AccommodationCard } from '../components/cards/AccommodationCard';
+
 export function Dashboard() {
   const [currentUser, setCurrentUser] = useState(readUser());
+  const { savedItems } = useFavourites();
   const [data, setData] = useState([]);
   const [propertyBookings, setPropertyBookings] = useState([]);
-  const [transportBookings, setTransportBookings] = useState([]);
   const [error, setError] = useState('');
   const [profileMsg, setProfileMsg] = useState('');
   const [profileErr, setProfileErr] = useState('');
   const [editingProfile, setEditingProfile] = useState(false);
+  const [profilePhotoFile, setProfilePhotoFile] = useState(null);
   const [profileForm, setProfileForm] = useState({
     name: currentUser?.name || '',
     email: currentUser?.email?.startsWith('phone_') ? '' : (currentUser?.email || ''),
@@ -22,12 +26,16 @@ export function Dashboard() {
     Promise.allSettled([
       api('enquiries/my'),
       api('bookings/mine'),
-      api('transport-bookings/mine')
+      api('users/me')
     ]).then(results => {
       if (results[0].status === 'fulfilled') setData(unwrapItems(results[0].value));
       if (results[1].status === 'fulfilled') setPropertyBookings(unwrapItems(results[1].value));
-      if (results[2].status === 'fulfilled') setTransportBookings(unwrapItems(results[2].value));
-      const fail = results.find(r => r.status === 'rejected');
+      if (results[2].status === 'fulfilled' && results[2].value) {
+        const fresh = { ...readUser(), ...results[2].value };
+        sessionStorage.setItem('nuk_user', JSON.stringify(fresh));
+        setCurrentUser(fresh);
+      }
+      const fail = results.slice(0, 2).find(r => r.status === 'rejected');
       if (fail) setError(fail.reason?.message || 'Some account data could not be loaded.');
     });
   }, []);
@@ -38,17 +46,36 @@ export function Dashboard() {
     setProfileErr('');
     setProfileMsg('');
     try {
-      const updated = await api('auth/customer/profile', {
-        method: 'PUT',
-        body: {
-          name: profileForm.name.trim(),
-          email: profileForm.email.trim(),
-          city: profileForm.city.trim()
-        }
-      });
-      const mergedUser = { ...currentUser, ...updated, profileCompleted: true };
+      let updatedUser;
+      if (isCustomer && currentUser?.phoneVerified) {
+        updatedUser = await api('auth/customer/profile', {
+          method: 'PUT',
+          body: {
+            name: profileForm.name.trim(),
+            email: profileForm.email.trim(),
+            city: profileForm.city.trim()
+          }
+        });
+      } else {
+        updatedUser = await api('users/me', {
+          method: 'PATCH',
+          body: {
+            name: profileForm.name.trim(),
+            location: profileForm.city.trim()
+          }
+        });
+      }
+      if (profilePhotoFile) {
+        const fd = new FormData();
+        fd.append('profileImage', profilePhotoFile);
+        const photoRes = await api('users/me/photo', { method: 'POST', body: fd });
+        if (photoRes?.user) updatedUser = { ...updatedUser, ...photoRes.user };
+      }
+      const mergedUser = { ...currentUser, ...updatedUser, profileCompleted: true };
       sessionStorage.setItem('nuk_user', JSON.stringify(mergedUser));
       setCurrentUser(mergedUser);
+      setProfilePhotoFile(null);
+      window.dispatchEvent(new Event('nuk-auth-change'));
       setProfileMsg('Profile details updated successfully.');
       setEditingProfile(false);
     } catch (err) {
@@ -162,6 +189,15 @@ export function Dashboard() {
             />
           </label>
 
+          <label>
+            Profile Photo (Optional, JPEG/PNG)
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={e => setProfilePhotoFile(e.target.files?.[0] || null)}
+            />
+          </label>
+
           <div style={{ padding: '8px 12px', background: '#f8fafc', borderRadius: '6px', fontSize: '12px', color: 'var(--muted)' }}>
             Verified Mobile: <b>+91 {currentUser?.phoneNumber || currentUser?.phone || '—'}</b> (Phone number cannot be changed here).
           </div>
@@ -195,7 +231,7 @@ export function Dashboard() {
               +91 {currentUser.phone} (Verified ✓)
             </small>
           )}
-          {isCustomer && !editingProfile && (
+          {!editingProfile && (
             <button
               type="button"
               onClick={() => setEditingProfile(true)}
@@ -221,10 +257,14 @@ export function Dashboard() {
           <Link to="/enquiries" className="text-link">Open enquiries →</Link>
         </div>
         <div className="dashboard-card">
-          <span className="eyebrow">PROPERTY BOOKINGS</span>
+          <span className="eyebrow">PROPERTY &amp; SERVICE BOOKINGS</span>
           <h2>{propertyBookings.length}</h2>
-          <p>Your rental booking requests.</p>
-          <Link to="/rentals" className="text-link">Browse rentals →</Link>
+          <p>Your rental and service booking requests.</p>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <Link to="/my-bookings" className="text-link">Manage bookings →</Link>
+            <Link to="/messages" className="text-link">Messages →</Link>
+            <Link to="/notifications" className="text-link">Notifications →</Link>
+          </div>
         </div>
       </div>
 
@@ -232,32 +272,37 @@ export function Dashboard() {
 
       <div className="section-head" style={{ marginTop: '36px' }}>
         <div>
-          <span className="eyebrow">TRANSPORT</span>
-          <h2>My transport requests ({transportBookings.length})</h2>
+          <span className="eyebrow">SAVED PROPERTIES</span>
+          <h2>Favourites ({savedItems.length})</h2>
         </div>
-        <Link to="/transport" className="btn btn-outline">Find transport</Link>
+        <Link to="/rentals" className="btn btn-outline">Browse Rentals</Link>
       </div>
 
-      {transportBookings.length ? (
-        <div className="enquiry-list">
-          {transportBookings.map(b => (
-            <article className="enquiry-card" key={b._id}>
-              <div>
-                <span className="eyebrow">{b.vehicleType} · {b.status}</span>
-                <h3>{b.pickup} → {b.destination}</h3>
-                <p>{new Date(b.scheduledAt).toLocaleString()}</p>
-                <small>{b.providerId?.name ? `Provider: ${b.providerId.name}` : 'Waiting for an approved provider'}</small>
-              </div>
-            </article>
+      {savedItems.length ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" style={{ marginBottom: '28px' }}>
+          {savedItems.map((prop) => (
+            <AccommodationCard key={prop._id || prop.id} property={prop} />
           ))}
         </div>
       ) : (
-        <div className="empty-state">
-          <p>Your transport requests will appear here after you submit one.</p>
+        <div className="empty-state" style={{ marginBottom: '28px' }}>
+          <p>Tap the heart icon on any rental listing to save it here for quick comparison.</p>
         </div>
       )}
 
-      <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid var(--line)' }}>
+      <div className="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style={{ marginTop: '24px' }}>
+        <div>
+          <span className="eyebrow" style={{ color: '#fda4af' }}>TRANSPORT SERVICES</span>
+          <p style={{ margin: '4px 0 0', fontSize: '14px' }}>
+            To access UK RentServe transport services, please download our mobile application.
+          </p>
+        </div>
+        <Link to="/download-app" className="btn btn-small" style={{ flexShrink: 0 }}>
+          Download App
+        </Link>
+      </div>
+
+      <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
         <button
           className="btn btn-outline"
           onClick={() => {
@@ -267,11 +312,13 @@ export function Dashboard() {
         >
           Sign out
         </button>
+        <Link to="/forgot-password" className="btn btn-outline">Reset Password</Link>
+        <Link to="/delete-account" className="text-link" style={{ color: 'var(--red)', fontSize: '13px', fontWeight: 700 }}>Delete Account</Link>
       </div>
     </section>
   );
 }
-export function Enquiries(){const [items,setItems]=useState([]);const [error,setError]=useState('');const [loading,setLoading]=useState(true);useEffect(()=>{api('enquiries/my').then(d=>setItems(unwrapItems(d))).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);return <section className="wrap section"><span className="eyebrow">YOUR REQUESTS</span><h1>Enquiries & work chat</h1><p className="muted">Keep messages connected to the work they belong to.</p>{loading?<p>Loading enquiries…</p>:error?<div className="notice error">{error}</div>:items.length?<div className="enquiry-list">{items.map(i=><article className="enquiry-card" key={i._id||i.id}><div><span className="eyebrow">{i.listingType||'ENQUIRY'} · {i.contactStatus||'pending'}</span><h3>{i.listingTitle||i.title||'Enquiry'}</h3><p>{i.message}</p><small>Created {i.createdAt?new Date(i.createdAt).toLocaleString():'recently'}</small></div></article>)}</div>:<div className="empty-state"><h3>No enquiries yet</h3><p>When you submit a request, it will appear here.</p><Link className="btn" to="/transport">Find transport</Link></div>}</section>}
+export function Enquiries(){const [items,setItems]=useState([]);const [error,setError]=useState('');const [loading,setLoading]=useState(true);useEffect(()=>{api('enquiries/my').then(d=>setItems(unwrapItems(d))).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);return <section className="wrap section"><span className="eyebrow">YOUR REQUESTS</span><h1>Enquiries & work chat</h1><p className="muted">Keep messages connected to the work they belong to.</p>{loading?<p>Loading enquiries…</p>:error?<div className="notice error">{error}</div>:items.length?<div className="enquiry-list">{items.map(i=><article className="enquiry-card" key={i._id||i.id}><div><span className="eyebrow">{i.listingType||'ENQUIRY'} · {i.contactStatus||'pending'}</span><h3>{i.listingTitle||i.title||'Enquiry'}</h3><p>{i.message}</p><small>Created {i.createdAt?new Date(i.createdAt).toLocaleString():'recently'}</small></div></article>)}</div>:<div className="empty-state"><h3>No enquiries yet</h3><p>When you submit a request, it will appear here.</p><Link className="btn" to="/rentals">Explore Rentals</Link></div>}</section>}
 export function Admin(){
  const [applications,setApplications]=useState([]); const [tickets,setTickets]=useState([]); const [users,setUsers]=useState([]); const [stats,setStats]=useState(null); const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [notice,setNotice]=useState(''); const [busyId,setBusyId]=useState('');
  async function load(){setLoading(true);setError('');const results=await Promise.allSettled([api('admin/provider-applications'),api('support'),api('admin/stats'),api('admin/users',{query:{limit:50}})]);if(results[0].status==='fulfilled')setApplications(unwrapItems(results[0].value));if(results[1].status==='fulfilled')setTickets(unwrapItems(results[1].value));if(results[2].status==='fulfilled')setStats(results[2].value);if(results[3].status==='fulfilled')setUsers(unwrapItems(results[3].value?.users || results[3].value));const failure=results.find(r=>r.status==='rejected');if(failure)setError(failure.reason?.message||'Some admin data could not be loaded.');setLoading(false);}

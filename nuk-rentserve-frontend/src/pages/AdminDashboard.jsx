@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { api, readUser, unwrapItems, logoutSession } from '../services/api';
+import { api, getApiBase, logoutSession, readToken, readUser, unwrapItems } from '../services/api';
 
 export default function AdminDashboard() {
   const user = readUser();
@@ -12,6 +12,8 @@ export default function AdminDashboard() {
   const [appStatusFilter, setAppStatusFilter] = useState('pending');
   const [users, setUsers] = useState([]);
   const [userRoleFilter, setUserRoleFilter] = useState('all');
+  const [adminProperties, setAdminProperties] = useState([]);
+  const [adminServices, setAdminServices] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [supportTickets, setSupportTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,12 +36,14 @@ export default function AdminDashboard() {
     setLoading(true);
     setError('');
     try {
-      const [statsRes, appsRes, usersRes, logsRes, ticketsRes] = await Promise.allSettled([
+      const [statsRes, appsRes, usersRes, logsRes, ticketsRes, propsRes, srvRes] = await Promise.allSettled([
         api('admin/stats'),
         api('admin/applications', { query: { type: appTypeFilter, status: appStatusFilter } }),
         api('admin/users', { query: { limit: 100 } }),
         api('admin/audit-logs', { query: { limit: 50 } }),
-        api('support')
+        api('support'),
+        api('admin/properties'),
+        api('admin/services')
       ]);
 
       if (statsRes.status === 'fulfilled') setStats(statsRes.value);
@@ -53,6 +57,8 @@ export default function AdminDashboard() {
         setAuditLogs(Array.isArray(lData?.logs) ? lData.logs : unwrapItems(lData));
       }
       if (ticketsRes.status === 'fulfilled') setSupportTickets(unwrapItems(ticketsRes.value));
+      if (propsRes.status === 'fulfilled') setAdminProperties(propsRes.value?.properties || unwrapItems(propsRes.value));
+      if (srvRes.status === 'fulfilled') setAdminServices(srvRes.value?.services || unwrapItems(srvRes.value));
 
       const failure = [statsRes, appsRes, usersRes].find(r => r.status === 'rejected');
       if (failure) {
@@ -139,6 +145,26 @@ export default function AdminDashboard() {
     }
   }
 
+  async function updatePropertyModeration(propertyId, updates) {
+    try {
+      await api(`admin/properties/${propertyId}/status`, { method: 'PATCH', body: updates });
+      setNotice('Property listing status updated.');
+      await loadAllData();
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }
+
+  async function updateServiceModeration(serviceId, updates) {
+    try {
+      await api(`admin/services/${serviceId}/status`, { method: 'PATCH', body: updates });
+      setNotice('Service listing status updated.');
+      await loadAllData();
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }
+
   // Update Support Ticket Status
   async function updateTicketStatus(ticketId, status) {
     try {
@@ -154,6 +180,28 @@ export default function AdminDashboard() {
   }
 
   const filteredUsers = users.filter(u => userRoleFilter === 'all' || u.role === userRoleFilter);
+
+  async function openDocumentViewer(title, path) {
+    setDocumentModal({ title, loading: true, url: '', error: '' });
+    try {
+      const token = readToken();
+      const res = await fetch(`${getApiBase()}/${path}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: 'include'
+      });
+      if (!res.ok) throw new Error(`Could not load document (${res.status}).`);
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      setDocumentModal({ title, loading: false, url: objectUrl, error: '' });
+    } catch (err) {
+      setDocumentModal({ title, loading: false, url: '', error: err.message });
+    }
+  }
+
+  function closeDocumentViewer() {
+    if (documentModal?.url) URL.revokeObjectURL(documentModal.url);
+    setDocumentModal(null);
+  }
 
   async function handleLogout() {
     if (window.confirm('Are you sure you want to exit the administrator console?')) {
@@ -205,7 +253,9 @@ export default function AdminDashboard() {
       >
         {[
           ['overview', 'Overview'],
-          ['applications', `Applications (${stats?.pendingProviders || 0 + (stats?.pendingDrivers || 0) + (stats?.pendingStudents || 0)} Pending)`],
+          ['applications', `Applications (${(stats?.pendingProviders || 0) + (stats?.pendingDrivers || 0) + (stats?.pendingStudents || 0)} Pending)`],
+          ['properties', `Properties (${adminProperties.length})`],
+          ['services', `Services (${adminServices.length})`],
           ['users', `User Management (${stats?.totalUsers || users.length})`],
           ['audit', 'Audit Logs'],
           ['support', `Support Tickets (${supportTickets.length})`]
@@ -393,40 +443,49 @@ export default function AdminDashboard() {
                     <div style={{ marginTop: '12px' }}>
                       <span className="eyebrow" style={{ fontSize: '11px' }}>DOCUMENTS ATTACHED:</span>
                       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '6px' }}>
-                        {app.aadhaarDocumentAvailable && (
+                        {(app.hasAadhaar || app.aadhaarDocumentAvailable) && (
                           <button
                             type="button"
                             className="btn btn-small btn-outline"
-                            onClick={() => setDocumentModal({ title: `Aadhaar ID - ${app.fullName}`, url: `${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/admin/applications/${app.id || app._id}/document/aadhaarDocument` })}
+                            onClick={() => openDocumentViewer(`Aadhaar ID - ${app.fullName}`, `admin/applications/${app.id || app._id}/document/aadhaarDocument`)}
                           >
                             View Masked Aadhaar
                           </button>
                         )}
-                        {app.drivingLicenceAvailable && (
+                        {(app.hasDrivingLicence || app.drivingLicenceAvailable) && (
                           <button
                             type="button"
                             className="btn btn-small btn-outline"
-                            onClick={() => setDocumentModal({ title: `Driving Licence - ${app.fullName}`, url: `${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/admin/applications/${app.id || app._id}/document/drivingLicenceDocument` })}
+                            onClick={() => openDocumentViewer(`Driving Licence - ${app.fullName}`, `admin/applications/${app.id || app._id}/document/drivingLicenceDocument`)}
                           >
                             View Driving Licence
                           </button>
                         )}
-                        {app.studentIdCardAvailable && (
+                        {(app.hasStudentIdCard || app.studentIdCardAvailable) && (
                           <button
                             type="button"
                             className="btn btn-small btn-outline"
-                            onClick={() => setDocumentModal({ title: `Student College ID - ${app.fullName}`, url: `${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/admin/applications/${app.id || app._id}/document/studentIdCardDocument` })}
+                            onClick={() => openDocumentViewer(`Student College ID - ${app.fullName}`, `admin/applications/${app.id || app._id}/document/studentIdCardDocument`)}
                           >
                             View College ID
                           </button>
                         )}
-                        {app.vehicleRcAvailable && (
+                        {(app.hasVehicleRc || app.vehicleRcAvailable) && (
                           <button
                             type="button"
                             className="btn btn-small btn-outline"
-                            onClick={() => setDocumentModal({ title: `Vehicle RC - ${app.fullName}`, url: `${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/admin/applications/${app.id || app._id}/document/vehicleRcDocument` })}
+                            onClick={() => openDocumentViewer(`Vehicle RC - ${app.fullName}`, `admin/applications/${app.id || app._id}/document/vehicleRcDocument`)}
                           >
                             View Vehicle RC
+                          </button>
+                        )}
+                        {app.hasAddressProof && (
+                          <button
+                            type="button"
+                            className="btn btn-small btn-outline"
+                            onClick={() => openDocumentViewer(`Address Proof - ${app.fullName}`, `admin/applications/${app.id || app._id}/document/addressProofDocument`)}
+                          >
+                            View Address Proof
                           </button>
                         )}
                       </div>
@@ -695,6 +754,116 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* TAB: PROPERTIES MODERATION */}
+      {activeTab === 'properties' && (
+        <div>
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">LISTING GOVERNANCE</span>
+              <h2>Property Listings ({adminProperties.length})</h2>
+            </div>
+          </div>
+          {adminProperties.length ? (
+            <div className="enquiry-list">
+              {adminProperties.map((p) => (
+                <article className="enquiry-card" key={p._id}>
+                  <div>
+                    <span className="eyebrow">
+                      {p.type} · {p.status} · {p.availability ? 'available' : 'unavailable'}
+                    </span>
+                    <h3>{p.title}</h3>
+                    <p>
+                      {p.location} · ₹{p.rent}/{p.rentPeriod || 'month'}
+                    </p>
+                    <small>
+                      Owner: {p.ownerId?.name || 'Owner'} ({p.ownerId?.email || p.ownerId?.phone || ''})
+                    </small>
+                  </div>
+                  <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                    <select
+                      value={p.status}
+                      onChange={(e) => updatePropertyModeration(p._id, { status: e.target.value })}
+                      style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--line)', background: '#fff' }}
+                    >
+                      <option value="draft">Draft</option>
+                      <option value="published">Published</option>
+                      <option value="rented">Rented</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                    <button
+                      type="button"
+                      className="btn btn-small btn-outline"
+                      onClick={() => updatePropertyModeration(p._id, { availability: !p.availability })}
+                    >
+                      {p.availability ? 'Hide Availability' : 'Mark Available'}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p>No properties found in the database.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: SERVICES MODERATION */}
+      {activeTab === 'services' && (
+        <div>
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">SERVICE GOVERNANCE</span>
+              <h2>Service Listings ({adminServices.length})</h2>
+            </div>
+          </div>
+          {adminServices.length ? (
+            <div className="enquiry-list">
+              {adminServices.map((s) => (
+                <article className="enquiry-card" key={s._id}>
+                  <div>
+                    <span className="eyebrow">
+                      {s.categoryId?.name || 'Service'} · {s.status} · {s.availability ? 'available' : 'paused'}
+                    </span>
+                    <h3>{s.title}</h3>
+                    <p>
+                      {s.location} · ₹{s.priceRange?.min || 0}–₹{s.priceRange?.max || 0}
+                    </p>
+                    <small>
+                      Provider: {s.providerId?.name || 'Provider'} ({s.providerId?.email || s.providerId?.phone || ''})
+                    </small>
+                  </div>
+                  <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                    <select
+                      value={s.status}
+                      onChange={(e) => updateServiceModeration(s._id, { status: e.target.value })}
+                      style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--line)', background: '#fff' }}
+                    >
+                      <option value="draft">Draft</option>
+                      <option value="published">Published</option>
+                      <option value="filled">Filled</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                    <button
+                      type="button"
+                      className="btn btn-small btn-outline"
+                      onClick={() => updateServiceModeration(s._id, { availability: !s.availability })}
+                    >
+                      {s.availability ? 'Pause Listing' : 'Activate Listing'}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p>No service listings found in the database.</p>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* MODAL: DOCUMENT VIEWER */}
       {documentModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: '20px' }}>
@@ -704,17 +873,23 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 className="btn btn-small btn-outline"
-                onClick={() => setDocumentModal(null)}
+                onClick={closeDocumentViewer}
               >
                 Close
               </button>
             </div>
             <div style={{ minHeight: '300px', display: 'grid', placeItems: 'center', background: '#f8f8f8', borderRadius: '12px', overflow: 'hidden' }}>
-              <iframe
-                src={documentModal.url}
-                title="Document viewer"
-                style={{ width: '100%', height: '450px', border: 'none' }}
-              />
+              {documentModal.loading ? (
+                <p className="muted">Loading encrypted document…</p>
+              ) : documentModal.error ? (
+                <div className="notice error">{documentModal.error}</div>
+              ) : (
+                <iframe
+                  src={documentModal.url}
+                  title="Document viewer"
+                  style={{ width: '100%', height: '450px', border: 'none' }}
+                />
+              )}
             </div>
             <p className="muted tiny" style={{ marginTop: '12px' }}>
               Document delivered through authorized administrator stream. Confidential record for verification only.
