@@ -189,7 +189,7 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
 
   const name = service?.providerId?.name || service?.title || 'Professional Service';
   const categoryName = typeof service?.categoryId === 'object' ? service.categoryId.name : 'General Service';
-  const phone = service?.providerId?.phone || '9876543210';
+  const phone = service?.providerId?.phone || '';
   const priceDisplay = service?.priceRange?.min ? `₹${service.priceRange.min}` : '₹350';
 
   return (
@@ -280,7 +280,13 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               title="Call"
               variant="outline"
               size="sm"
-              onPress={() => Linking.openURL(`tel:${phone}`)}
+              onPress={() => {
+                if (!phone) {
+                  Alert.alert('Phone Unavailable', 'Provider phone number is not listed. Please use Message or Book instead.');
+                  return;
+                }
+                Linking.openURL(`tel:${phone}`);
+              }}
               style={{ flex: 1 }}
             />
             <Button

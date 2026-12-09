@@ -33,7 +33,8 @@ function hashToken(token) {
 }
 
 const AuditLog = require("../models/AuditLog");
-const { buildPhoneQuery } = require("../utils/phoneUtils");
+const { buildPhoneQuery, buildLoginIdentifierQuery } = require("../utils/phoneUtils");
+const { authenticateWithPassword } = require("../utils/authLookup");
 
 function sessionUser(user) {
   return {
@@ -118,18 +119,12 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Email/mobile number and password are required.");
   }
 
-  const user = await User.findOne({
-    $or: [
-      { email: loginId.toLowerCase() },
-      { phone: loginId },
-      { phoneNumber: loginId },
-      { normalizedPhoneNumber: loginId }
-    ]
-  }).select("+password +refreshTokenHash");
-
-  if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
-    throw new ApiError(401, "Invalid email or password.");
-  }
+  const user = await authenticateWithPassword(loginId, password, {
+    mode: "general",
+    invalidMessage: "Invalid email or password.",
+    otpMessage:
+      "This account uses Mobile OTP or Google Sign-In. Please log in with OTP or use Forgot Password to set a password."
+  });
 
   if (!user.isActive) {
     throw new ApiError(403, "Account is inactive.");
@@ -321,16 +316,11 @@ const adminLogin = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Admin email and password are required.");
   }
 
-  const user = await User.findOne({
-    $or: [
-      { email: loginId.toLowerCase() },
-      { phone: loginId }
-    ]
-  }).select("+password +refreshTokenHash");
-
-  if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
-    throw new ApiError(401, "Invalid administrator credentials.");
-  }
+  const user = await authenticateWithPassword(loginId, password, {
+    mode: "admin",
+    invalidMessage: "Invalid administrator credentials.",
+    otpMessage: "Invalid administrator credentials."
+  });
 
   if (user.role !== "admin") {
     throw new ApiError(403, "Access denied. Only system administrators can access this portal.");

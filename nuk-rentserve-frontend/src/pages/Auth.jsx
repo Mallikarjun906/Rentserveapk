@@ -196,6 +196,7 @@ export function Login() {
       else if (user.role === 'provider') nav('/provider/dashboard', { replace: true });
       else if (user.role === 'driver') nav('/driver/dashboard', { replace: true });
       else if (user.role === 'student') nav('/student/dashboard', { replace: true });
+      else if (user.role === 'owner') nav('/owner/dashboard', { replace: true });
       else nav(loc.state?.from || '/dashboard', { replace: true });
     },
     [nav, loc.state]
@@ -266,10 +267,11 @@ export function Login() {
     e.preventDefault();
     setBusy(true);
     setError('');
+    const loginId = form.identifier.trim();
     try {
       const data = await api('auth/login', {
         method: 'POST',
-        body: { email: form.identifier.trim(), password: form.password }
+        body: { email: loginId, identifier: loginId, login: loginId, password: form.password }
       });
       await finish(data);
     } catch (err) {
@@ -663,10 +665,11 @@ export function DriverLogin() {
     e.preventDefault();
     setBusy(true);
     setError('');
+    const loginId = form.identifier.trim();
     try {
       const data = await api('auth/login', {
         method: 'POST',
-        body: { email: form.identifier.trim(), password: form.password }
+        body: { email: loginId, identifier: loginId, login: loginId, password: form.password }
       });
       const user = saveSession(data);
       if (user.role !== 'driver' && user.role !== 'admin') {
@@ -735,10 +738,11 @@ export function StudentLogin() {
     e.preventDefault();
     setBusy(true);
     setError('');
+    const loginId = form.identifier.trim();
     try {
       const data = await api('auth/login', {
         method: 'POST',
-        body: { email: form.identifier.trim(), password: form.password }
+        body: { email: loginId, identifier: loginId, login: loginId, password: form.password }
       });
       const user = saveSession(data);
       if (user.role !== 'student' && user.role !== 'admin') {
@@ -807,10 +811,11 @@ export function AdminLogin() {
     e.preventDefault();
     setBusy(true);
     setError('');
+    const loginId = form.identifier.trim();
     try {
       const data = await api('admin/login', {
         method: 'POST',
-        body: { email: form.identifier.trim(), password: form.password }
+        body: { email: loginId, identifier: loginId, login: loginId, password: form.password }
       });
       const user = saveSession(data);
       if (user.role !== 'admin') {
@@ -834,10 +839,10 @@ export function AdminLogin() {
     >
       <form onSubmit={submit} className="form-stack">
         <label>
-          Administrator Email
+          Administrator Email or Mobile
           <input
             autoComplete="username"
-            type="email"
+            type="text"
             required
             placeholder="e.g. admin@nukrentserve.com"
             value={form.identifier}

@@ -2,14 +2,24 @@
  * Comprehensive Backend-Mobile Integration Test Script using native fetch
  */
 
-const BASE_URL = process.env.API_BASE_URL || 'https://rentserveapk.onrender.com/api/v1';
+const BASE_URL = process.env.API_BASE_URL || 'http://localhost:5000/api/v1';
 
 const credentials = {
-  customer: { email: 'demo.customer@nukrentserve.com', password: 'Demo@Customer123' },
-  provider: { email: 'demo.provider@nukrentserve.com', password: 'Demo@Provider123' },
-  driver: { email: 'demo.driver@nukrentserve.com', password: 'Demo@Driver123' },
-  student: { email: 'demo.student@nukrentserve.com', password: 'Demo@Student123' },
-  admin: { email: 'demo.admin@nukrentserve.com', password: 'Demo@Admin123' },
+  ...(process.env.TEST_CUSTOMER_EMAIL && process.env.TEST_CUSTOMER_PASSWORD
+    ? { customer: { email: process.env.TEST_CUSTOMER_EMAIL, password: process.env.TEST_CUSTOMER_PASSWORD } }
+    : {}),
+  ...(process.env.TEST_PROVIDER_EMAIL && process.env.TEST_PROVIDER_PASSWORD
+    ? { provider: { email: process.env.TEST_PROVIDER_EMAIL, password: process.env.TEST_PROVIDER_PASSWORD } }
+    : {}),
+  ...(process.env.TEST_DRIVER_EMAIL && process.env.TEST_DRIVER_PASSWORD
+    ? { driver: { email: process.env.TEST_DRIVER_EMAIL, password: process.env.TEST_DRIVER_PASSWORD } }
+    : {}),
+  ...(process.env.TEST_STUDENT_EMAIL && process.env.TEST_STUDENT_PASSWORD
+    ? { student: { email: process.env.TEST_STUDENT_EMAIL, password: process.env.TEST_STUDENT_PASSWORD } }
+    : {}),
+  ...(process.env.TEST_ADMIN_EMAIL && process.env.TEST_ADMIN_PASSWORD
+    ? { admin: { email: process.env.TEST_ADMIN_EMAIL, password: process.env.TEST_ADMIN_PASSWORD } }
+    : {}),
 };
 
 async function runTests() {

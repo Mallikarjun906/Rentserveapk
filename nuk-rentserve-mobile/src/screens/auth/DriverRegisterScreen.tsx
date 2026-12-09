@@ -52,7 +52,7 @@ export const DriverRegisterScreen: React.FC<DriverRegisterScreenProps> = ({
   onBack,
 }) => {
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
+  const { applySession } = useAuth();
   const { t } = useLocalization();
 
   const [fullName, setFullName] = useState('');
@@ -255,7 +255,8 @@ export const DriverRegisterScreen: React.FC<DriverRegisterScreenProps> = ({
         await appendFileToFormData(formData, 'addressProofDocument', addressDoc);
       }
 
-      await authApi.registerDriver(formData);
+      const res = await authApi.registerDriver(formData);
+      await applySession(res);
       setSubmittedApp(true);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Driver registration failed. Please check your documents.');

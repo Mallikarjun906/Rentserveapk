@@ -53,7 +53,9 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
   const [chatStarting, setChatStarting] = useState(false);
 
   const [visitModalOpen, setVisitModalOpen] = useState(false);
-  const [preferredDate, setPreferredDate] = useState('This Saturday, 4:00 PM');
+  const [preferredDate, setPreferredDate] = useState(() =>
+    new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0]
+  );
   const [visitMessage, setVisitMessage] = useState('');
   const [visitSent, setVisitSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -122,14 +124,10 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
         phone: ownerPhone,
       });
     } catch (err: any) {
-      Alert.alert('Chat Notice', 'Opening direct messaging channel.');
-      const ownerObj = typeof property?.ownerId === 'object' ? property.ownerId : null;
-      onOpenChat({
-        bookingId: property?._id || property?.id || '',
-        name: ownerObj?.name || 'Property Owner',
-        role: 'Property Owner',
-        phone: ownerObj?.phone,
-      });
+      Alert.alert(
+        'Chat Unavailable',
+        err.message || 'Could not start conversation with the property owner. Please sign in and try again.'
+      );
     } finally {
       setChatStarting(false);
     }
@@ -163,7 +161,7 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
 
   const lister = typeof property.ownerId === 'object' ? property.ownerId : null;
   const listerName = lister?.name || 'Property Owner';
-  const listerPhone = lister?.phone || '9876543210';
+  const listerPhone = lister?.phone || '';
 
   return (
     <View style={styles.container}>
@@ -266,7 +264,13 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
               title="Call"
               variant="outline"
               size="sm"
-              onPress={() => Linking.openURL(`tel:${listerPhone}`)}
+              onPress={() => {
+                if (!listerPhone) {
+                  Alert.alert('Phone Unavailable', 'Owner contact number is not listed. Please use Message or Visit request.');
+                  return;
+                }
+                Linking.openURL(`tel:${listerPhone}`);
+              }}
               style={{ flex: 1 }}
             />
             <Button
@@ -300,10 +304,10 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
         ) : (
           <View style={{ gap: 12 }}>
             <Input
-              label="Preferred Day & Time"
+              label="Preferred Move-In / Visit Date (YYYY-MM-DD)"
               value={preferredDate}
               onChangeText={setPreferredDate}
-              placeholder="e.g. This Saturday, 4:00 PM"
+              placeholder="e.g. 2026-12-15"
             />
             <Input
               label="Note for Owner (Optional)"

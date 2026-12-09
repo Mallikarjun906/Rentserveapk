@@ -1,7 +1,8 @@
 // Authentication & User State Context with Role Support
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authApi, User } from '../api/authApi';
+import { authApi, AuthResponse, User } from '../api/authApi';
+import { onAuthCleared } from '../api/client';
 import { Storage } from '../utils/storage';
 import { disconnectSocket } from '../services/socketService';
 
@@ -34,6 +35,7 @@ interface AuthContextType {
   loginWithOtp: (params: { phone?: string; otp?: string; verificationToken?: string; role?: string }) => Promise<User | null>;
   loginWithGoogle: (credential: string) => Promise<User | null>;
   adminLogin: (login: string, pass: string) => Promise<User | null>;
+  applySession: (res: AuthResponse) => Promise<User | null>;
   register: (data: {
     name: string;
     email: string;
@@ -61,6 +63,7 @@ const AuthContext = createContext<AuthContextType>({
   loginWithOtp: async () => null,
   loginWithGoogle: async () => null,
   adminLogin: async () => null,
+  applySession: async () => null,
   register: async () => {},
   logout: async () => {},
   savedIds: [],
@@ -120,8 +123,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     })();
   }, []);
 
-  const login = async (loginInput: string, pass: string): Promise<User | null> => {
-    const res = await authApi.login(loginInput, pass);
+  // Keep React auth state synchronized if token refresh fails and clears storage
+  useEffect(() => {
+    return onAuthCleared(() => {
+      disconnectSocket();
+      setUser(null);
+      setToken(null);
+      setRoleState('Customer');
+    });
+  }, []);
+
+  const mapUserRoleToAppRole = (backendRole?: string): AppRole => {
+    if (backendRole === 'admin') return 'Administrator';
+    if (backendRole === 'driver') return 'Auto/Car Driver';
+    if (backendRole === 'student') return 'Student Rental Partner';
+    if (backendRole === 'provider') return 'Service Provider';
+    if (backendRole === 'owner') return 'Property Owner';
+    return 'Customer';
+  };
+
+  const applySession = async (res: AuthResponse, forcedRole?: AppRole): Promise<User | null> => {
     if (res.accessToken) {
       await Storage.setToken(res.accessToken);
       setToken(res.accessToken);
@@ -132,16 +153,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (res.user) {
       await Storage.setUser(res.user);
       setUser(res.user);
-
-      // Infer authentic AppRole strictly from backend database role
-      if (res.user.role === 'admin') setRoleState('Administrator');
-      else if (res.user.role === 'driver') setRoleState('Auto/Car Driver');
-      else if (res.user.role === 'student') setRoleState('Student Rental Partner');
-      else if (res.user.role === 'provider') setRoleState('Service Provider');
-      else if (res.user.role === 'owner') setRoleState('Property Owner');
-      else setRoleState('Customer');
+      const nextRole = forcedRole || mapUserRoleToAppRole(res.user.role);
+      setRoleState(nextRole);
+      await Storage.setRole(nextRole);
     }
     return res.user || null;
+  };
+
+  const login = async (loginInput: string, pass: string): Promise<User | null> => {
+    const res = await authApi.login(loginInput, pass);
+    return applySession(res);
   };
 
   const loginWithOtp = async (params: {
@@ -151,65 +172,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     role?: string;
   }): Promise<User | null> => {
     const res = await authApi.loginWithOtp(params);
-    if (res.accessToken) {
-      await Storage.setToken(res.accessToken);
-      setToken(res.accessToken);
-    }
-    if (res.refreshToken) {
-      await Storage.setRefreshToken(res.refreshToken);
-    }
-    if (res.user) {
-      await Storage.setUser(res.user);
-      setUser(res.user);
-
-      if (res.user.role === 'admin') setRoleState('Administrator');
-      else if (res.user.role === 'driver') setRoleState('Auto/Car Driver');
-      else if (res.user.role === 'student') setRoleState('Student Rental Partner');
-      else if (res.user.role === 'provider') setRoleState('Service Provider');
-      else if (res.user.role === 'owner') setRoleState('Property Owner');
-      else setRoleState('Customer');
-    }
-    return res.user || null;
+    return applySession(res);
   };
 
   const loginWithGoogle = async (credential: string): Promise<User | null> => {
     const res = await authApi.googleLogin(credential);
-    if (res.accessToken) {
-      await Storage.setToken(res.accessToken);
-      setToken(res.accessToken);
-    }
-    if (res.refreshToken) {
-      await Storage.setRefreshToken(res.refreshToken);
-    }
-    if (res.user) {
-      await Storage.setUser(res.user);
-      setUser(res.user);
-
-      if (res.user.role === 'admin') setRoleState('Administrator');
-      else if (res.user.role === 'driver') setRoleState('Auto/Car Driver');
-      else if (res.user.role === 'student') setRoleState('Student Rental Partner');
-      else if (res.user.role === 'provider') setRoleState('Service Provider');
-      else if (res.user.role === 'owner') setRoleState('Property Owner');
-      else setRoleState('Customer');
-    }
-    return res.user || null;
+    return applySession(res);
   };
 
   const adminLogin = async (loginInput: string, pass: string): Promise<User | null> => {
     const res = await authApi.adminLogin(loginInput, pass);
-    if (res.accessToken) {
-      await Storage.setToken(res.accessToken);
-      setToken(res.accessToken);
-    }
-    if (res.refreshToken) {
-      await Storage.setRefreshToken(res.refreshToken);
-    }
-    if (res.user) {
-      await Storage.setUser(res.user);
-      setUser(res.user);
-      setRoleState('Administrator');
-    }
-    return res.user || null;
+    return applySession(res, 'Administrator');
   };
 
   const register = async (data: {
@@ -220,17 +193,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     location: string;
   }) => {
     const res = await authApi.register(data);
-    if (res.accessToken) {
-      await Storage.setToken(res.accessToken);
-      setToken(res.accessToken);
-    }
-    if (res.refreshToken) {
-      await Storage.setRefreshToken(res.refreshToken);
-    }
-    if (res.user) {
-      await Storage.setUser(res.user);
-      setUser(res.user);
-    }
+    await applySession(res);
   };
 
   const logout = async () => {
@@ -291,6 +254,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginWithOtp,
         loginWithGoogle,
         adminLogin,
+        applySession,
         register,
         logout,
         savedIds,

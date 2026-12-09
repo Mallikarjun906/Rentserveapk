@@ -12,6 +12,7 @@ import {
   TextInput,
   Image,
   Platform,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -188,9 +189,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 name: s.providerId?.name || s.title || 'Professional',
                 trade: s.categoryId?.name || s.category || 'General Service',
                 area: s.location || cityName,
-                rating: 5.0,
-                ratingCount: 1,
-                rate: s.priceRange?.min ? `₹${s.priceRange.min}` : '₹350',
+                rating: typeof s.rating === 'number' ? s.rating : null,
+                ratingCount: s.reviews || 0,
+                reviews: s.reviews || 0,
+                rate: s.priceRange?.min ? `₹${s.priceRange.min}` : s.price || '',
                 rateUnit: s.payUnit ? `/${s.payUnit}` : '/visit',
                 photo: s.images?.[0]?.url || s.providerId?.profileImage?.url,
                 phone: s.providerId?.phone,
@@ -210,9 +212,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 name: p.name || 'Professional Provider',
                 trade: p.trade || p.category || 'Service',
                 area: p.area || cityName,
-                rating: p.rating || 4.8,
-                ratingCount: p.reviews || 1,
-                rate: p.rate || '₹350',
+                rating: typeof p.rating === 'number' ? p.rating : null,
+                ratingCount: p.reviews || 0,
+                reviews: p.reviews || 0,
+                rate: p.rate || p.price || '',
                 rateUnit: p.rateUnit || '/visit',
                 photo: p.photo,
                 phone: p.phone,
@@ -255,8 +258,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     try {
       await startSearch();
       onNavigateAuto();
-    } catch {
-      onNavigateAuto();
+    } catch (err: any) {
+      Alert.alert(
+        t('Booking Failed', 'ಬುಕಿಂಗ್ ವಿಫಲವಾಗಿದೆ'),
+        err?.message || t('Could not request auto ride. Please try again.', 'ಆಟೋ ವಿನಂತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.')
+      );
     }
   };
 
@@ -1015,7 +1021,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.emptyCard}>
             <Wrench size={28} color={COLORS.muteLight} />
             <Text style={styles.emptyTitle}>
-              {language === 'kn' ? 'ಯಾವುದೇ ಸೇವಾ ಒದಗಿಸುವವರು ಲಭ್ಯವಿಲ್ಲ' : 'No Service Providers Available'}
+              {language === 'kn' ? 'ಪ್ರಸ್ತುತ ಯಾವುದೇ ಸೇವೆಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No services available at the moment.'}
             </Text>
             <Text style={styles.emptySub}>
               {language === 'kn'

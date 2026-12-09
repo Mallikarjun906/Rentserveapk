@@ -8,7 +8,6 @@
     "dev": "nodemon src/server.js",
     "test": "jest --runInBand",
     "create-admin": "node scripts/create-admin.js",
-    "seed:demo": "node scripts/seed-demo-accounts.js",
     "test:integration": "node scripts/test-backend-mobile-connection.js"
   },
   "dependencies": {

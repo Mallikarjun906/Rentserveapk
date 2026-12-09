@@ -340,7 +340,14 @@ export const AutoBookingScreen: React.FC<AutoBookingScreenProps> = ({
   };
 
   const handleStartRide = async () => {
-    await startSearch();
+    try {
+      await startSearch();
+    } catch (err: any) {
+      Alert.alert(
+        t('Booking Failed', 'ಬುಕಿಂಗ್ ವಿಫಲವಾಗಿದೆ'),
+        err.message || t('Could not request auto ride. Please ensure you are signed in and try again.', 'ಆಟೋ ಬುಕ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.')
+      );
+    }
   };
 
   // Handle tap-to-select on map
@@ -363,16 +370,16 @@ export const AutoBookingScreen: React.FC<AutoBookingScreenProps> = ({
     onBack();
   };
 
+  const providerInfo =
+    typeof activeBooking?.providerId === 'object' ? (activeBooking.providerId as any) : null;
   const assignedDriver = {
     name:
-      (typeof activeBooking?.providerId === 'object' && activeBooking.providerId?.name) ||
-      'Basavaraj (Assigned Auto Driver)',
-    phone:
-      (typeof activeBooking?.providerId === 'object' && activeBooking.providerId?.phone) ||
-      '+91 98450 12345',
-    vehicleModel: 'Bajaj RE Auto Rickshaw',
-    vehicleReg: 'KA 29 B 4821',
-    rating: 4.9,
+      providerInfo?.name ||
+      t('Assigning nearby driver…', 'ಹತ್ತಿರದ ಚಾಲಕರನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…'),
+    phone: providerInfo?.phone || '',
+    vehicleModel: providerInfo?.vehicleModel || 'Auto Rickshaw',
+    vehicleReg: providerInfo?.vehicleRegistrationNumber || '',
+    rating: providerInfo?.rating,
     bookingId: activeBooking?._id || activeBooking?.id,
   };
 

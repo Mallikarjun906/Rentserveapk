@@ -65,7 +65,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
   onBack,
 }) => {
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
+  const { applySession } = useAuth();
   const { t } = useLocalization();
 
   const [fullName, setFullName] = useState('');
@@ -309,7 +309,8 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
         await appendFileToFormData(formData, 'addressProofDocument', addressFile);
       }
 
-      await authApi.registerProvider(formData);
+      const res = await authApi.registerProvider(formData);
+      await applySession(res);
       setSubmitted(true);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Registration failed. Please check your documents.');

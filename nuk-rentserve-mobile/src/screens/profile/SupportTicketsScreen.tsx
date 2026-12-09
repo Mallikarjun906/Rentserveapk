@@ -17,7 +17,7 @@ import { Header } from '../../components/common/Header';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
 import { useLocalization } from '../../context/LocalizationContext';
-import { apiClient } from '../../api/client';
+import { serviceApi } from '../../api/serviceApi';
 
 interface SupportTicketsScreenProps {
   onBack: () => void;
@@ -36,6 +36,7 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
   const [ticketId, setTicketId] = useState('');
   const [myTickets, setMyTickets] = useState<any[]>([]);
   const [loadingTickets, setLoadingTickets] = useState(false);
+  const [ticketsError, setTicketsError] = useState('');
 
   const categoryMap: Record<string, 'booking' | 'payment' | 'account' | 'technical' | 'application' | 'other'> = {
     'A ride or driver issue': 'booking',
@@ -50,12 +51,12 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
 
   const loadMyTickets = async () => {
     setLoadingTickets(true);
+    setTicketsError('');
     try {
-      const res: any = await apiClient.get('/support/my');
-      const items = Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
-      setMyTickets(items);
-    } catch {
-      // Handled silently
+      const items = await serviceApi.getMyTickets();
+      setMyTickets(Array.isArray(items) ? items : []);
+    } catch (err: any) {
+      setTicketsError(err.message || t('Failed to load support tickets.', 'ಬೆಂಬಲ ಟಿಕೆಟ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'));
     } finally {
       setLoadingTickets(false);
     }
@@ -66,8 +67,11 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
   }, []);
 
   const handleSubmit = async () => {
-    if (!description.trim()) {
-      Alert.alert(t('Required', 'ಅಗತ್ಯವಿದೆ'), t('Please describe your query or problem.', 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ.'));
+    if (!description.trim() || description.trim().length < 10) {
+      Alert.alert(
+        t('Required', 'ಅಗತ್ಯವಿದೆ'),
+        t('Please describe your query or problem (at least 10 characters).', 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ (ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳು).')
+      );
       return;
     }
 
@@ -78,14 +82,13 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
       : description.trim();
 
     try {
-      const res: any = await apiClient.post('/support', {
+      const ticket = await serviceApi.createSupportTicket({
         category: backendCategory,
         subject: categoryLabel,
         message: fullMessage,
       });
 
-      const ticket = res.data || res;
-      setTicketId(ticket._id || ticket.id || 'SUBMITTED');
+      setTicketId(ticket?._id || ticket?.id || 'SUBMITTED');
       setSubmitted(true);
       loadMyTickets();
     } catch (err: any) {
@@ -199,7 +202,12 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
         )}
 
         {/* Existing User Support Tickets */}
-        {myTickets.length > 0 && (
+        {ticketsError ? (
+          <View style={styles.historySection}>
+            <Text style={{ color: COLORS.bad, fontSize: 13, marginBottom: 8 }}>{ticketsError}</Text>
+            <Button title="Retry Loading Tickets" onPress={loadMyTickets} variant="outline" size="sm" />
+          </View>
+        ) : myTickets.length > 0 && (
           <View style={styles.historySection}>
             <Text style={styles.historyTitle}>Your Previous Support Tickets</Text>
             {myTickets.map((t) => (

@@ -16,7 +16,7 @@ export interface ProviderCardItem {
   id: string;
   name: string;
   trade: string;
-  rating: number;
+  rating?: number | null;
   reviews?: number;
   ratingCount?: number;
   area: string;
@@ -73,11 +73,18 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
 
       {/* Ratings & Completed Jobs */}
       <View style={styles.statsRow}>
-        <View style={styles.statItem}>
-          <Star size={13} color="#F59E0B" fill="#F59E0B" />
-          <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
-          <Text style={styles.statSub}>({item.reviews || 1} {t('reviews', 'ವಿಮರ್ಶೆಗಳು')})</Text>
-        </View>
+        {item.rating != null && (item.reviews ?? 0) > 0 ? (
+          <View style={styles.statItem}>
+            <Star size={13} color="#F59E0B" fill="#F59E0B" />
+            <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
+            <Text style={styles.statSub}>({item.reviews} {t('reviews', 'ವಿಮರ್ಶೆಗಳು')})</Text>
+          </View>
+        ) : (
+          <View style={styles.statItem}>
+            <ShieldCheck size={13} color={COLORS.ok} />
+            <Text style={styles.statSub}>{t('Verified Partner', 'ಪರಿಶೀಲಿತ ಪಾಲುದಾರ')}</Text>
+          </View>
+        )}
         {item.jobs ? (
           <View style={styles.statItem}>
             <Text style={styles.jobsText}>{item.jobs}+</Text>
@@ -90,7 +97,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
       <View style={styles.bottomRow}>
         <View>
           <Text style={styles.priceLabel}>{t('servicePrice', 'ಅಂದಾಜು ಶುಲ್ಕ')}</Text>
-          <Text style={styles.priceValue}>{item.rate || item.price || '₹350'}</Text>
+          <Text style={styles.priceValue}>{item.rate || item.price || t('Contact for price', 'ದರಕ್ಕಾಗಿ ಸಂಪರ್ಕಿಸಿ')}</Text>
         </View>
 
         <TouchableOpacity

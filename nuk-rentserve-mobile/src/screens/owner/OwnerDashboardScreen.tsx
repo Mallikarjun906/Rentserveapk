@@ -21,6 +21,7 @@ import {
   Clock,
   Sparkles,
   LogOut,
+  Trash2,
 } from 'lucide-react-native';
 import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
 import { Header } from '../../components/common/Header';
@@ -28,6 +29,7 @@ import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { Input } from '../../components/common/Input';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { formatINR } from '../../utils/formatters';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -73,7 +75,9 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
   };
 
   const [properties, setProperties] = useState<OwnerProperty[]>([]);
+  const [enquiryCount, setEnquiryCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -83,39 +87,46 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
   const [newAddress, setNewAddress] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    rentalApi
-      .getMyProperties()
-      .then((res) => {
-        if (!active) return;
-        if (Array.isArray(res) && res.length > 0) {
-          setProperties(
-            res.map((p: any) => ({
-              id: p._id || p.id,
-              title: p.title || 'Residential Property',
-              type: p.type || 'House',
-              rent: p.rent || 5000,
-              deposit: p.deposit || 15000,
-              location: p.location || p.address || 'Bagalkot',
-              status: (p.status as any) || 'published',
-              visits: 0,
-            }))
-          );
-        } else {
-          setProperties([]);
-        }
-      })
-      .catch(() => {
-        if (active) setProperties([]);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
+  const mapPropertyRecord = (p: any, receivedBookings: any[] = []): OwnerProperty => {
+    const pid = String(p._id || p.id || '');
+    const visits = receivedBookings.filter((b: any) => {
+      const bPropId = typeof b.propertyId === 'object' ? b.propertyId?._id || b.propertyId?.id : b.propertyId;
+      return bPropId && String(bPropId) === pid;
+    }).length;
+    return {
+      id: pid,
+      title: p.title || 'Residential Property',
+      type: p.type || 'House',
+      rent: Number(p.rent || 0),
+      deposit: Number(p.deposit || 0),
+      location: p.location || p.address || 'Bagalkot',
+      status: (p.status as any) || 'published',
+      visits,
     };
+  };
+
+  const loadOwnerData = async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const [propsRes, bookingsRes] = await Promise.all([
+        rentalApi.getMyProperties(),
+        rentalApi.getReceivedBookings().catch(() => []),
+      ]);
+      const bookingsList = Array.isArray(bookingsRes) ? bookingsRes : [];
+      setEnquiryCount(bookingsList.length);
+      setProperties(
+        Array.isArray(propsRes) ? propsRes.map((p: any) => mapPropertyRecord(p, bookingsList)) : []
+      );
+    } catch (err: any) {
+      setLoadError(err.message || 'Could not load your property listings.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadOwnerData();
   }, []);
 
   const handleAddProperty = async () => {
@@ -123,42 +134,70 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
       Alert.alert('Required Fields', 'Please enter a property title and monthly rent.');
       return;
     }
+    const rentValue = parseInt(newRent, 10);
+    if (!Number.isFinite(rentValue) || rentValue <= 0) {
+      Alert.alert('Invalid Rent', 'Please enter a valid monthly rent amount.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const item: OwnerProperty = {
-        id: 'prop-' + Date.now(),
-        title: newTitle.trim(),
-        type: newType,
-        rent: parseInt(newRent, 10) || 5000,
-        deposit: parseInt(newDeposit, 10) || 15000,
-        location: newAddress || 'Bagalkot',
-        status: 'published',
-        visits: 0,
-      };
-      setProperties([item, ...properties]);
+      const formData = new FormData();
+      formData.append('title', newTitle.trim());
+      formData.append('type', newType);
+      formData.append('rent', String(rentValue));
+      formData.append('deposit', String(parseInt(newDeposit, 10) || 0));
+      formData.append('address', newAddress.trim() || 'Bagalkot');
+      formData.append('location', user?.location || 'Bagalkot');
+      formData.append('rentPeriod', 'month');
+      formData.append('description', `${newType} property available at ${newAddress.trim() || user?.location || 'Bagalkot'}.`);
+
+      const created = await rentalApi.createProperty(formData);
+      const mapped = mapPropertyRecord(created);
+      setProperties((prev) => [mapped, ...prev]);
       setAddModalOpen(false);
       setNewTitle('');
       setNewRent('');
       setNewDeposit('');
       setNewAddress('');
-      Alert.alert('Listing Created', 'Your rental listing has been registered.');
+      Alert.alert('Listing Created', 'Your rental listing has been saved to the database.');
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Could not add property listing.');
+      Alert.alert('Error', err.message || 'Could not save property listing.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const toggleStatus = (id: string) => {
-    setProperties((prev) =>
-      prev.map((p) =>
-        p.id === id
-          ? {
-              ...p,
-              status: p.status === 'published' ? 'rented' : 'published',
-            }
-          : p
-      )
+  const toggleStatus = async (id: string) => {
+    const target = properties.find((p) => p.id === id);
+    if (!target) return;
+    const nextStatus = target.status === 'published' ? 'rented' : 'published';
+    try {
+      await rentalApi.updateProperty(id, {
+        status: nextStatus,
+        availability: nextStatus === 'published',
+      });
+      setProperties((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, status: nextStatus } : p))
+      );
+    } catch (err: any) {
+      Alert.alert('Update Failed', err.message || 'Could not update property availability.');
+    }
+  };
+
+  const handleDeleteProperty = (id: string, title: string) => {
+    confirmAction(
+      t('Delete Property', 'ಆಸ್ತಿಯನ್ನು ಅಳಿಸಿ'),
+      `Are you sure you want to remove "${title}"?`,
+      async () => {
+        try {
+          await rentalApi.deleteProperty(id);
+          setProperties((prev) => prev.filter((p) => p.id !== id));
+        } catch (err: any) {
+          Alert.alert('Delete Failed', err.message || 'Could not delete property listing.');
+        }
+      },
+      'Delete'
     );
   };
 
@@ -219,6 +258,8 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        {loadError ? <ErrorBanner message={loadError} onRetry={loadOwnerData} /> : null}
+
         {/* Stats */}
         <View style={styles.statsRow}>
           <View style={[styles.statBox, SHADOWS.card]}>
@@ -227,7 +268,7 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
           </View>
           <View style={[styles.statBox, SHADOWS.card]}>
             <Text style={styles.statLabel}>Tenant Enquiries</Text>
-            <Text style={styles.statValue}>0</Text>
+            <Text style={styles.statValue}>{enquiryCount}</Text>
           </View>
           <View style={[styles.statBox, SHADOWS.card]}>
             <Text style={styles.statLabel}>Active Rented</Text>
@@ -287,14 +328,23 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
                     <Eye size={12} color={COLORS.mute} />
                     <Text style={styles.visitsCount}>{p.visits} visits</Text>
                   </View>
-                  <TouchableOpacity
-                    style={styles.toggleBtn}
-                    onPress={() => toggleStatus(p.id)}
-                  >
-                    <Text style={styles.toggleBtnText}>
-                      {p.status === 'published' ? 'Mark Rented' : 'Mark Available'}
-                    </Text>
-                  </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                    <TouchableOpacity
+                      style={styles.toggleBtn}
+                      onPress={() => toggleStatus(p.id)}
+                    >
+                      <Text style={styles.toggleBtnText}>
+                        {p.status === 'published' ? 'Mark Rented' : 'Mark Available'}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.toggleBtn, { borderColor: '#FECACA', backgroundColor: '#FEF2F2' }]}
+                      onPress={() => handleDeleteProperty(p.id, p.title)}
+                      accessibilityLabel="Delete property"
+                    >
+                      <Trash2 size={13} color={COLORS.bad} />
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </View>

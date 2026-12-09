@@ -109,20 +109,9 @@ export const ActiveRideProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       } as any);
       setActiveBooking(booking);
     } catch (err) {
-      console.warn('Booking creation offline fallback simulation:', err);
-      // Simulate booking object for offline/demo reliability
-      setActiveBooking({
-        _id: 'auto-' + Date.now(),
-        customerId: 'demo-user',
-        vehicleType: 'auto',
-        pickup: pickupName || 'Current Location',
-        destination: destName || 'Destination',
-        scheduledAt: new Date().toISOString(),
-        status: 'pending',
-        fare: offeredFare,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
+      setPhase('options');
+      setActiveBooking(null);
+      throw err;
     }
   };
 

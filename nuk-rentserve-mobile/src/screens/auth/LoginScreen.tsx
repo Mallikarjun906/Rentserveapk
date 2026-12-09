@@ -201,18 +201,25 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             )
           );
         } else if (err.kind === 'INVALID_CREDENTIALS') {
+          const isGeneric401 =
+            !err.message ||
+            /^invalid\s+(email|mobile|administrator|provider|credentials)/i.test(err.message) ||
+            /^request failed/i.test(err.message);
           setError(
-            t(
-              'Invalid mobile number/email or password. Please verify your credentials.',
-              'ತಪ್ಪಾದ ಇಮೇಲ್/ಮೊಬೈಲ್ ಅಥವಾ ಗುಪ್ತಪದ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.'
-            )
+            isGeneric401
+              ? t(
+                  'Invalid mobile number/email or password. Please verify your credentials.',
+                  'ತಪ್ಪಾದ ಇಮೇಲ್/ಮೊಬೈಲ್ ಅಥವಾ ಗುಪ್ತಪದ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.'
+                )
+              : err.message
           );
         } else if (err.kind === 'ACCESS_DENIED') {
           setError(
-            t(
-              'Account access restricted. Please check your verification status.',
-              'ಖಾತೆ ಪ್ರವೇಶ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.'
-            )
+            err.message ||
+              t(
+                'Account access restricted. Please check your verification status.',
+                'ಖಾತೆ ಪ್ರವೇಶ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.'
+              )
           );
         } else if (err.kind === 'RATE_LIMITED') {
           setError(

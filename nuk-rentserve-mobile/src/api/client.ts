@@ -19,6 +19,24 @@ let failedQueue: Array<{
   reject: (error: any) => void;
 }> = [];
 
+type AuthClearedListener = () => void;
+const authClearedListeners = new Set<AuthClearedListener>();
+
+export function onAuthCleared(listener: AuthClearedListener): () => void {
+  authClearedListeners.add(listener);
+  return () => {
+    authClearedListeners.delete(listener);
+  };
+}
+
+function notifyAuthCleared() {
+  authClearedListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {}
+  });
+}
+
 const processQueue = (error: any, token: string | null = null) => {
   failedQueue.forEach((promise) => {
     if (token) {
@@ -131,6 +149,7 @@ apiClient.interceptors.response.use(
       } catch (refreshErr) {
         processQueue(refreshErr, null);
         await Storage.clearAuth();
+        notifyAuthCleared();
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

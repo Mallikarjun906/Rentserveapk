@@ -15,6 +15,7 @@ import { Header } from '../../components/common/Header';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { formatINR } from '../../utils/formatters';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useActiveRide } from '../../context/ActiveRideContext';
@@ -36,27 +37,34 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
   const [transportBookings, setTransportBookings] = useState<TransportBooking[]>([]);
   const [rentalBookings, setRentalBookings] = useState<RentalBooking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const fetchBookings = async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const [tRes, rRes] = await Promise.allSettled([
+        transportApi.getMyBookings(),
+        rentalApi.getMyRentalBookings(),
+      ]);
+      if (tRes.status === 'rejected' && rRes.status === 'rejected') {
+        const reason: any = tRes.reason || rRes.reason;
+        setLoadError(reason?.message || 'Could not load bookings from backend.');
+      }
+      if (tRes.status === 'fulfilled' && Array.isArray(tRes.value)) {
+        setTransportBookings(tRes.value);
+      }
+      if (rRes.status === 'fulfilled' && Array.isArray(rRes.value)) {
+        setRentalBookings(rRes.value);
+      }
+    } catch (e: any) {
+      setLoadError(e?.message || 'Could not load booking history.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function fetchBookings() {
-      setLoading(true);
-      try {
-        const [tRes, rRes] = await Promise.allSettled([
-          transportApi.getMyBookings(),
-          rentalApi.getMyRentalBookings(),
-        ]);
-        if (tRes.status === 'fulfilled' && Array.isArray(tRes.value)) {
-          setTransportBookings(tRes.value);
-        }
-        if (rRes.status === 'fulfilled' && Array.isArray(rRes.value)) {
-          setRentalBookings(rRes.value);
-        }
-      } catch (e) {
-        // Handled silently
-      } finally {
-        setLoading(false);
-      }
-    }
     fetchBookings();
   }, []);
 
@@ -90,6 +98,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        {loadError ? <ErrorBanner message={loadError} onRetry={fetchBookings} /> : null}
         {/* Active Ride Banner */}
         {phase !== 'idle' && (
           <View style={[styles.activeCard, SHADOWS.card]}>

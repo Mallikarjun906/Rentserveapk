@@ -349,6 +349,8 @@ export const RootNavigator: React.FC = () => {
               if (user) {
                 if (user.role === 'provider') reset('provider-dashboard');
                 else if (user.role === 'driver') reset('driver-dashboard');
+                else if (user.role === 'student') reset('student-dashboard');
+                else if (user.role === 'owner') reset('owner-dashboard');
                 else if (user.role === 'admin') reset('admin-dashboard');
                 else reset('home');
               } else {
@@ -372,6 +374,8 @@ export const RootNavigator: React.FC = () => {
               const u = loggedInUser || user;
               if (u?.role === 'provider') reset('provider-dashboard');
               else if (u?.role === 'driver') reset('driver-dashboard');
+              else if (u?.role === 'student') reset('student-dashboard');
+              else if (u?.role === 'owner') reset('owner-dashboard');
               else if (u?.role === 'admin') reset('admin-dashboard');
               else reset('home');
             }}

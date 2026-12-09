@@ -12,6 +12,7 @@ import { COLORS } from '../../constants/theme';
 import { Header } from '../../components/common/Header';
 import { PropertyCard, PropertyCardItem } from '../../components/rentals/PropertyCard';
 import { EmptyState } from '../../components/common/EmptyState';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { useAuth } from '../../context/AuthContext';
 import { useLocalization } from '../../context/LocalizationContext';
 import { rentalApi } from '../../api/rentalApi';
@@ -31,36 +32,39 @@ export const SavedListingsScreen: React.FC<SavedListingsScreenProps> = ({
   const { savedIds, toggleSaved, isSaved } = useAuth();
   const [allProperties, setAllProperties] = useState<PropertyCardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const loadProperties = async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const res = await rentalApi.getProperties();
+      if (Array.isArray(res)) {
+        setAllProperties(
+          res.map((p: any) => ({
+            id: p._id || p.id,
+            _id: p._id || p.id,
+            title: p.title,
+            type: p.type || 'House',
+            rent: p.rent,
+            deposit: p.deposit || 0,
+            location: p.location || p.address || 'Bagalkot',
+            address: p.address || '',
+            facilities: p.facilities || [],
+            isStudentPartner: p.type === 'PG' || p.type === 'Room',
+            listerName: p.ownerId?.name || 'Owner',
+            images: p.images || [],
+          }))
+        );
+      }
+    } catch (e: any) {
+      setLoadError(e?.message || 'Could not load saved properties.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function loadProperties() {
-      setLoading(true);
-      try {
-        const res = await rentalApi.getProperties();
-        if (Array.isArray(res)) {
-          setAllProperties(
-            res.map((p: any) => ({
-              id: p._id || p.id,
-              _id: p._id || p.id,
-              title: p.title,
-              type: p.type || 'House',
-              rent: p.rent,
-              deposit: p.deposit || 0,
-              location: p.location || p.address || 'Bagalkot',
-              address: p.address || '',
-              facilities: p.facilities || [],
-              isStudentPartner: p.type === 'PG' || p.type === 'Room',
-              listerName: p.ownerId?.name || 'Owner',
-              images: p.images || [],
-            }))
-          );
-        }
-      } catch (e) {
-        // Handled silently
-      } finally {
-        setLoading(false);
-      }
-    }
     loadProperties();
   }, []);
 
@@ -75,6 +79,7 @@ export const SavedListingsScreen: React.FC<SavedListingsScreenProps> = ({
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        {loadError ? <ErrorBanner message={loadError} onRetry={loadProperties} /> : null}
         {loading ? (
           <View style={{ padding: 40, alignItems: 'center' }}>
             <ActivityIndicator size="large" color={COLORS.brand} />

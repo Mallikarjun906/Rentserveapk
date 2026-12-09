@@ -22,6 +22,7 @@ import { COLORS, RADIUS } from '../../constants/theme';
 import { PropertyCard, PropertyCardItem } from '../../components/rentals/PropertyCard';
 import { ProviderCard, ProviderCardItem } from '../../components/services/ProviderCard';
 import { EmptyState } from '../../components/common/EmptyState';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useAuth } from '../../context/AuthContext';
 import { rentalApi } from '../../api/rentalApi';
@@ -51,18 +52,28 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const [properties, setProperties] = useState<PropertyCardItem[]>([]);
   const [providers, setProviders] = useState<ProviderCardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    async function loadExploreData() {
-      setLoading(true);
-      try {
-        const [propsRes, provsRes, publicProvidersRes] = await Promise.allSettled([
-          rentalApi.getProperties(),
-          serviceApi.getServices(),
-          providerApi.getPublicProviders(),
-        ]);
+  const loadExploreData = async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const [propsRes, provsRes, publicProvidersRes] = await Promise.allSettled([
+        rentalApi.getProperties(),
+        serviceApi.getServices(),
+        providerApi.getPublicProviders(),
+      ]);
 
-        if (propsRes.status === 'fulfilled' && Array.isArray(propsRes.value)) {
+      if (
+        propsRes.status === 'rejected' &&
+        provsRes.status === 'rejected' &&
+        publicProvidersRes.status === 'rejected'
+      ) {
+        const firstErr: any = propsRes.reason || provsRes.reason || publicProvidersRes.reason;
+        setLoadError(firstErr?.message || 'Could not reach the backend server. Please verify connection and retry.');
+      }
+
+      if (propsRes.status === 'fulfilled' && Array.isArray(propsRes.value)) {
           setProperties(
             propsRes.value.map((p: any) => ({
               id: p._id || p.id,
@@ -95,11 +106,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 name: s.providerId?.name || s.title || 'Professional Provider',
                 trade: s.categoryId?.name || s.category || 'General Service',
                 area: s.location || 'Bagalkot',
-                rating: 5.0,
-                ratingCount: 1,
-                reviews: 1,
-                price: s.priceRange?.min ? `₹${s.priceRange.min}` : '₹350',
-                rate: s.priceRange?.min ? `₹${s.priceRange.min}` : '₹350',
+                rating: typeof s.rating === 'number' ? s.rating : null,
+                ratingCount: s.reviews || 0,
+                reviews: s.reviews || 0,
+                price: s.priceRange?.min ? `₹${s.priceRange.min}` : s.price || '',
+                rate: s.priceRange?.min ? `₹${s.priceRange.min}` : s.price || '',
                 rateUnit: s.payUnit ? `/${s.payUnit}` : '/visit',
                 photo: s.images?.[0]?.url || s.providerId?.profileImage?.url,
                 phone: s.providerId?.phone,
@@ -120,11 +131,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 name: p.name || 'Professional Provider',
                 trade: p.trade || p.category || 'Service',
                 area: p.area || 'Bagalkot',
-                rating: p.rating || 4.8,
-                ratingCount: p.reviews || 1,
-                reviews: p.reviews || 1,
-                price: p.price || '₹350',
-                rate: p.rate || '₹350',
+                rating: typeof p.rating === 'number' ? p.rating : null,
+                ratingCount: p.reviews || 0,
+                reviews: p.reviews || 0,
+                price: p.price || '',
+                rate: p.rate || p.price || '',
                 rateUnit: p.rateUnit || '/visit',
                 photo: p.photo,
                 phone: p.phone,
@@ -135,13 +146,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         }
 
         setProviders(gatheredProviders);
-      } catch (err) {
-        // Handled gracefully
+      } catch (err: any) {
+        setLoadError(err?.message || 'Could not load listings from server.');
       } finally {
         setLoading(false);
       }
-    }
+  };
 
+  useEffect(() => {
     loadExploreData();
   }, []);
 
@@ -285,6 +297,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
       {/* Content Stream */}
       <ScrollView contentContainerStyle={styles.scrollList}>
+        {loadError ? <ErrorBanner message={loadError} onRetry={loadExploreData} /> : null}
         {loading ? (
           <View style={{ padding: 40, alignItems: 'center' }}>
             <ActivityIndicator size="large" color={COLORS.brand} />
@@ -323,11 +336,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           )
         ) : filteredProviders.length === 0 ? (
           <EmptyState
-            title="No service providers found"
+            title="No services available at the moment."
             description={
               query
-                ? `No service providers matching "${query}". Try searching for Electrician, Plumber, etc.`
-                : 'No verified service providers available in this category yet.'
+                ? `No services matching "${query}". Try searching for Electrician, Plumber, etc.`
+                : 'No verified service listings or providers are available in this category yet.'
             }
             actionLabel="Clear Filter"
             onAction={() => {

@@ -46,14 +46,9 @@ export interface ConversationInitResponse {
 export const chatApi = {
   // Fetch all active conversation threads for current user
   async getConversations(): Promise<ConversationThread[]> {
-    try {
-      const res: any = await apiClient.get('/chat/conversations');
-      const items = Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
-      return items;
-    } catch (err: any) {
-      console.warn('Failed to load conversations:', err.message);
-      return [];
-    }
+    const res: any = await apiClient.get('/chat/conversations');
+    const items = Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
+    return items;
   },
 
   // Get or create a direct conversation with a service provider or property owner
@@ -86,14 +81,13 @@ export const chatApi = {
     try {
       const res: any = await apiClient.get(`/chat/${bookingId}/messages`);
       return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
-    } catch {
-      // Fallback for transport bookings
-      try {
+    } catch (err: any) {
+      // Fallback for legacy transport booking messages endpoint when chat thread route returns 404
+      if (err?.status === 404 || err?.response?.status === 404) {
         const res: any = await apiClient.get(`/transport-bookings/${bookingId}/messages`);
         return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
-      } catch {
-        return [];
       }
+      throw err;
     }
   },
 

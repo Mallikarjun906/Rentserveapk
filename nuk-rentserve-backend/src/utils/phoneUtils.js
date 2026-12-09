@@ -51,11 +51,22 @@ function buildPhoneQuery(phone) {
   if (!phone) return { _id: null };
   const cleaned = String(phone).trim();
   const digits = cleaned.replace(/\D/g, "");
-  const tenDigit = digits.slice(-10);
+  if (!cleaned || cleaned.includes("@") || digits.length < 6) {
+    return { _id: null };
+  }
+  const tenDigit = digits.length >= 10 ? digits.slice(-10) : digits;
   const normalized = `+91${tenDigit}`;
 
   const candidates = Array.from(
-    new Set([cleaned, digits, tenDigit, normalized, `0${tenDigit}`, `91${tenDigit}`])
+    new Set([
+      cleaned,
+      digits,
+      tenDigit,
+      normalized,
+      `+91 ${tenDigit}`,
+      `0${tenDigit}`,
+      `91${tenDigit}`
+    ])
   ).filter(Boolean);
 
   return {
@@ -67,7 +78,26 @@ function buildPhoneQuery(phone) {
   };
 }
 
+/**
+ * Builds a MongoDB query matching an account by email address or any phone format.
+ * @param {string} identifier - Email or phone input from login form
+ * @returns {object} MongoDB query filter
+ */
+function buildLoginIdentifierQuery(identifier) {
+  const trimmed = String(identifier || "").trim();
+  if (!trimmed) return { _id: null };
+
+  const clauses = [{ email: trimmed.toLowerCase() }];
+  const phoneQuery = buildPhoneQuery(trimmed);
+  if (Array.isArray(phoneQuery.$or)) {
+    clauses.push(...phoneQuery.$or);
+  }
+
+  return { $or: clauses };
+}
+
 module.exports = {
   normalizePhoneNumber,
-  buildPhoneQuery
+  buildPhoneQuery,
+  buildLoginIdentifierQuery
 };

@@ -9,29 +9,38 @@ export const PROD_API_BASE_URL =
   'https://rentserveapk.onrender.com/api/v1';
 
 export function resolveApiBaseUrl(): string {
-  // 1. If explicit local development is requested via environment variable, use local backend
+  const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '') || '';
+  const isLoopbackUrl = (url: string) =>
+    url.includes('localhost') || url.includes('127.0.0.1') || url.includes('10.0.2.2');
+
+  // 1. If explicit local development is requested via environment variable, resolve reachable local host
   if (process.env.EXPO_PUBLIC_USE_LOCAL_BACKEND === 'true') {
+    if (envUrl && (Platform.OS === 'web' || !isLoopbackUrl(envUrl))) {
+      return envUrl;
+    }
+
+    const hostIp = Constants.expoConfig?.hostUri?.split(':')[0];
+    if (
+      Platform.OS !== 'web' &&
+      hostIp &&
+      hostIp !== 'localhost' &&
+      hostIp !== '127.0.0.1'
+    ) {
+      return `http://${hostIp}:5000/api/v1`;
+    }
+
     return Platform.OS === 'android'
       ? 'http://10.0.2.2:5000/api/v1'
       : 'http://localhost:5000/api/v1';
   }
 
   // 2. If explicit custom URL is provided via environment variable, sanitize and use it
-  const envUrl = process.env.EXPO_PUBLIC_API_URL;
-  if (envUrl && envUrl.trim().length > 0) {
-    const trimmed = envUrl.trim().replace(/\/+$/, '');
+  if (envUrl) {
     if (Platform.OS === 'web') {
-      return trimmed;
+      return envUrl;
     }
-    if (Platform.OS === 'android' && (trimmed.includes('localhost') || trimmed.includes('127.0.0.1'))) {
-      return trimmed.replace('localhost', '10.0.2.2').replace('127.0.0.1', '10.0.2.2');
-    }
-    if (
-      !trimmed.includes('localhost') &&
-      !trimmed.includes('127.0.0.1') &&
-      !trimmed.includes('10.0.2.2')
-    ) {
-      return trimmed;
+    if (!isLoopbackUrl(envUrl)) {
+      return envUrl;
     }
   }
 

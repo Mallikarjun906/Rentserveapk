@@ -51,16 +51,16 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
     );
   };
 
+  const providerInfo =
+    typeof activeBooking?.providerId === 'object' ? (activeBooking.providerId as any) : null;
   const assignedDriver = {
     name:
-      (typeof activeBooking?.providerId === 'object' && activeBooking.providerId?.name) ||
-      'Basavaraj (Assigned Driver)',
-    phone:
-      (typeof activeBooking?.providerId === 'object' && activeBooking.providerId?.phone) ||
-      '+91 98450 12345',
-    vehicleModel: 'Bajaj RE Auto Rickshaw',
-    vehicleReg: 'KA 29 B 4821',
-    rating: 4.9,
+      providerInfo?.name ||
+      t('Assigning nearby driver…', 'ಹತ್ತಿರದ ಚಾಲಕರನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…'),
+    phone: providerInfo?.phone || '',
+    vehicleModel: providerInfo?.vehicleModel || 'Assigned Vehicle',
+    vehicleReg: providerInfo?.vehicleRegistrationNumber || '',
+    rating: providerInfo?.rating,
     bookingId: activeBooking?._id || activeBooking?.id,
   };
 

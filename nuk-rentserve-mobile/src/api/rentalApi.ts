@@ -80,12 +80,20 @@ export const rentalApi = {
     return res.data || res;
   },
 
-  // Owner updates property listing
-  async updateProperty(id: string, formData: FormData): Promise<Property> {
-    const res: any = await apiClient.patch(`/properties/${id}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+  // Owner updates property listing (supports FormData or JSON)
+  async updateProperty(id: string, data: FormData | Record<string, any>): Promise<Property> {
+    const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
+    const res: any = await apiClient.patch(
+      `/properties/${id}`,
+      data,
+      isFormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined
+    );
     return res.data || res;
+  },
+
+  // Owner or Student partner deletes property listing
+  async deleteProperty(id: string): Promise<void> {
+    await apiClient.delete(`/properties/${id}`);
   },
 
   // Customer requests property visit / move-in or service booking

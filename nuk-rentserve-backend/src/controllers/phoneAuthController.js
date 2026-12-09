@@ -9,7 +9,8 @@ const PasswordResetToken = require("../models/PasswordResetToken");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
-const { buildPhoneQuery, normalizePhoneNumber } = require("../utils/phoneUtils");
+const { buildPhoneQuery, buildLoginIdentifierQuery, normalizePhoneNumber } = require("../utils/phoneUtils");
+const { authenticateWithPassword } = require("../utils/authLookup");
 const {
   processPhoneVerification,
   consumeVerificationSession,
@@ -538,18 +539,12 @@ const providerLogin = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Provider email/mobile and password are required.");
   }
 
-  const user = await User.findOne({
-    $or: [
-      { email: loginId.toLowerCase() },
-      { phone: loginId },
-      { phoneNumber: loginId },
-      { normalizedPhoneNumber: loginId }
-    ]
-  }).select("+password +refreshTokenHash");
-
-  if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
-    throw new ApiError(401, "Invalid provider credentials.");
-  }
+  const user = await authenticateWithPassword(loginId, password, {
+    mode: "provider",
+    invalidMessage: "Invalid provider credentials.",
+    otpMessage:
+      "This provider account has no password set. Please sign in with OTP or reset your password."
+  });
 
   if (user.role !== "provider" && user.role !== "admin") {
     throw new ApiError(

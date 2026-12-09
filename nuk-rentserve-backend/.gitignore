@@ -1,5 +1,119 @@
+
+# Dependencies
 node_modules/
+**/node_modules/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+!.env.sample
+
+# Build outputs
+dist/
+build/
+out/
 coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS files
 .DS_Store
-NOD
+Thumbs.db
+desktop.ini
+
+# IDE and editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.user
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# Frontend
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+.vite/
+
+# Backend uploads and temporary files
+uploads/*
+!uploads/.gitkeep
+storage/temp/
+
+# Database backups
+*.dump
+*.sql
+*.sqlite
+*.db
+backups/
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+
+# Expo / React Native
+.expo/
+.expo-shared/
+web-build/
+expo-env.d.ts
+*.orig.*
+
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.hprof
+
+# iOS
+ios/Pods/
+ios/build/
+ios/DerivedData/
+*.xcuserstate
+xcuserdata/
+*.ipa
+*.dSYM.zip
+
+# Testing
+playwright-report/
+test-results/
+
+# Deployment
+.vercel/
+.netlify/
+
+# Python (if used for AI/ML modules)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated files
+*.tsbuildinfo
+node_modules/
+**/node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+.vercel/
+.expo/

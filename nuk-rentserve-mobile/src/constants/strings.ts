@@ -13,7 +13,10 @@ export const STRINGS = {
     tabExplore: 'Explore',
     tabBookings: 'Bookings',
     tabMessages: 'Messages',
+    tabChat: 'Messages',
     tabProfile: 'Profile',
+    searchRentals: 'Search: 2 BHK, PG, Vidyagiri...',
+    searchServices: 'Search: Electrician, Plumber...',
 
     // Common Actions
     save: 'Save',
@@ -156,7 +159,10 @@ export const STRINGS = {
     tabExplore: 'ಹುಡುಕಿ',
     tabBookings: 'ಬುಕಿಂಗ್',
     tabMessages: 'ಸಂದೇಶ',
+    tabChat: 'ಸಂದೇಶ',
     tabProfile: 'ಪ್ರೊಫೈಲ್',
+    searchRentals: 'ಹುಡುಕಿ: 2 BHK, PG, ವಿದ್ಯಾಗಿರಿ...',
+    searchServices: 'ಹುಡುಕಿ: ಎಲೆಕ್ಟ್ರಿಷಿಯನ್, ಪ್ಲಂಬರ್...',
 
     // Common Actions
     save: 'ಉಳಿಸಿ',

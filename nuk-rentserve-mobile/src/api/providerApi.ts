@@ -99,16 +99,12 @@ export const providerApi = {
 
   // Fetch public approved service providers
   async getPublicProviders(params?: { category?: string; city?: string; limit?: number }): Promise<any[]> {
-    try {
-      const res: any = await apiClient.get('/providers', { params });
-      if (Array.isArray(res.data?.items)) return res.data.items;
-      if (Array.isArray(res.data)) return res.data;
-      if (Array.isArray(res?.items)) return res.items;
-      if (Array.isArray(res)) return res;
-      return [];
-    } catch {
-      return [];
-    }
+    const res: any = await apiClient.get('/providers', { params });
+    if (Array.isArray(res.data?.items)) return res.data.items;
+    if (Array.isArray(res.data)) return res.data;
+    if (Array.isArray(res?.items)) return res.items;
+    if (Array.isArray(res)) return res;
+    return [];
   },
 
   // Update GPS location for nearby request matching
@@ -121,12 +117,8 @@ export const providerApi = {
 
   // Get provider's service listings
   async getMyServices(): Promise<any[]> {
-    try {
-      const res: any = await apiClient.get('/services/mine');
-      return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
-    } catch {
-      return [];
-    }
+    const res: any = await apiClient.get('/services/mine');
+    return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
   },
 
   // Create a service listing
@@ -149,12 +141,8 @@ export const providerApi = {
 
   // Get customer enquiries received for listings
   async getReceivedEnquiries(): Promise<any[]> {
-    try {
-      const res: any = await apiClient.get('/enquiries/received');
-      return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
-    } catch {
-      return [];
-    }
+    const res: any = await apiClient.get('/enquiries/received');
+    return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
   },
 
   // Update enquiry status / reply
@@ -165,12 +153,8 @@ export const providerApi = {
 
   // Get support tickets
   async getSupportTickets(): Promise<any[]> {
-    try {
-      const res: any = await apiClient.get('/support/mine');
-      return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
-    } catch {
-      return [];
-    }
+    const res: any = await apiClient.get('/support/mine');
+    return Array.isArray(res.data) ? res.data : Array.isArray(res) ? res : [];
   },
 
   // Submit a support ticket
