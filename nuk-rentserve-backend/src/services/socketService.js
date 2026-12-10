@@ -4,6 +4,7 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
+const { corsOptions } = require("../config/cors");
 const ProviderApplication = require("../models/ProviderApplication");
 const TransportBooking = require("../models/TransportBooking");
 const Booking = require("../models/Booking");
@@ -45,11 +46,7 @@ async function canAccessChatThread(roomId, user) {
 
 function initSocket(httpServer) {
   io = new Server(httpServer, {
-    cors: {
-      origin: "*",
-      methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
-      credentials: true,
-    },
+    cors: corsOptions,
     pingTimeout: 30000,
     pingInterval: 10000,
   });

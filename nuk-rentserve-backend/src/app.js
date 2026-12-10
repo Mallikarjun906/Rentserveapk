@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
+const { corsOptions } = require("./config/cors");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -13,48 +14,9 @@ app.disable("x-powered-by");
 
 app.use(helmet());
 
-const normalizeOrigin = (origin) => origin.trim().replace(/\/+$/, "");
-
-const allowedOrigins = [
-  "http://127.0.0.1:5500",
-  "http://localhost:5500",
-  "http://127.0.0.1:5501",
-  "http://localhost:5501",
-  "http://127.0.0.1:5502",
-  "http://localhost:5502",
-  "http://127.0.0.1:8080",
-  "http://localhost:8080",
-  "http://127.0.0.1:3000",
-  "http://localhost:3000",
-  "http://127.0.0.1:5173",
-  "http://localhost:5173",
-  "http://127.0.0.1:5174",
-  "http://localhost:5174",
-  "http://127.0.0.1:8081",
-  "http://localhost:8081",
-  "http://127.0.0.1:19006",
-  "http://localhost:19006",
-  ...(process.env.CLIENT_ORIGIN || "")
-    .split(",")
-    .map(normalizeOrigin)
-    .filter(Boolean),
-].map(normalizeOrigin);
-
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
-        return callback(null, true);
-      }
-
-      console.error("Blocked CORS origin:", origin);
-      return callback(new Error("Origin is not allowed by CORS."));
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+const corsMiddleware = cors(corsOptions);
+app.use(corsMiddleware);
+app.options("*", corsMiddleware);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
