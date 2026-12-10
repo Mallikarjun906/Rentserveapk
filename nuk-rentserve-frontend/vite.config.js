@@ -10,6 +10,7 @@ export default defineConfig({
     proxy: { '/api': { target: 'http://localhost:5000', changeOrigin: true } }
   },
   build: {
+    outDir: 'dist',
     sourcemap: false,
     chunkSizeWarningLimit: 500,
     rollupOptions: {
@@ -17,6 +18,7 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'ui-icons': ['lucide-react'],
+          animation: ['motion', 'lenis'],
           realtime: ['socket.io-client']
         }
       }

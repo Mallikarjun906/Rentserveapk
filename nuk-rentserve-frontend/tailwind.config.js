@@ -16,14 +16,15 @@ export default {
         'border-subtle': '#E5E7EB'
       },
       fontFamily: {
-        heading: ['Manrope', 'Inter', 'Noto Sans Kannada', 'system-ui', 'sans-serif'],
-        body: ['Inter', 'Noto Sans Kannada', 'system-ui', 'sans-serif']
+        heading: ['Plus Jakarta Sans', 'Plus Jakarta Fallback', 'Inter', 'Noto Sans Kannada', 'system-ui', 'sans-serif'],
+        body: ['Inter', 'Inter Fallback', 'Noto Sans Kannada', 'system-ui', 'sans-serif']
       },
       boxShadow: {
         '2xs': '0 1px 2px 0 rgb(0 0 0 / 0.03)',
         xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-        card: '0 2px 8px rgba(15, 23, 42, 0.06)',
-        'card-hover': '0 8px 24px rgba(15, 23, 42, 0.10)',
+        card: '0 4px 16px rgba(15, 23, 42, 0.07)',
+        'card-hover': '0 8px 24px rgba(15, 23, 42, 0.12)',
+        hover: '0 8px 24px rgba(15, 23, 42, 0.12)',
         hero: '0 12px 32px rgba(15, 23, 42, 0.10)'
       },
       borderRadius: {

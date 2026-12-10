@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { m } from 'motion/react';
 import { X, MessageSquare, Send } from 'lucide-react';
 import { api, readToken } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { PrimaryBtn } from './ui';
+import { EDITORIAL_EASE } from './MotionPrimitives';
 
 export default function EnquiryModal({ listingId, listingTitle, listingType = 'property', onClose }) {
   const { showToast } = useToast();
@@ -47,15 +49,22 @@ export default function EnquiryModal({ listingId, listingTitle, listingType = 'p
   };
 
   return (
-    <div
+    <m.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Send direct enquiry"
     >
-      <div
-        className="bg-white border border-[#E5E7EB] rounded-xl max-w-md w-full p-6 shadow-xl"
+      <m.div
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+        className="bg-white border border-[#E5E7EB] rounded-xl max-w-md w-full p-6 shadow-hover"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E5E7EB]">
@@ -95,7 +104,7 @@ export default function EnquiryModal({ listingId, listingTitle, listingType = 'p
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAFC] rounded-lg border border-[#E5E7EB]"
+              className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:bg-[#FFFAF5] rounded-lg border border-[#E5E7EB]"
             >
               Cancel
             </button>
@@ -105,7 +114,7 @@ export default function EnquiryModal({ listingId, listingTitle, listingType = 'p
             </PrimaryBtn>
           </div>
         </form>
-      </div>
-    </div>
+      </m.div>
+    </m.div>
   );
 }

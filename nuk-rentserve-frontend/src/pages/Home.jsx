@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { m } from 'motion/react';
 import {
   MapPin,
   ShieldCheck,
@@ -21,7 +22,10 @@ import {
   CheckCircle2,
   Star,
   PlusCircle,
-  Smartphone
+  Smartphone,
+  Download,
+  GraduationCap,
+  Lock
 } from 'lucide-react';
 import { api, readUser, unwrapItems } from '../services/api';
 import { useLocationCity } from '../context/LocationContext';
@@ -35,6 +39,7 @@ import { SectionHeader, EmptyState, ErrorBox } from '../components/ui';
 import { AccommodationCard } from '../components/cards/AccommodationCard';
 import { ProfessionalCard } from '../components/cards/ProfessionalCard';
 import { CardSkeleton } from '../components/cards/CardSkeleton';
+import { HeroTextReveal, ScrollReveal, EDITORIAL_EASE } from '../components/MotionPrimitives';
 
 const RENTAL_VISUALS = {
   house: { icon: HomeIcon, img: '/assets/images/hero-indian-home.webp' },
@@ -151,34 +156,39 @@ export default function Home() {
   const serviceCategories =
     dbCategories.length > 0
       ? dbCategories.slice(0, 8).map((c) => {
-        const meta =
-          SERVICE_CATEGORIES_META.find(
-            (m) => m.name.toLowerCase() === String(c.name || '').toLowerCase()
-          ) || {};
-        return {
-          name: c.name,
-          kannada: meta.kannada || 'ಸ್ಥಳೀಯ ಸೇವೆ',
-          desc: c.description || meta.desc || 'Verified local service category',
-          img: meta.img || '/assets/images/hero-indian-home.webp'
-        };
-      })
+          const meta =
+            SERVICE_CATEGORIES_META.find(
+              (m) => m.name.toLowerCase() === String(c.name || '').toLowerCase()
+            ) || {};
+          return {
+            name: c.name,
+            kannada: meta.kannada || 'ಸ್ಥಳೀಯ ಸೇವೆ',
+            desc: c.description || meta.desc || 'Verified local service category',
+            img: meta.img || '/assets/images/hero-indian-home.webp'
+          };
+        })
       : SERVICE_CATEGORIES_META;
 
   return (
     <div className="bg-[#FFFAF5] text-[#374151]">
       {/* 1. PREMIUM HERO SECTION (NO DUPLICATE SEARCH BAR) */}
-      <section className="bg-[#FFFAF5] border-b border-[#E5E7EB]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
+      <section className="relative bg-[#FFFAF5] hero-dot-bg border-b border-[#E5E7EB] overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Copy */}
-            <div className="lg:col-span-6 animate-soft-enter">
+            <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#374151] mb-4">
-
+                <span className="w-2 h-2 rounded-full bg-[#F4B400] shrink-0" aria-hidden="true" />
+                <span>North Karnataka · ನಿಮ್ಮ ಊರು, ನಿಮ್ಮ ಸೇವೆ</span>
               </div>
 
-              <h1 className="font-heading text-[34px] sm:text-[44px] lg:text-[56px] font-extrabold tracking-[-0.025em] leading-[1.08] mb-5">
-                <span className="block text-[#111827]">Your Next Home.</span>
-                <span className="block text-[#C8102E] mt-1">Your Trusted Local Experts.</span>
+              <h1 className="font-heading text-[32px] sm:text-[44px] lg:text-[52px] font-extrabold tracking-[-0.025em] leading-[1.08] mb-5">
+                <HeroTextReveal className="text-[#111827]" delay={0.02}>
+                  Your Next Home.
+                </HeroTextReveal>
+                <HeroTextReveal className="text-[#C8102E] mt-1" delay={0.1}>
+                  Your Trusted Local <br className="hidden lg:inline" />Experts.
+                </HeroTextReveal>
               </h1>
 
               <p className="text-base sm:text-lg font-normal text-[#374151] leading-[1.65] max-w-xl mb-8">
@@ -187,19 +197,23 @@ export default function Home() {
 
               {/* Two Professional Action Buttons */}
               <div className="flex flex-wrap items-center gap-3.5">
-                <Link
-                  to="/rentals"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#C8102E] hover:bg-[#9E0B22] text-white font-semibold text-base shadow-card hover:shadow-card-hover transition-all"
-                >
-                  <span>Explore Rentals</span>
-                  <ArrowRight size={18} />
-                </Link>
-                <Link
-                  to="/services"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-white hover:bg-[#FFFAF5] text-[#111827] border border-[#E5E7EB] hover:border-[#111827]/30 font-semibold text-base shadow-card hover:shadow-card-hover transition-all"
-                >
-                  <span>Find Local Services</span>
-                </Link>
+                <m.div whileTap={{ scale: 0.98 }}>
+                  <Link
+                    to="/rentals"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#C8102E] hover:bg-[#A50D26] text-white font-semibold text-base shadow-card hover:shadow-card-hover transition-all"
+                  >
+                    <span>Explore Rentals</span>
+                    <ArrowRight size={18} />
+                  </Link>
+                </m.div>
+                <m.div whileTap={{ scale: 0.98 }}>
+                  <Link
+                    to="/services"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-white hover:bg-[#FFFAF5] text-[#111827] border border-[#E5E7EB] hover:border-[#111827]/30 font-semibold text-base shadow-card hover:shadow-card-hover transition-all"
+                  >
+                    <span>Find Local Services</span>
+                  </Link>
+                </m.div>
               </div>
 
               {/* Subtle Trust Section */}
@@ -220,7 +234,12 @@ export default function Home() {
             </div>
 
             {/* Right Column: Clean Editorial Photography */}
-            <div className="lg:col-span-6">
+            <m.div
+              className="lg:col-span-6"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: EDITORIAL_EASE }}
+            >
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2 h-56 sm:h-64 lg:h-72 rounded-xl overflow-hidden border border-[#E5E7EB] shadow-hero bg-white">
                   <img
@@ -251,14 +270,14 @@ export default function Home() {
                   />
                 </div>
               </div>
-            </div>
+            </m.div>
           </div>
         </div>
       </section>
 
       {/* 2. EXPLORE RENTAL CATEGORIES */}
       <section className="bg-white border-b border-[#E5E7EB] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Rentals"
             title="Explore rental categories"
@@ -278,7 +297,7 @@ export default function Home() {
                 <Link
                   key={cat.id}
                   to={`/rentals?type=${encodeURIComponent(cat.id)}${city ? `&location=${encodeURIComponent(city)}` : ''}`}
-                  className="group bg-white border border-[#E5E7EB] rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all flex flex-col"
+                  className="group bg-white border border-[#E5E7EB] rounded-xl overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
                 >
                   <div className="h-28 w-full overflow-hidden bg-[#FFFAF5] border-b border-[#E5E7EB]">
                     <img
@@ -301,12 +320,12 @@ export default function Home() {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 3. DISCOVER LOCAL SERVICES */}
       <section className="bg-[#FFFAF5] border-b border-[#E5E7EB] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Home & Local Services"
             title="Discover local services"
@@ -322,7 +341,7 @@ export default function Home() {
                 <Link
                   key={cat.name}
                   to={`/services?category=${encodeURIComponent(cat.name)}`}
-                  className="group bg-white border border-[#E5E7EB] rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all flex flex-col"
+                  className="group bg-white border border-[#E5E7EB] rounded-xl overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
                 >
                   <div className="h-36 overflow-hidden bg-[#FFFAF5] border-b border-[#E5E7EB]">
                     <img
@@ -345,7 +364,7 @@ export default function Home() {
                       </span>
                       <p className="text-xs sm:text-sm text-[#4B5563] truncate mt-1">{cat.desc}</p>
                     </div>
-                    <ArrowRight size={15} className="text-[#4B5563] group-hover:text-[#C8102E] shrink-0 mt-1" />
+                    <ArrowRight size={15} className="text-[#4B5563] group-hover:text-[#C8102E] shrink-0 mt-1 transition-colors" />
                   </div>
                 </Link>
               );
@@ -386,12 +405,12 @@ export default function Home() {
               </div>
             ) : null}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 4. RECENTLY ADDED RENTAL PROPERTIES */}
       <section className="bg-white border-b border-[#E5E7EB] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Featured Rentals"
             title="Recently added rental properties"
@@ -432,12 +451,12 @@ export default function Home() {
               </div>
             ) : null}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 5. LOCAL SERVICE PROVIDERS */}
       <section className="bg-[#FFFAF5] border-b border-[#E5E7EB] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Trusted Professionals"
             title="Local service providers"
@@ -473,12 +492,12 @@ export default function Home() {
               </div>
             ) : null}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
-      {/* 6. HOW UK RENTSERVE WORKS */}
+      {/* 6. HOW UK RENTSERVE WORKS & NORTH KARNATAKA COVERAGE */}
       <section className="bg-white border-b border-[#E5E7EB] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div>
             <SectionHeader
               eyebrow="Simple Workflow"
@@ -542,87 +561,167 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
-      {/* 7. LIST YOUR PROPERTY OR REGISTER AS A PROVIDER */}
+      {/* 7. PARTNER OPPORTUNITIES (OWNERS, PROVIDERS & STUDENT EARNING PROGRAM) + APP DOWNLOAD */}
       <section className="bg-[#FFFAF5] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeader
-            eyebrow="Join UK RentServe"
-            title="List your property or register as a provider"
-            subtitle="Connect directly with residents, families, students, and local businesses across North Karnataka."
+            eyebrow="Grow With UK RentServe"
+            title="For property owners, service experts &amp; students"
+            subtitle="Dedicated onboarding for local property owners, skilled technicians, students seeking part-time income, and drivers."
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 shadow-card flex flex-col justify-between gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Property Owner Registration */}
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-7 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#C8102E] block mb-2">
-                  Property Owners &amp; Student Partners
+                <div className="w-10 h-10 rounded-lg bg-[#FDF2F4] text-[#C8102E] flex items-center justify-center mb-4">
+                  <HomeIcon size={20} />
+                </div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#C8102E] block mb-1.5">
+                  Property Owners
                 </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#111827] mb-2.5">
+                <h3 className="text-xl font-bold text-[#111827] mb-2">
                   List your rental property directly
                 </h3>
                 <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-                  Publish independent houses, apartments, single rooms, PGs, or commercial spaces and receive tenant enquiries directly.
+                  Publish independent houses, apartments, rooms, PGs, or commercial spaces and receive tenant enquiries directly.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
+              <div>
                 <Link
                   to={listPropertyPath}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C8102E] hover:bg-[#9E0B22] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C8102E] hover:bg-[#A50D26] text-white text-sm font-semibold transition-colors"
                 >
                   <PlusCircle size={16} />
                   List Your Property
                 </Link>
+              </div>
+            </div>
+
+            {/* Service Provider Registration */}
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-7 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-6">
+              <div>
+                <div className="w-10 h-10 rounded-lg bg-[#FFFAF5] border border-[#E5E7EB] text-[#111827] flex items-center justify-center mb-4">
+                  <Wrench size={20} />
+                </div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#C8102E] block mb-1.5">
+                  Service Providers
+                </span>
+                <h3 className="text-xl font-bold text-[#111827] mb-2">
+                  Register your local trade skills
+                </h3>
+                <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
+                  Apply as an electrician, plumber, carpenter, painter, or technician, complete credential review, and manage bookings.
+                </p>
+              </div>
+              <div>
                 <Link
-                  to="/register/student"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#E5E7EB] bg-[#FFFAF5] hover:bg-white text-[#111827] text-sm font-semibold transition-colors"
+                  to="/register/provider"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
                 >
-                  Student Partner Program
+                  Register as Provider
+                  <ArrowRight size={15} />
                 </Link>
               </div>
             </div>
 
-            <div className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 shadow-card flex flex-col justify-between gap-6">
+            {/* Student Earning Opportunities */}
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-7 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#C8102E] block mb-2">
-                  Service Providers &amp; Drivers
+                <div className="w-10 h-10 rounded-lg bg-[#FFFBEB] border border-amber-200 text-[#B45309] flex items-center justify-center mb-4">
+                  <GraduationCap size={20} />
+                </div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#B45309] block mb-1.5">
+                  Student Earning Opportunities
                 </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#111827] mb-2.5">
-                  Register your service or vehicle
+                <h3 className="text-xl font-bold text-[#111827] mb-2">
+                  Earn as a campus rental partner
                 </h3>
                 <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-                  Create a verified provider or driver profile and manage requests through your dashboard. Customers can access transport rides on our mobile app.
+                  Verify your college ID, help local property owners photograph and publish verified PG/room listings, and manage enquiries.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
+              <div>
                 <Link
-                  to="/register/provider"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
+                  to="/register/student"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#E5E7EB] bg-[#FFFAF5] hover:bg-white hover:border-[#C8102E]/40 text-[#111827] text-sm font-semibold transition-colors"
                 >
-                  Register as Provider
+                  Join Student Program
+                  <ArrowRight size={15} />
                 </Link>
-                <Link
-                  to="/register/driver"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#E5E7EB] bg-[#FFFAF5] hover:bg-white text-[#111827] text-sm font-semibold transition-colors"
-                >
-                  Register as Driver
-                </Link>
-                <Link
-                  to="/download-app"
-                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg text-[#C8102E] hover:underline text-sm font-semibold"
-                >
-                  <Smartphone size={15} />
-                  Mobile App
-                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile App Download & Trust/Safety Strip */}
+          <div className="bg-[#111827] text-white rounded-xl p-6 sm:p-8 border border-slate-800 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F4B400] mb-2">
+                <Smartphone size={15} />
+                <span>UK RentServe Mobile App · Transport &amp; Live Alerts</span>
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">
+                Download the UK RentServe Android app
+              </h3>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                To access UK RentServe transport services, please download our mobile application. Drivers can also register and submit verification documents directly on this website.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                to="/download-app"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C8102E] hover:bg-[#A50D26] text-white text-sm font-semibold transition-colors"
+              >
+                <Download size={16} />
+                Download App
+              </Link>
+              <Link
+                to="/register/driver"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-sm font-semibold transition-colors"
+              >
+                Register as Driver
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+
+          {/* Trust & Safety Summary */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 shadow-card flex items-start gap-3.5">
+              <ShieldCheck size={20} className="text-[#15803D] shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-bold text-[#111827] text-sm sm:text-base mb-1">Admin-Reviewed Onboarding</h3>
+                <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                  Service providers, drivers, and student partners submit identity documents before unlocking platform tools.
+                </p>
+              </div>
+            </div>
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 shadow-card flex items-start gap-3.5">
+              <Lock size={20} className="text-[#C8102E] shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-bold text-[#111827] text-sm sm:text-base mb-1">Protected Identity Records</h3>
+                <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                  Verification documents are stored behind role-based access rules and are never exposed publicly.
+                </p>
+              </div>
+            </div>
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 shadow-card flex items-start gap-3.5">
+              <CheckCircle2 size={20} className="text-[#F4B400] shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-bold text-[#111827] text-sm sm:text-base mb-1">Direct Marketplace Contact</h3>
+                <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                  Connect directly with property owners and service professionals via verified mobile OTP sessions and in-app chat.
+                </p>
               </div>
             </div>
           </div>
 
           {/* Real database reviews (only rendered when records exist) */}
           {reviews.length > 0 && (
-            <div className="pt-4">
+            <div className="pt-2">
               <SectionHeader
                 eyebrow="Reviews"
                 title="Customer feedback from listings"
@@ -672,7 +771,7 @@ export default function Home() {
               </div>
             </div>
           )}
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

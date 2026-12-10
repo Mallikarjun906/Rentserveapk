@@ -5,6 +5,7 @@ import {
   Building, Wrench, Car, Home as HomeIcon, HelpCircle, Menu, X,
   ShieldCheck, Phone, LayoutDashboard, MessageSquare
 } from 'lucide-react';
+import { m, AnimatePresence } from 'motion/react';
 import { api, logoutSession, readToken, readUser } from '../services/api';
 import { getSocket } from '../services/socket';
 import { useLocationCity } from '../context/LocationContext';
@@ -146,22 +147,22 @@ export default function Layout({ children }) {
       ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fffdfb] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#FFFAF5] text-[#111827]">
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-[72px] gap-3 sm:gap-5">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 md:h-[72px] gap-2 sm:gap-3 lg:gap-5">
             {/* Brand & Location Selector */}
-            <div className="flex items-center gap-3 sm:gap-4 min-w-0 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 min-w-0 shrink-0">
               <Link
                 to={brandLink}
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 group shrink-0"
+                className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
               >
-                <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#c51d37] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden bg-[#C8102E] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                   <img
                     src="/assets/images/Logo.jpeg"
                     alt="UK RentServe logo"
@@ -172,10 +173,10 @@ export default function Layout({ children }) {
                   />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">
-                    UK <span className="text-[#c51d37]">RentServe</span>
+                  <span className="font-heading text-base sm:text-xl font-extrabold tracking-tight text-[#111827] leading-none">
+                    UK <span className="text-[#C8102E]">RentServe</span>
                   </span>
-                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 mt-0.5">
+                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] text-[#4B5563] mt-0.5">
                     North Karnataka
                   </span>
                 </div>
@@ -184,15 +185,15 @@ export default function Layout({ children }) {
               <button
                 type="button"
                 onClick={() => setCityModalOpen(true)}
-                className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 hover:border-[#c51d37]/40 hover:bg-[#fff0f2]/50 transition-all text-left group"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFAF5] hover:border-[#C8102E]/40 hover:bg-[#FDF2F4] transition-all text-left group"
               >
-                <MapPin size={14} className="text-[#c51d37] shrink-0" />
+                <MapPin size={14} className="text-[#C8102E] shrink-0" />
                 <div className="leading-tight">
-                  <span className="block text-xs font-bold text-slate-900 group-hover:text-[#c51d37] max-w-[120px] truncate">
+                  <span className="block text-xs font-bold text-[#111827] group-hover:text-[#C8102E] max-w-[78px] lg:max-w-[115px] truncate">
                     {city}
                   </span>
                 </div>
-                <ChevronDown size={13} className="text-slate-400" />
+                <ChevronDown size={13} className="text-[#4B5563]" />
               </button>
             </div>
 
@@ -200,13 +201,13 @@ export default function Layout({ children }) {
             {!isProvider && !isDriver && !isAdmin && (
               <form
                 onSubmit={handleHeaderSearch}
-                className="hidden lg:flex items-center flex-1 max-w-md h-10 rounded-full border border-slate-200 bg-slate-50/80 focus-within:bg-white focus-within:border-[#c51d37] focus-within:ring-2 focus-within:ring-[#c51d37]/10 transition-all overflow-hidden"
+                className="hidden lg:flex items-center flex-1 max-w-md h-10 rounded-full border border-[#E5E7EB] bg-[#F8F9FB] focus-within:bg-white focus-within:border-[#C8102E] focus-within:ring-2 focus-within:ring-[#C8102E]/10 transition-all overflow-hidden"
               >
                 <select
                   aria-label="Search category"
                   value={searchScope}
                   onChange={(e) => setSearchScope(e.target.value)}
-                  className="h-full pl-3.5 pr-2 bg-transparent border-r border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                  className="h-full pl-3.5 pr-2 py-0 bg-transparent border-r border-[#E5E7EB] text-xs font-bold text-[#111827] outline-none cursor-pointer leading-10"
                 >
                   <option value="rentals">Rentals</option>
                   <option value="services">Services</option>
@@ -216,12 +217,12 @@ export default function Layout({ children }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search homes, PGs, plumbers, electricians…"
-                  className="flex-1 px-3 bg-transparent text-xs text-slate-900 placeholder:text-slate-400 outline-none font-medium min-w-0"
+                  className="flex-1 px-3 bg-transparent text-xs text-[#111827] placeholder:text-[#4B5563] outline-none font-medium min-w-0"
                 />
                 <button
                   type="submit"
                   aria-label="Search"
-                  className="h-8 w-8 mr-1 rounded-full bg-[#c51d37] hover:bg-[#97142b] text-white flex items-center justify-center shrink-0 transition-colors"
+                  className="h-8 w-8 mr-1 rounded-full bg-[#C8102E] hover:bg-[#A50D26] text-white flex items-center justify-center shrink-0 transition-colors"
                 >
                   <Search size={14} />
                 </button>
@@ -229,20 +230,31 @@ export default function Layout({ children }) {
             )}
 
             {/* Desktop Navigation Links & Account Controls */}
-            <div className="hidden md:flex items-center gap-4 lg:gap-5 shrink-0">
-              <nav className="flex items-center gap-4 lg:gap-5" aria-label="Main navigation">
+            <div className="hidden md:flex items-center gap-2.5 lg:gap-5 shrink-0">
+              <nav className="flex items-center gap-3 lg:gap-5" aria-label="Main navigation">
                 {primaryLinks.map(({ to, label, end }) => (
                   <NavLink
                     key={to}
                     to={to}
                     end={end}
                     className={({ isActive }) =>
-                      `text-xs lg:text-[13px] font-bold transition-colors whitespace-nowrap ${
-                        isActive ? 'text-[#c51d37]' : 'text-slate-600 hover:text-slate-900'
+                      `relative py-1.5 text-xs lg:text-[13px] font-bold transition-colors whitespace-nowrap ${
+                        isActive ? 'text-[#C8102E]' : 'text-[#374151] hover:text-[#111827]'
                       }`
                     }
                   >
-                    {label}
+                    {({ isActive }) => (
+                      <>
+                        <span>{label}</span>
+                        {isActive && (
+                          <m.span
+                            layoutId="desktop-nav-underline"
+                            transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                            className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#C8102E]"
+                          />
+                        )}
+                      </>
+                    )}
                   </NavLink>
                 ))}
               </nav>
@@ -288,117 +300,125 @@ export default function Layout({ children }) {
                     <ChevronDown size={13} className="text-slate-400" />
                   </button>
 
-                  {userMenuOpen && (
-                    <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl animate-soft-enter">
-                      <div className="px-3.5 py-2.5 mb-1 border-b border-slate-100">
-                        <div className="text-sm font-bold text-slate-900 truncate">{user.name}</div>
-                        <div className="text-xs text-slate-400 truncate">
-                          {user.email?.startsWith('phone_') ? `+91 ${user.phone}` : user.email}
-                        </div>
-                        <span className="inline-block mt-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-[#fff0f2] text-[#c51d37] px-2.5 py-0.5 rounded-full">
-                          {user.role || 'customer'}
-                        </span>
-                      </div>
-
-                      <Link
-                        to={brandLink}
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  <AnimatePresence>
+                    {userMenuOpen && (
+                      <m.div
+                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-xl border border-[#E5E7EB] bg-white p-2 shadow-card-hover"
                       >
-                        <LayoutDashboard size={15} className="text-[#c51d37]" />
-                        <span>Dashboard</span>
-                      </Link>
-
-                      {['customer', 'owner', 'admin'].includes(role || 'customer') && (
-                        <>
-                          <Link
-                            to="/my-bookings"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            <Calendar size={15} className="text-[#c51d37]" />
-                            <span>My Bookings</span>
-                          </Link>
-                          <Link
-                            to="/enquiries"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            <MessageSquare size={15} className="text-[#c51d37]" />
-                            <span>Enquiries</span>
-                          </Link>
-                        </>
-                      )}
-
-                      {isOwner && (
-                        <Link
-                          to="/add-property"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                          <Building size={15} className="text-[#c51d37]" />
-                          <span>List New Property</span>
-                        </Link>
-                      )}
-
-                      {isProvider && (
-                        <Link
-                          to="/add-service"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                          <Wrench size={15} className="text-[#c51d37]" />
-                          <span>Publish Service</span>
-                        </Link>
-                      )}
-
-                      <Link
-                        to="/messages"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <MessageSquare size={15} className="text-[#c51d37]" />
-                          <span>Messages</span>
-                        </span>
-                        {unreadMessages > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[#c51d37] text-white text-[10px] font-bold">
-                            {unreadMessages}
+                        <div className="px-3.5 py-2.5 mb-1 border-b border-slate-100">
+                          <div className="text-sm font-bold text-slate-900 truncate">{user.name}</div>
+                          <div className="text-xs text-[#4B5563] truncate">
+                            {user.email?.startsWith('phone_') ? `+91 ${user.phone}` : user.email}
+                          </div>
+                          <span className="inline-block mt-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-[#FDF2F4] text-[#C8102E] px-2.5 py-0.5 rounded-full">
+                            {user.role || 'customer'}
                           </span>
+                        </div>
+
+                        <Link
+                          to={brandLink}
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#374151] hover:bg-[#FFFAF5]"
+                        >
+                          <LayoutDashboard size={15} className="text-[#C8102E]" />
+                          <span>Dashboard</span>
+                        </Link>
+
+                        {['customer', 'owner', 'admin'].includes(role || 'customer') && (
+                          <>
+                            <Link
+                              to="/my-bookings"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#374151] hover:bg-[#FFFAF5]"
+                            >
+                              <Calendar size={15} className="text-[#C8102E]" />
+                              <span>My Bookings</span>
+                            </Link>
+                            <Link
+                              to="/enquiries"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#374151] hover:bg-[#FFFAF5]"
+                            >
+                              <MessageSquare size={15} className="text-[#C8102E]" />
+                              <span>Enquiries</span>
+                            </Link>
+                          </>
                         )}
-                      </Link>
 
-                      <Link
-                        to="/notifications"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <Bell size={15} className="text-[#c51d37]" />
-                        <span>Notifications</span>
-                      </Link>
+                        {isOwner && (
+                          <Link
+                            to="/add-property"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#374151] hover:bg-[#FFFAF5]"
+                          >
+                            <Building size={15} className="text-[#C8102E]" />
+                            <span>List New Property</span>
+                          </Link>
+                        )}
 
-                      <button
-                        type="button"
-                        onClick={logout}
-                        className="mt-1 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-[#c51d37] hover:bg-rose-50 border-t border-slate-100"
-                      >
-                        <LogOut size={15} />
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
-                  )}
+                        {isProvider && (
+                          <Link
+                            to="/add-service"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#374151] hover:bg-[#FFFAF5]"
+                          >
+                            <Wrench size={15} className="text-[#C8102E]" />
+                            <span>Publish Service</span>
+                          </Link>
+                        )}
+
+                        <Link
+                          to="/messages"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-[#374151] hover:bg-[#FFFAF5]"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <MessageSquare size={15} className="text-[#C8102E]" />
+                            <span>Messages</span>
+                          </span>
+                          {unreadMessages > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-[#C8102E] text-white text-[10px] font-bold">
+                              {unreadMessages}
+                            </span>
+                          )}
+                        </Link>
+
+                        <Link
+                          to="/notifications"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#374151] hover:bg-[#FFFAF5]"
+                        >
+                          <Bell size={15} className="text-[#C8102E]" />
+                          <span>Notifications</span>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={logout}
+                          className="mt-1 w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-[#C8102E] hover:bg-rose-50 border-t border-slate-100"
+                        >
+                          <LogOut size={15} />
+                          <span>Sign Out</span>
+                        </button>
+                      </m.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               ) : (
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
                   <Link
                     to="/login"
-                    className="text-xs lg:text-[13px] font-bold text-slate-700 hover:text-[#c51d37] px-3 py-2 transition-colors"
+                    className="text-xs lg:text-[13px] font-bold text-[#111827] hover:text-[#C8102E] px-2 lg:px-3 py-2 transition-colors whitespace-nowrap"
                   >
                     Log in
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#c51d37] hover:bg-[#97142b] text-white text-xs font-bold shadow-sm transition-all"
+                    className="inline-flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-full bg-[#C8102E] hover:bg-[#A50D26] text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap"
                   >
                     Get started
                   </Link>
@@ -407,13 +427,13 @@ export default function Layout({ children }) {
             </div>
 
             {/* Mobile Controls */}
-            <div className="flex md:hidden items-center gap-2">
+            <div className="flex md:hidden items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setCityModalOpen(true)}
-                className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-800 max-w-[115px]"
+                className="sm:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFAF5] text-[11px] font-bold text-[#111827] max-w-[92px]"
               >
-                <MapPin size={12} className="text-[#c51d37] shrink-0" />
+                <MapPin size={12} className="text-[#C8102E] shrink-0" />
                 <span className="truncate">{city}</span>
               </button>
 
@@ -455,8 +475,15 @@ export default function Layout({ children }) {
         </div>
 
         {/* Mobile Slide-down Drawer */}
-        {menuOpen && (
-          <div className="md:hidden border-t border-slate-100 bg-white px-4 py-4 shadow-xl space-y-2 animate-soft-enter">
+        <AnimatePresence>
+          {menuOpen && (
+            <m.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden border-t border-slate-100 bg-white px-4 py-4 shadow-xl space-y-2"
+            >
             {primaryLinks.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
@@ -523,8 +550,9 @@ export default function Layout({ children }) {
                 </div>
               )}
             </div>
-          </div>
-        )}
+            </m.div>
+          )}
+        </AnimatePresence>
       </header>
 
       <main id="main-content" className="flex-1 pb-20 md:pb-0">
@@ -568,8 +596,12 @@ export default function Layout({ children }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone size={13} className="text-emerald-400 shrink-0" />
-                  <a href="mailto:grievance@nukrentserve.com" className="hover:text-white underline">
-                    grievance@nukrentserve.com
+                  <a href="tel:+918151074334" className="hover:text-white underline">
+                    +91 8151074334
+                  </a>
+                  <span>·</span>
+                  <a href="mailto:ukrentserve@gmail.com" className="hover:text-white underline">
+                    ukrentserve@gmail.com
                   </a>
                 </div>
               </div>

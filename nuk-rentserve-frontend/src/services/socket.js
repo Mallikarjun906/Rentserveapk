@@ -1,10 +1,8 @@
 import { io } from 'socket.io-client';
-import { readToken } from './api';
+import { getApiBase, readToken } from './api';
 
 function resolveSocketUrl() {
-  const apiBase = (
-    import.meta.env.VITE_API_BASE_URL || 'https://rentserveapk.onrender.com/api/v1'
-  ).trim();
+  const apiBase = getApiBase().trim();
   if (apiBase && /^https?:\/\//i.test(apiBase)) {
     try {
       return new URL(apiBase).origin;

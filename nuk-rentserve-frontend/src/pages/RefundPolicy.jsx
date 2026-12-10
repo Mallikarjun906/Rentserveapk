@@ -76,7 +76,7 @@ export default function RefundPolicy() {
             If you encounter payment discrepancies, overcharging, or unfair refusal of agreed terms, contact our support desk immediately:
           </p>
           <p style={{ marginTop: '8px' }}>
-            <b>Email:</b> <a href="mailto:support@nukrentserve.com" style={{ color: 'var(--red)', fontWeight: 700 }}>support@nukrentserve.com</a><br />
+            <b>Support Email:</b> <a href="mailto:ukrentserve@gmail.com" style={{ color: 'var(--red)', fontWeight: 700 }}>ukrentserve@gmail.com</a> · <b>Phone:</b> <a href="tel:+918151074334" style={{ color: 'var(--red)', fontWeight: 700 }}>+91 8151074334</a><br />
             <b>Help Desk:</b> <Link to="/contact" style={{ color: 'var(--red)', fontWeight: 700 }}>Online Support Portal</Link><br />
             <b>Location:</b> Navanagar / Sector 10, Bagalkot, Karnataka – 587102
           </p>

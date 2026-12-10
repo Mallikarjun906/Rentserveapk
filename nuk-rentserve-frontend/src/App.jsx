@@ -6,6 +6,7 @@ import { FavouritesProvider } from './context/FavouritesContext.jsx';
 import Layout from './components/Layout.jsx';
 import RequireAuth, { PublicPage } from './components/RequireAuth.jsx';
 import CookieBanner from './components/CookieBanner.jsx';
+import { MotionProvider, PageTransition } from './components/MotionPrimitives.jsx';
 import { SpinnerOverlay } from './components/ui.jsx';
 import { readUser } from './services/api';
 
@@ -171,15 +172,12 @@ function RoleDashboard() {
   return <Dashboard />;
 }
 
-export default function App() {
+function RouteContent() {
+  const { pathname } = useLocation();
   return (
-    <ToastProvider>
-      <LocationProvider>
-        <FavouritesProvider>
-          <SeoManager />
-          <Layout>
-            <Suspense fallback={<SpinnerOverlay label="Loading page…" />}>
-              <Routes>
+    <PageTransition routeKey={pathname}>
+      <Suspense fallback={<SpinnerOverlay label="Loading page…" />}>
+        <Routes>
                 {/* Public Browsing Routes */}
                 <Route path="/" element={<PublicPage><Home /></PublicPage>} />
                 <Route path="/about" element={<PublicPage><About /></PublicPage>} />
@@ -275,10 +273,24 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
-            <CookieBanner />
-          </Layout>
-        </FavouritesProvider>
-      </LocationProvider>
-    </ToastProvider>
+    </PageTransition>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionProvider>
+      <ToastProvider>
+        <LocationProvider>
+          <FavouritesProvider>
+            <SeoManager />
+            <Layout>
+              <RouteContent />
+              <CookieBanner />
+            </Layout>
+          </FavouritesProvider>
+        </LocationProvider>
+      </ToastProvider>
+    </MotionProvider>
   );
 }

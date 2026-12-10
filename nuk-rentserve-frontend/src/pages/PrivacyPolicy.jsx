@@ -116,7 +116,8 @@ export default function PrivacyPolicy() {
             <p style={{ margin: '0 0 6px 0' }}><b>Name:</b> Grievance Redressal Officer</p>
             <p style={{ margin: '0 0 6px 0' }}><b>Organization:</b> NUK RentServe Operations</p>
             <p style={{ margin: '0 0 6px 0' }}><b>Address:</b> Navanagar / Sector 10, Bagalkot, Karnataka – 587102, India</p>
-            <p style={{ margin: '0 0 6px 0' }}><b>Email:</b> <a href="mailto:grievance@nukrentserve.com" style={{ color: 'var(--red)', fontWeight: '700' }}>grievance@nukrentserve.com</a></p>
+            <p style={{ margin: '0 0 6px 0' }}><b>Support Email:</b> <a href="mailto:ukrentserve@gmail.com" style={{ color: 'var(--red)', fontWeight: '700' }}>ukrentserve@gmail.com</a> · <b>Phone:</b> <a href="tel:+918151074334" style={{ color: 'var(--red)', fontWeight: '700' }}>+91 8151074334</a></p>
+            <p style={{ margin: '0 0 6px 0' }}><b>Grievance Email:</b> <a href="mailto:grievance@nukrentserve.com" style={{ color: 'var(--red)', fontWeight: '700' }}>grievance@nukrentserve.com</a></p>
             <p style={{ margin: '0' }}><b>Response Timeline:</b> Acknowledgement within 48 hours; resolution within 30 days.</p>
           </div>
         </section>

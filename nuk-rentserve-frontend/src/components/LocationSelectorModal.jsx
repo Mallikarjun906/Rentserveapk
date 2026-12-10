@@ -1,13 +1,13 @@
 import { useState } from 'react';
+import { AnimatePresence, m } from 'motion/react';
 import { MapPin, X, Check, Search, Navigation } from 'lucide-react';
 import { NORTH_KARNATAKA_CITIES } from '../data/northKarnatakaData';
+import { EDITORIAL_EASE } from './MotionPrimitives';
 
 export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCity }) {
   const [search, setSearch] = useState('');
   const [detecting, setDetecting] = useState(false);
   const [gpsError, setGpsError] = useState('');
-
-  if (!isOpen) return null;
 
   const needle = search.toLowerCase().trim();
   const filtered = NORTH_KARNATAKA_CITIES.filter(
@@ -58,17 +58,27 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Select location in North Karnataka"
-    >
-      <div
-        className="relative w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 shadow-2xl overflow-hidden animate-soft-enter"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <m.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Select location in North Karnataka"
+        >
+          <m.div
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="relative w-full max-w-md rounded-xl bg-white border border-[#E5E7EB] p-6 shadow-hover overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FDF2F4] text-[#C8102E] flex items-center justify-center shrink-0">
@@ -176,8 +186,10 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
               )}
             </div>
           )}
-        </div>
-      </div>
-    </div>
+          </div>
+        </m.div>
+      </m.div>
+      )}
+    </AnimatePresence>
   );
 }
