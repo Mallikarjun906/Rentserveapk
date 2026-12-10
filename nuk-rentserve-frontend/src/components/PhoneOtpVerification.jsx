@@ -195,7 +195,7 @@ export default function PhoneOtpVerification({
             color: 'var(--text, #111)'
           }}
         >
-          🇮🇳 +91
+          +91
         </div>
         <input
           type="tel"

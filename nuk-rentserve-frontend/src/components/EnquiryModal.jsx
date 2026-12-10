@@ -48,33 +48,33 @@ export default function EnquiryModal({ listingId, listingTitle, listingType = 'p
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Send direct enquiry"
     >
       <div
-        className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-soft-enter"
+        className="bg-white border border-[#E5E7EB] rounded-xl max-w-md w-full p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E5E7EB]">
           <div className="flex items-center gap-2">
-            <MessageSquare size={18} className="text-[#c51d37]" />
-            <h3 className="font-bold text-slate-900 text-base">Send Direct Enquiry</h3>
+            <MessageSquare size={18} className="text-[#C8102E]" />
+            <h3 className="font-semibold text-[#111827] text-base">Send Direct Enquiry</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close enquiry modal"
-            className="w-8 h-8 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center"
+            className="w-8 h-8 rounded-lg text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#111827] flex items-center justify-center"
           >
             <X size={16} />
           </button>
         </div>
 
-        <p className="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
-          Interested in <strong className="text-slate-900">{listingTitle}</strong>? Ask about availability, pricing or schedule details.
+        <p className="text-xs sm:text-sm text-[#64748B] mb-4 leading-relaxed">
+          Interested in <strong className="text-[#111827]">{listingTitle}</strong>? Ask about availability, pricing or schedule details.
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -86,7 +86,7 @@ export default function EnquiryModal({ listingId, listingTitle, listingType = 'p
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Hi, I am interested in this listing. Could you share availability and visit timings?"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:border-[#c51d37] focus:ring-2 focus:ring-[#c51d37]/15"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-[#111827] text-sm focus:outline-none focus:border-[#C8102E]"
           />
 
           {error && <div className="notice error m-0">{error}</div>}
@@ -95,7 +95,7 @@ export default function EnquiryModal({ listingId, listingTitle, listingType = 'p
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+              className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAFC] rounded-lg border border-[#E5E7EB]"
             >
               Cancel
             </button>

@@ -180,7 +180,7 @@ export default function OwnerDashboard() {
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#c51d37]"
+                className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#C8102E]"
               >
                 <X size={14} /> Cancel edit
               </button>

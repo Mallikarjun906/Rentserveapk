@@ -1,136 +1,177 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Wifi, Car, ShieldCheck, ArrowRight, Home, Heart, Building2 } from 'lucide-react';
+import { MapPin, Building2, Home, BedDouble, Store, Heart, ShieldCheck, ArrowRight, Phone } from 'lucide-react';
 import { useFavourites } from '../../context/FavouritesContext';
 import { rupee } from '../ui';
 
 const TYPE_LABELS = {
-  house: 'House / Home',
-  room: 'Rental Room',
-  PG: 'PG / Hostel',
+  house: 'Independent House',
+  apartment: 'Apartment',
+  room: 'Single Room',
   pg: 'PG / Hostel',
-  shop: 'Shop / Commercial',
+  shop: 'Shop',
+  commercial: 'Commercial Space'
 };
 
-export function AccommodationCard({ property, href }) {
-  const id = property._id || property.id;
-  const title = property.title || property.name || 'Rental Property';
-  const rawType = String(property.type || 'house');
-  const typeLabel = TYPE_LABELS[rawType] || rawType.toUpperCase();
-  const location = property.location || property.city || property.address || 'North Karnataka';
-  const rent = property.rent ?? property.price ?? 0;
-  const period = property.rentPeriod || 'month';
-  const img = property.images?.[0]?.url || property.images?.[0] || property.image || '';
-  const [imgFailed, setImgFailed] = useState(false);
-  const facilities = Array.isArray(property.facilities) ? property.facilities : [];
+function getPropertyFallbackIcon(type = '') {
+  const t = String(type).toLowerCase();
+  if (t.includes('house') || t.includes('villa')) return Home;
+  if (t.includes('room') || t.includes('pg') || t.includes('hostel')) return BedDouble;
+  if (t.includes('shop') || t.includes('commercial')) return Store;
+  return Building2;
+}
+
+export function AccommodationCard({ property }) {
   const { isSaved, toggleFavourite } = useFavourites();
+  const id = property._id || property.id;
   const saved = isSaved(id);
 
-  const handleToggleSave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleFavourite(id);
-  };
+  const rawImage =
+    property.images?.[0]?.url || property.images?.[0] || property.image || property.cover || '';
+  const typeKey = String(property.type || 'house').toLowerCase();
+  const typeLabel = TYPE_LABELS[typeKey] || property.type || 'Rental';
+  const location = property.location || property.city || 'North Karnataka';
+  const rent = property.rent ?? 0;
+  const period = property.rentPeriod || 'mo';
+  const facilities = Array.isArray(property.facilities) ? property.facilities.slice(0, 3) : [];
+  const ownerName = property.ownerId?.name || property.ownerName || '';
+  const ownerPhone = property.ownerId?.phone || property.contactPhone || '';
+  const isVerified = Boolean(
+    property.verified === true ||
+      property.approvalStatus === 'approved' ||
+      property.status === 'approved'
+  );
+
+  const FallbackIcon = getPropertyFallbackIcon(typeKey);
 
   return (
-    <Link
-      to={href || `/rentals/${id}`}
-      className="group bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:border-[#c51d37]/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full"
-    >
-      <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-        {img && !imgFailed ? (
-          <img
-            src={img}
-            alt={title}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-slate-100 via-rose-50/40 to-slate-200 flex flex-col items-center justify-center text-slate-400">
-            <Building2 size={34} className="text-slate-300 mb-1.5" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              {typeLabel}
-            </span>
-          </div>
-        )}
-        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent pointer-events-none" />
+    <article className="group bg-white border border-[#E5E7EB] rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between h-full">
+      <div>
+        {/* Property Image */}
+        <div className="relative h-52 w-full overflow-hidden bg-[#F8FAFC] border-b border-[#E5E7EB]">
+          <Link to={`/rentals/${id}`} className="block w-full h-full">
+            {rawImage ? (
+              <img
+                src={rawImage}
+                alt={property.title || property.name}
+                loading="lazy"
+                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+              />
+            ) : (
+              <div className="w-full h-full bg-[#F8FAFC] flex flex-col items-center justify-center text-[#4B5563] px-4 text-center">
+                <FallbackIcon size={34} className="text-slate-300 mb-2" strokeWidth={1.5} />
+                <span className="text-xs font-medium text-[#4B5563]">{typeLabel}</span>
+              </div>
+            )}
+          </Link>
 
-        <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-900/80 backdrop-blur-md text-white px-2.5 py-1 rounded-full">
+          {/* Property Type Tag */}
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/95 border border-[#E5E7EB] text-[11px] font-semibold text-[#111827] shadow-2xs">
             {typeLabel}
           </span>
-        </div>
 
-        <div className="absolute top-3 right-3 flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-white/95 text-emerald-700 px-2.5 py-1 rounded-full shadow-xs">
-            <ShieldCheck size={12} />
-            Zero Brokerage
-          </span>
+          {/* Save Button */}
           <button
             type="button"
-            onClick={handleToggleSave}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleFavourite(id);
+            }}
             aria-label={saved ? 'Remove from saved properties' : 'Save property'}
-            className={`w-7 h-7 rounded-full flex items-center justify-center shadow-xs transition-colors ${
-              saved
-                ? 'bg-[#c51d37] text-white'
-                : 'bg-white/95 text-slate-500 hover:text-[#c51d37]'
-            }`}
+            className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-white/95 border border-[#E5E7EB] flex items-center justify-center hover:border-[#C8102E] transition-colors shadow-2xs"
           >
-            <Heart size={13} className={saved ? 'fill-white' : ''} />
+            <Heart
+              size={15}
+              className={saved ? 'fill-[#C8102E] text-[#C8102E]' : 'text-[#4B5563]'}
+            />
           </button>
         </div>
-      </div>
 
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-        <div>
-          <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-[#c51d37] transition-colors mb-1.5">
-            {title}
-          </h3>
-
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-3">
-            <MapPin size={13} className="text-[#c51d37] shrink-0" />
-            <span className="truncate">{location}</span>
+        {/* Body */}
+        <div className="p-4 pb-3">
+          {/* Prominent Pricing + Verification */}
+          <div className="flex items-baseline justify-between gap-2 mb-1.5">
+            <div>
+              <span className="text-xl font-bold text-[#111827] tracking-tight">
+                {rupee(rent)}
+              </span>
+              <span className="text-xs font-medium text-[#4B5563]">/{period}</span>
+            </div>
+            {isVerified && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">
+                <ShieldCheck size={12} />
+                Verified
+              </span>
+            )}
           </div>
 
-          {facilities.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5 mb-3">
-              {facilities.slice(0, 3).map((f, i) => (
+          <Link to={`/rentals/${id}`} className="block mb-1.5">
+            <h3 className="font-semibold text-[#111827] text-base leading-snug line-clamp-1 group-hover:text-[#C8102E] transition-colors">
+              {property.title || property.name || 'Rental Property'}
+            </h3>
+          </Link>
+
+          <div className="flex items-center gap-1.5 text-xs text-[#4B5563] mb-3">
+            <MapPin size={13} className="text-[#4B5563] shrink-0" />
+            <span className="truncate">{property.address ? `${property.address}, ${location}` : location}</span>
+          </div>
+
+          {/* Available specifications / facilities */}
+          {(facilities.length > 0 || property.bhk || property.deposit > 0) && (
+            <div className="flex flex-wrap gap-1.5">
+              {property.bhk && (
+                <span className="text-[11px] font-medium bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] px-2 py-0.5 rounded">
+                  {property.bhk} BHK
+                </span>
+              )}
+              {facilities.map((f) => (
                 <span
-                  key={i}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md"
+                  key={String(f)}
+                  className="text-[11px] font-medium bg-[#F8FAFC] border border-[#E5E7EB] text-[#4B5563] px-2 py-0.5 rounded truncate max-w-[120px]"
                 >
-                  {String(f).toLowerCase().includes('wi-fi') && <Wifi size={10} />}
-                  {String(f).toLowerCase().includes('park') && <Car size={10} />}
                   {String(f)}
                 </span>
               ))}
             </div>
+          )}
+        </div>
+      </div>
+
+      {/* Footer: Owner + Actions */}
+      <div className="px-4 py-3 border-t border-[#E5E7EB] bg-[#F8FAFC]/60 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          {ownerName ? (
+            <span className="text-xs text-[#4B5563] truncate block">
+              Owner: <strong className="font-medium text-[#111827]">{ownerName}</strong>
+            </span>
+          ) : property.deposit > 0 ? (
+            <span className="text-xs text-[#4B5563] truncate block">
+              Deposit: <strong className="font-medium text-[#111827]">{rupee(property.deposit)}</strong>
+            </span>
           ) : (
-            <p className="text-xs text-slate-500 line-clamp-2 mb-3 leading-relaxed">
-              {property.description || 'Direct owner rental listing on UK RentServe.'}
-            </p>
+            <span className="text-xs text-[#4B5563]">Direct listing</span>
           )}
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
-              Rent
-            </span>
-            <div className="text-base font-extrabold text-slate-900">
-              {rupee(rent)}
-              <span className="text-xs font-medium text-slate-500 ml-1">/ {period}</span>
-            </div>
-          </div>
-
-          <span className="inline-flex items-center gap-1 text-xs font-bold px-3.5 py-2 rounded-xl bg-[#fff0f2] text-[#c51d37] group-hover:bg-[#c51d37] group-hover:text-white transition-colors">
-            <Home size={13} />
-            Details
+        <div className="flex items-center gap-2 shrink-0">
+          {ownerPhone && (
+            <a
+              href={`tel:${ownerPhone}`}
+              aria-label={`Call owner of ${property.title || 'property'}`}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E5E7EB] bg-white text-[#111827] hover:border-slate-300 transition-colors"
+            >
+              <Phone size={14} />
+            </a>
+          )}
+          <Link
+            to={`/rentals/${id}`}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C8102E] hover:text-[#9E0B22] transition-colors"
+          >
+            <span>View Property</span>
             <ArrowRight size={13} />
-          </span>
+          </Link>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

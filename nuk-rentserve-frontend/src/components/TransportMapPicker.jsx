@@ -44,7 +44,7 @@ export default function TransportMapPicker({ mode, onModeChange, onSelectLocatio
   useEffect(() => {
     if (!window.L || !mapRef.current) return;
     const L = window.L; const map = mapRef.current;
-    [['pickup', pickupCoordinates, '#c51d37', 'Pickup'], ['destination', destinationCoordinates, '#176a3a', 'Destination']].forEach(([key, point, color, title]) => {
+    [['pickup', pickupCoordinates, '#C8102E', 'Pickup'], ['destination', destinationCoordinates, '#176a3a', 'Destination']].forEach(([key, point, color, title]) => {
       if (markers.current[key]) { map.removeLayer(markers.current[key]); delete markers.current[key]; }
       if (point?.latitude != null && point?.longitude != null) {
         const marker = L.circleMarker([point.latitude, point.longitude], { radius: 9, color: '#fff', weight: 3, fillColor: color, fillOpacity: 1 }).addTo(map).bindTooltip(title, { permanent: true, direction: 'top' });

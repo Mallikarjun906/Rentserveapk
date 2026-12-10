@@ -59,12 +59,12 @@ export default function MyBookings() {
     if (status === 'accepted') return 'bg-blue-50 text-blue-700 border-blue-200';
     if (status === 'in_progress') return 'bg-amber-50 text-amber-700 border-amber-200';
     if (status === 'completed') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    if (['rejected', 'cancelled'].includes(status)) return 'bg-rose-50 text-[#c51d37] border-rose-200';
+    if (['rejected', 'cancelled'].includes(status)) return 'bg-rose-50 text-[#C8102E] border-rose-200';
     return 'bg-slate-100 text-slate-700 border-slate-200';
   };
 
   return (
-    <div className="min-h-screen bg-[#fffdfb] pb-16">
+    <div className="min-h-screen bg-[#F8FAFC] pb-16">
       <div className="bg-white border-b border-slate-200/80 py-6 sm:py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -85,7 +85,7 @@ export default function MyBookings() {
                     type="button"
                     onClick={() => setActiveView('mine')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold ${
-                      activeView === 'mine' ? 'bg-white text-[#c51d37] shadow-2xs' : 'text-slate-600'
+                      activeView === 'mine' ? 'bg-white text-[#C8102E] shadow-2xs' : 'text-slate-600'
                     }`}
                   >
                     Sent ({mine.length})
@@ -94,7 +94,7 @@ export default function MyBookings() {
                     type="button"
                     onClick={() => setActiveView('received')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold ${
-                      activeView === 'received' ? 'bg-white text-[#c51d37] shadow-2xs' : 'text-slate-600'
+                      activeView === 'received' ? 'bg-white text-[#C8102E] shadow-2xs' : 'text-slate-600'
                     }`}
                   >
                     Received ({received.length})
@@ -148,7 +148,7 @@ export default function MyBookings() {
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#c51d37]">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#C8102E]">
                           {isService ? 'SERVICE' : 'PROPERTY'}
                         </span>
                         <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border capitalize ${statusBadge(b.status)}`}>
@@ -168,14 +168,14 @@ export default function MyBookings() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs mb-4">
                     <div className="flex items-center gap-2">
-                      <Calendar size={14} className="text-[#c51d37] shrink-0" />
+                      <Calendar size={14} className="text-[#C8102E] shrink-0" />
                       <span>
                         <small className="block text-slate-400">Date</small>
                         <b className="text-slate-800">{dateVal ? new Date(dateVal).toLocaleDateString('en-IN') : 'Flexible'}</b>
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <MapPin size={14} className="text-[#c51d37] shrink-0" />
+                      <MapPin size={14} className="text-[#C8102E] shrink-0" />
                       <span className="truncate">
                         <small className="block text-slate-400">Location</small>
                         <b className="text-slate-800 truncate">{b.location || b.propertyId?.location || 'North Karnataka'}</b>
@@ -223,7 +223,7 @@ export default function MyBookings() {
                         <button
                           type="button"
                           onClick={() => updateStatus(b._id, 'cancelled')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-[#c51d37] text-xs font-bold hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-[#C8102E] text-xs font-bold hover:bg-rose-50"
                         >
                           <XCircle size={13} />
                           Cancel

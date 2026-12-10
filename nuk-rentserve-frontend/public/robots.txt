@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /owner/dashboard
+Disallow: /provider/dashboard
+Disallow: /provider/contact-support
+Disallow: /driver/dashboard
+Disallow: /student/dashboard
+Disallow: /messages
+Disallow: /notifications
+Disallow: /my-bookings
+Disallow: /enquiries
+Disallow: /add-property
+Disallow: /add-service
+
+Sitemap: /sitemap.xml

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Smartphone, KeyRound, Mail, X, Check } from 'lucide-react';
 import { api, readUser, saveSession } from '../services/api';
 import PhoneEmailButton from '../components/PhoneEmailButton.jsx';
 import PhoneOtpVerification from '../components/PhoneOtpVerification.jsx';
@@ -311,7 +312,9 @@ export function Login() {
             fontSize: '13px'
           }}
         >
-          📱 Login with OTP
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+            <Smartphone size={14} /> Login with OTP
+          </span>
         </button>
         <button
           type="button"
@@ -328,7 +331,9 @@ export function Login() {
             fontSize: '13px'
           }}
         >
-          🔑 Login with Password
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+            <KeyRound size={14} /> Login with Password
+          </span>
         </button>
       </div>
 
@@ -351,7 +356,7 @@ export function Login() {
                     fontWeight: 600
                   }}
                 >
-                  🇮🇳 +91
+                  +91
                 </div>
                 <input
                   type="tel"
@@ -430,7 +435,7 @@ export function Login() {
                       type="button"
                       onClick={handleSendOtp}
                       disabled={busy}
-                      style={{ background: 'none', border: 'none', color: 'var(--red, #c51d37)', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                      style={{ background: 'none', border: 'none', color: 'var(--red, #C8102E)', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
                     >
                       Resend OTP
                     </button>
@@ -624,7 +629,7 @@ export function ProviderLogin() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '18px' }}>✕</span>
+              <X size={18} />
               <strong style={{ fontSize: '14px' }}>Registration Not Approved</strong>
             </div>
             <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5 }}>
@@ -1011,7 +1016,9 @@ export function ForgotPassword() {
                 fontSize: '13px'
               }}
             >
-              📱 Mobile OTP (Fast)
+              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                <Smartphone size={14} /> Mobile OTP (Fast)
+              </span>
             </button>
             <button
               type="button"
@@ -1028,7 +1035,9 @@ export function ForgotPassword() {
                 fontSize: '13px'
               }}
             >
-              ✉️ Email Recovery
+              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                <Mail size={14} /> Email Recovery
+              </span>
             </button>
           </div>
         )}
@@ -1103,7 +1112,7 @@ export function ForgotPassword() {
                 marginBottom: '16px'
               }}
             >
-              ✓
+              <Check size={22} strokeWidth={2.5} />
             </div>
             <h3 style={{ margin: '0 0 8px', fontSize: '18px' }}>Password Successfully Updated</h3>
             <p style={{ color: 'var(--muted)', fontSize: '14px', marginBottom: '20px' }}>

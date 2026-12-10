@@ -5,24 +5,24 @@ export default function FaqSection({ items = LANDING_FAQS, title = 'Frequently a
   return (
     <div className="w-full">
       {title && (
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-6 tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] mb-5 tracking-tight">
           {title}
         </h2>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {items.map((item) => (
           <details
             key={item.q}
-            className="group bg-white border border-slate-200/90 rounded-2xl px-5 py-4 transition-colors open:border-[#c51d37]/40 open:shadow-sm"
+            className="group bg-white border border-[#E5E7EB] rounded-xl px-5 py-4 shadow-card transition-all open:border-[#C8102E]/40"
           >
-            <summary className="font-bold cursor-pointer text-slate-900 text-sm list-none flex justify-between items-center gap-3">
+            <summary className="font-semibold cursor-pointer text-[#111827] text-sm sm:text-base list-none flex justify-between items-center gap-3">
               <span>{item.q}</span>
               <ChevronDown
                 size={18}
-                className="text-[#c51d37] shrink-0 group-open:rotate-180 transition-transform duration-200"
+                className="text-[#C8102E] shrink-0 group-open:rotate-180 transition-transform duration-200"
               />
             </summary>
-            <p className="mt-3 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100 pt-3">
+            <p className="mt-3 text-[#374151] text-sm leading-relaxed border-t border-[#E5E7EB] pt-3">
               {item.a}
             </p>
           </details>

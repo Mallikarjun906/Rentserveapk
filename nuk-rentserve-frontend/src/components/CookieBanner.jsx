@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { ShieldCheck } from 'lucide-react';
 
 const CONSENT_KEY = 'nuk_cookie_consent';
 
@@ -21,7 +22,7 @@ export function openCookiePreferences() {
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
-  const [functionalConsent, setFunctionalConsent] = useState(true);
+  const [functionalConsent, setFunctionalConsent] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState(false);
 
   useEffect(() => {
@@ -95,8 +96,8 @@ export default function CookieBanner() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{ flex: '1 1 500px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '18px' }}>🍪</span>
-              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#fff' }}>
+              <ShieldCheck size={18} style={{ color: '#F4B400', flexShrink: 0 }} />
+              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#fff' }}>
                 Your Privacy Choices · NUK RentServe
               </h4>
             </div>
@@ -132,7 +133,7 @@ export default function CookieBanner() {
                 fontSize: '13px',
               }}
             >
-              {preferencesOpen ? 'Hide Options' : 'Customize'}
+              {preferencesOpen ? 'Hide Preferences' : 'Manage Preferences'}
             </button>
             <button
               type="button"
@@ -147,7 +148,7 @@ export default function CookieBanner() {
                 fontWeight: 700,
               }}
             >
-              Reject Optional Cookies
+              Reject Non-Essential
             </button>
             <button
               type="button"

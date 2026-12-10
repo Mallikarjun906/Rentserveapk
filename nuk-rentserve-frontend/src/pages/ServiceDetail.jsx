@@ -142,8 +142,16 @@ export default function ServiceDetail() {
     priceDisplay = String(item.price);
   }
 
+  const isVerified = Boolean(
+    item.verified === true ||
+      item.approvalStatus === 'approved' ||
+      item.status === 'approved' ||
+      provider?.verificationStatus === 'verified' ||
+      provider?.approvalStatus === 'approved'
+  );
+
   return (
-    <div className="min-h-screen bg-[#fffdfb] pb-16">
+    <div className="min-h-screen bg-[#F8FAFC] pb-16">
       {showEnquiry && (
         <EnquiryModal
           listingId={id}
@@ -153,77 +161,79 @@ export default function ServiceDetail() {
         />
       )}
 
-      <div className="bg-white border-b border-slate-200/80 py-3.5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs text-slate-500">
-          <Link to="/" className="hover:text-[#c51d37]">Home</Link>
+      <div className="bg-white border-b border-[#E5E7EB] py-3.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs text-[#64748B]">
+          <Link to="/" className="hover:text-[#C8102E]">Home</Link>
           <ChevronRight size={12} />
-          <Link to="/services" className="hover:text-[#c51d37]">Services</Link>
+          <Link to="/services" className="hover:text-[#C8102E]">Services</Link>
           <ChevronRight size={12} />
-          <span className="text-[#c51d37] font-bold truncate">{title}</span>
+          <span className="text-[#111827] font-semibold truncate">{title}</span>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 space-y-6">
-            <div className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden">
+            <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
               {image ? (
-                <img src={image} alt={title} className="w-full h-64 sm:h-80 object-cover" />
+                <img src={image} alt={title} className="w-full h-64 sm:h-80 object-cover border-b border-[#E5E7EB]" />
               ) : (
-                <div className="h-44 bg-gradient-to-r from-[#26161b] to-[#8f182e] flex items-center px-8 text-white">
+                <div className="h-36 bg-[#111827] flex items-center px-6 sm:px-8 text-white border-b border-[#E5E7EB]">
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center">
-                      <Wrench size={30} />
+                    <div className="w-14 h-14 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
+                      <Wrench size={26} />
                     </div>
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-rose-200">{category}</span>
-                      <p className="text-lg font-bold">Verified UK RentServe Listing</p>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#F4B400]">{category}</span>
+                      <p className="text-base font-semibold text-white mt-0.5">UK RentServe Local Service</p>
                     </div>
                   </div>
                 </div>
               )}
 
-              <div className="p-6 sm:p-8">
+              <div className="p-6">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider bg-[#fff0f2] text-[#c51d37] px-3 py-1 rounded-full">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider bg-[#FDF2F4] text-[#C8102E] px-2.5 py-0.5 rounded">
                     {category}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                    <ShieldCheck size={13} /> Verified Provider
-                  </span>
+                  {isVerified && (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                      <ShieldCheck size={13} /> Verified Provider
+                    </span>
+                  )}
                 </div>
 
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] mb-3">
                   {title}
                 </h1>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500 mb-6">
+                <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[#64748B] mb-6">
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={15} className="text-[#c51d37]" />
+                    <MapPin size={15} className="text-[#C8102E]" />
                     {location}
                   </span>
                   {item.workHours && (
                     <span className="inline-flex items-center gap-1.5">
-                      <Clock size={15} className="text-slate-400" />
+                      <Clock size={15} className="text-[#64748B]" />
                       {item.workHours}
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-lg font-bold text-slate-900 mb-2">Service Details</h2>
-                <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                <h2 className="text-base font-bold text-[#111827] mb-2">Service Details</h2>
+                <p className="text-sm text-[#64748B] leading-relaxed whitespace-pre-line">
                   {item.description || 'Contact this provider to discuss scope of work, visit schedule, and rates.'}
                 </p>
 
                 {provider && (
-                  <div className="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="mt-6 pt-6 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] block">
                         Service Provider
                       </span>
-                      <b className="text-base font-bold text-slate-900">{provider.name}</b>
+                      <b className="text-base font-semibold text-[#111827]">{provider.name}</b>
                       {provider.location && (
-                        <span className="block text-xs text-slate-500">{provider.location}</span>
+                        <span className="block text-xs text-[#64748B]">{provider.location}</span>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -231,7 +241,7 @@ export default function ServiceDetail() {
                         type="button"
                         disabled={startingChat}
                         onClick={handleStartChat}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#c51d37] text-white text-xs font-bold hover:bg-[#97142b] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C8102E] text-white text-xs font-semibold hover:bg-[#9E0B22] disabled:opacity-50 transition-colors"
                       >
                         <MessageSquare size={13} />
                         {startingChat ? 'Opening Chat…' : 'Chat with Provider'}
@@ -239,7 +249,7 @@ export default function ServiceDetail() {
                       {provider._id && (
                         <Link
                           to={`/providers/${provider._id}`}
-                          className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                          className="px-4 py-2 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC]"
                         >
                           View Provider Profile
                         </Link>
@@ -247,7 +257,7 @@ export default function ServiceDetail() {
                       {provider.phone && (
                         <a
                           href={`tel:${provider.phone}`}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111827] text-white text-xs font-semibold hover:bg-slate-800"
                         >
                           <Phone size={13} />
                           Call
@@ -259,41 +269,41 @@ export default function ServiceDetail() {
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8">
+            <div className="bg-white border border-[#E5E7EB] rounded-xl p-6">
               <ReviewSection listingId={id} listingType="service" />
             </div>
           </div>
 
-          <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-white border border-slate-200 rounded-3xl p-6 shadow-xl">
-            <div className="pb-4 border-b border-slate-100 mb-5">
-              <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 bg-white border border-[#E5E7EB] rounded-xl p-6 shadow-xs">
+            <div className="pb-4 border-b border-[#E5E7EB] mb-5">
+              <span className="text-[11px] text-[#64748B] font-semibold uppercase tracking-wider block">
                 Indicative Rate
               </span>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">
+              <div className="text-2xl font-bold text-[#111827] mt-1">
                 {priceDisplay}
-                {item.payUnit && <span className="text-xs font-medium text-slate-500 ml-1">/ {item.payUnit}</span>}
+                {item.payUnit && <span className="text-xs font-medium text-[#64748B] ml-1">/ {item.payUnit}</span>}
               </div>
             </div>
 
             <form onSubmit={handleBookService} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#111827] mb-1.5">
                   Preferred Date
                 </label>
                 <div className="relative">
-                  <Calendar size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Calendar size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
                   <input
                     type="date"
                     min={new Date().toISOString().slice(0, 10)}
                     value={scheduledDate}
                     onChange={(e) => setScheduledDate(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-900 outline-none focus:border-[#c51d37]"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] outline-none focus:border-[#C8102E]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#111827] mb-1.5">
                   Work Description
                 </label>
                 <textarea
@@ -301,7 +311,7 @@ export default function ServiceDetail() {
                   value={bookingMessage}
                   onChange={(e) => setBookingMessage(e.target.value)}
                   placeholder="Describe the repair or installation needed…"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-900 outline-none focus:border-[#c51d37]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#111827] outline-none focus:border-[#C8102E]"
                 />
               </div>
 
@@ -311,7 +321,7 @@ export default function ServiceDetail() {
               <button
                 type="submit"
                 disabled={bookingBusy}
-                className="w-full py-3 rounded-xl bg-[#c51d37] hover:bg-[#97142b] text-white font-bold text-xs sm:text-sm uppercase tracking-wider shadow-sm transition-colors"
+                className="w-full py-2.5 rounded-lg bg-[#C8102E] hover:bg-[#9E0B22] text-white font-semibold text-xs sm:text-sm transition-colors"
               >
                 {bookingBusy ? 'Booking…' : 'Book Doorstep Visit'}
               </button>
@@ -319,9 +329,9 @@ export default function ServiceDetail() {
               <button
                 type="button"
                 onClick={() => setShowEnquiry(true)}
-                className="w-full py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-2.5 rounded-lg border border-[#E5E7EB] text-[#111827] hover:bg-[#F8FAFC] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
               >
-                <MessageSquare size={15} className="text-[#c51d37]" />
+                <MessageSquare size={15} className="text-[#C8102E]" />
                 Send Direct Enquiry
               </button>
             </form>

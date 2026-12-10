@@ -5,17 +5,26 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: '#c51d37',
-        'brand-dark': '#97142b',
-        'brand-soft': '#fff0f2'
+        brand: '#C8102E',
+        'brand-dark': '#9E0B22',
+        'brand-soft': '#FDF2F4',
+        accent: '#F4B400',
+        ink: '#111827',
+        body: '#374151',
+        muted: '#4B5563',
+        surface: '#FFFAF5',
+        'border-subtle': '#E5E7EB'
       },
       fontFamily: {
-        heading: ['Manrope', 'Noto Sans Kannada', 'system-ui', 'sans-serif'],
-        body: ['Inter', 'Figtree', 'Noto Sans Kannada', 'system-ui', 'sans-serif']
+        heading: ['Manrope', 'Inter', 'Noto Sans Kannada', 'system-ui', 'sans-serif'],
+        body: ['Inter', 'Noto Sans Kannada', 'system-ui', 'sans-serif']
       },
       boxShadow: {
         '2xs': '0 1px 2px 0 rgb(0 0 0 / 0.03)',
-        xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)'
+        xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        card: '0 2px 8px rgba(15, 23, 42, 0.06)',
+        'card-hover': '0 8px 24px rgba(15, 23, 42, 0.10)',
+        hero: '0 12px 32px rgba(15, 23, 42, 0.10)'
       },
       borderRadius: {
         xs: '0.125rem'

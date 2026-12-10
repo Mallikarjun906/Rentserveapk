@@ -89,7 +89,7 @@ export default function LiveLocationMap({ enabled = true, title = 'Live GPS Loca
       radius: 9,
       color: '#ffffff',
       weight: 3,
-      fillColor: '#c51d37',
+      fillColor: '#C8102E',
       fillOpacity: 1,
     })
       .addTo(mapInstance.current)
@@ -195,7 +195,7 @@ export default function LiveLocationMap({ enabled = true, title = 'Live GPS Loca
           className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
             sharing
               ? 'bg-slate-900 hover:bg-slate-800 text-white'
-              : 'bg-[#c51d37] hover:bg-[#97142b] text-white disabled:opacity-50'
+              : 'bg-[#C8102E] hover:bg-[#9E0B22] text-white disabled:opacity-50'
           }`}
         >
           {sharing ? (

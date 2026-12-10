@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { readCookieConsent } from '../components/CookieBanner';
 
 const LocationContext = createContext(null);
@@ -15,12 +15,25 @@ export function LocationProvider({ children }) {
     }
   });
 
+  useEffect(() => {
+    const onConsentChange = (e) => {
+      const next = e?.detail || readCookieConsent();
+      try {
+        if (next && next.functional === false) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      } catch {}
+    };
+    window.addEventListener('nuk-cookie-consent-change', onConsentChange);
+    return () => window.removeEventListener('nuk-cookie-consent-change', onConsentChange);
+  }, []);
+
   const setCity = useCallback((nextCity) => {
     const clean = String(nextCity || '').trim() || 'Bagalkot';
     setCityState(clean);
     try {
       const consent = readCookieConsent();
-      if (!consent || consent.functional !== false) {
+      if (consent?.functional === true) {
         localStorage.setItem(STORAGE_KEY, clean);
       } else {
         localStorage.removeItem(STORAGE_KEY);

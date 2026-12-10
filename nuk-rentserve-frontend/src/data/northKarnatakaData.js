@@ -29,13 +29,13 @@ export const RENTAL_CATEGORIES = [
 
 export const SERVICE_CATEGORIES_META = [
   { name: 'Electrician', kannada: 'ವಿದ್ಯುತ್ ತಜ್ಞ', slug: 'electrician', desc: 'Wiring, MCBs, fans & inverter setup', img: '/assets/images/service-electrician.webp' },
-  { name: 'Plumber', kannada: 'ಪ್ಲಂಬರ್', slug: 'plumber', desc: 'Tap leaks, pipelines & tank fitting', img: '/assets/images/hero-home.webp' },
-  { name: 'Carpenter', kannada: 'ಬಡಗಿ', slug: 'carpenter', desc: 'Doors, locks, furniture & woodwork', img: '/assets/images/apartment-interior2.webp' },
+  { name: 'Plumber', kannada: 'ಪ್ಲಂಬರ್', slug: 'plumber', desc: 'Tap leaks, pipelines & tank fitting', img: '/assets/images/cat-plumber.webp' },
+  { name: 'Carpenter', kannada: 'ಬಡಗಿ', slug: 'carpenter', desc: 'Doors, locks, furniture & woodwork', img: '/assets/images/cat-carpenter.webp' },
   { name: 'Painter', kannada: 'ಪೇಂಟರ್', slug: 'painter', desc: 'Interior, exterior & waterproofing', img: '/assets/images/service-painter.webp' },
-  { name: 'Cleaning', kannada: 'ಸ್ವಚ್ಛತೆ', slug: 'cleaning', desc: 'Deep home, kitchen & tank cleaning', img: '/assets/images/apt-bangalore.webp' },
-  { name: 'AC Repair', kannada: 'ಎಸಿ ದುರಸ್ತಿ', slug: 'ac-repair', desc: 'AC servicing, gas refill & installation', img: '/assets/images/mumbai-apt.webp' },
+  { name: 'Cleaning', kannada: 'ಸ್ವಚ್ಛತೆ', slug: 'cleaning', desc: 'Deep home, kitchen & tank cleaning', img: '/assets/images/apartment-interior2.webp' },
+  { name: 'AC Repair', kannada: 'ಎಸಿ ದುರಸ್ತಿ', slug: 'ac-repair', desc: 'AC servicing, gas refill & installation', img: '/assets/images/cat-ac-service.webp' },
   { name: 'Appliance Repair', kannada: 'ಉಪಕರಣ ದುರಸ್ತಿ', slug: 'appliance-repair', desc: 'Fridge, washing machine & geyser', img: '/assets/images/service-painting.webp' },
-  { name: 'Home Maintenance', kannada: 'ಮನೆ ನಿರ್ವಹಣೆ', slug: 'home-maintenance', desc: 'General handyman & society upkeep', img: '/assets/images/hero-home.webp' },
+  { name: 'Home Maintenance', kannada: 'ಮನೆ ನಿರ್ವಹಣೆ', slug: 'home-maintenance', desc: 'General handyman & society upkeep', img: '/assets/images/hero-indian-home.webp' },
 ];
 
 export const TRANSPORT_MODES = [
@@ -81,7 +81,7 @@ export const TRANSPORT_MODES = [
     capacity: 'Up to 750 kg payload',
     rateLabel: 'House shifting & shop deliveries',
     desc: 'Reliable carriers for shifting PG luggage, furniture, appliances, and commercial stock.',
-    img: '/assets/images/goods-van.jpg',
+    img: '/assets/images/goods-van.webp',
   },
 ];
 

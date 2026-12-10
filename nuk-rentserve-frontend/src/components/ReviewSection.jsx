@@ -75,23 +75,23 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
   return (
     <div className="pt-2">
       <div className="flex items-center justify-between gap-3 mb-5">
-        <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-          <MessageCircle size={20} className="text-[#c51d37]" />
-          Verified Reviews ({reviews.length})
+        <h2 className="text-xl font-bold text-[#111827] flex items-center gap-2">
+          <MessageCircle size={20} className="text-[#C8102E]" />
+          Reviews ({reviews.length})
         </h2>
       </div>
 
       {user?.role === 'customer' ? (
         <form
           onSubmit={handleSubmit}
-          className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5 mb-6"
+          className="bg-[#F8FAFC] border border-[#E5E7EB] rounded-xl p-4 sm:p-5 mb-6"
         >
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#111827] mb-2">
             Leave a Review
           </div>
 
           <div className="flex items-center gap-1.5 mb-3">
-            <span className="text-xs text-slate-500 mr-1">Your rating:</span>
+            <span className="text-xs text-[#64748B] mr-1">Your rating:</span>
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -102,11 +102,11 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
               >
                 <Star
                   size={18}
-                  className={star <= rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}
+                  className={star <= rating ? 'fill-[#F4B400] text-[#F4B400]' : 'text-slate-300'}
                 />
               </button>
             ))}
-            <span className="text-xs font-bold text-amber-600 ml-1.5">{rating} / 5</span>
+            <span className="text-xs font-semibold text-[#111827] ml-1.5">{rating} / 5</span>
           </div>
 
           <textarea
@@ -115,7 +115,7 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
             onChange={(e) => setComment(e.target.value)}
             placeholder="Share your real experience with this listing or provider..."
             required
-            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#c51d37] mb-3"
+            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E7EB] bg-white text-[#111827] focus:outline-none focus:border-[#C8102E] mb-3"
           />
 
           {error && <div className="notice error mb-3">{error}</div>}
@@ -128,14 +128,14 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
           </div>
         </form>
       ) : (
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 mb-6 flex items-center justify-between gap-3 flex-wrap">
+        <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs text-[#64748B] mb-6 flex items-center justify-between gap-3 flex-wrap">
           <span>
             {user
-              ? 'Customer accounts can submit verified reviews after using a listing.'
+              ? 'Customer accounts can submit reviews after using a listing.'
               : 'Sign in with a customer account to leave a review.'}
           </span>
           {!user && (
-            <Link to="/login" className="text-[#c51d37] font-bold hover:underline">
+            <Link to="/login" className="text-[#C8102E] font-semibold hover:underline">
               Sign in →
             </Link>
           )}
@@ -143,25 +143,25 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
       )}
 
       {loading ? (
-        <p className="text-xs text-slate-500">Loading reviews…</p>
+        <p className="text-xs text-[#64748B]">Loading reviews…</p>
       ) : reviews.length > 0 ? (
         <div className="space-y-3">
           {reviews.map((r) => (
             <div
               key={r._id}
-              className="bg-white border border-slate-200/80 p-4 rounded-2xl"
+              className="bg-white border border-[#E5E7EB] p-4 rounded-xl"
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-[#fff0f2] text-[#c51d37] text-xs font-extrabold flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-lg bg-[#FDF2F4] text-[#C8102E] text-xs font-bold flex items-center justify-center">
                     {r.reviewerId?.name?.[0] || 'U'}
                   </div>
                   <div>
-                    <b className="text-xs sm:text-sm text-slate-900 block leading-tight">
-                      {r.reviewerId?.name || 'Verified Customer'}
+                    <b className="text-xs sm:text-sm text-[#111827] block leading-tight">
+                      {r.reviewerId?.name || 'Customer'}
                     </b>
                     {r.createdAt && (
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-[#64748B]">
                         {new Date(r.createdAt).toLocaleDateString('en-IN', {
                           day: 'numeric',
                           month: 'short',
@@ -176,13 +176,13 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
                     <Star
                       key={i}
                       size={13}
-                      className={i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}
+                      className={i < r.rating ? 'fill-[#F4B400] text-[#F4B400]' : 'text-slate-200'}
                     />
                   ))}
                 </div>
               </div>
               {r.comment && (
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2 pl-9">
+                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mt-2 pl-9">
                   {r.comment}
                 </p>
               )}
@@ -190,7 +190,7 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
           ))}
         </div>
       ) : (
-        <p className="text-xs text-slate-500">No reviews posted yet for this listing.</p>
+        <p className="text-xs text-[#64748B]">No reviews posted yet for this listing.</p>
       )}
     </div>
   );

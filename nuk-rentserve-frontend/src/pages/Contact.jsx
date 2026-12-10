@@ -64,27 +64,27 @@ export default function Contact() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffdfb] pb-16">
-      <section className="bg-gradient-to-br from-[#fff3ef] via-[#fff8f6] to-[#fffdfb] border-b border-rose-100 py-12 sm:py-16">
+    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+      <section className="bg-white border-b border-[#E5E7EB] py-10 sm:py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="eyebrow">WE'RE HERE TO HELP</span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 mt-2 mb-3 tracking-tight">
-            Let&apos;s get you <span className="text-[#c51d37]">pointed the right way.</span>
+          <span className="eyebrow">WE&apos;RE HERE TO HELP</span>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] mt-1.5 mb-2 tracking-tight">
+            Support &amp; Help Center
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-[#64748B] max-w-2xl leading-relaxed">
             Questions about a rental listing, service booking, mobile app download, or provider/driver verification? Reach out to the UK RentServe support desk.
           </p>
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <aside className="lg:col-span-5 bg-slate-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <aside className="lg:col-span-5 bg-[#111827] text-white rounded-xl p-6 sm:p-8 border border-slate-800 space-y-6">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-rose-300">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#F4B400]">
                 UK RentServe Support
               </span>
-              <h2 className="text-2xl font-extrabold text-white mt-1.5 mb-2">
+              <h2 className="text-xl font-bold text-white mt-1.5 mb-2">
                 How can we help?
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -94,43 +94,51 @@ export default function Contact() {
 
             <div className="space-y-4 pt-4 border-t border-slate-800 text-xs sm:text-sm">
               <div className="flex items-start gap-3">
-                <ShieldCheck size={18} className="text-rose-400 shrink-0 mt-0.5" />
+                <ShieldCheck size={18} className="text-[#F4B400] shrink-0 mt-0.5" />
                 <div>
                   <b className="block text-white">Account &amp; OTP Verification</b>
                   <span className="text-slate-400">Help with registration, mobile OTP login, or password recovery.</span>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <MessageSquare size={18} className="text-rose-400 shrink-0 mt-0.5" />
+                <MessageSquare size={18} className="text-[#F4B400] shrink-0 mt-0.5" />
                 <div>
                   <b className="block text-white">Bookings &amp; Transport Trips</b>
                   <span className="text-slate-400">Support for rental requests, service visits, and driver dispatches.</span>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail size={18} className="text-rose-400 shrink-0 mt-0.5" />
+                <Mail size={18} className="text-[#F4B400] shrink-0 mt-0.5" />
                 <div>
-                  <b className="block text-white">Direct Grievance Desk</b>
-                  <a href="mailto:grievance@nukrentserve.com" className="text-rose-300 underline">
-                    grievance@nukrentserve.com
-                  </a>
+                  <b className="block text-white">Support &amp; Grievance Desk</b>
+                  <div className="space-y-1 mt-0.5">
+                    <a href="mailto:ukrentserve@gmail.com" className="block text-slate-200 underline hover:text-white">
+                      ukrentserve@gmail.com
+                    </a>
+                    <a href="tel:+918151074334" className="block text-slate-200 hover:text-white">
+                      +91 8151074334
+                    </a>
+                    <a href="mailto:grievance@nukrentserve.com" className="block text-xs text-slate-400 underline hover:text-white">
+                      Grievance Officer: grievance@nukrentserve.com
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
 
             <Link
               to="/rentals"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#c51d37] text-xs sm:text-sm font-bold hover:bg-rose-50 transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C8102E] hover:bg-[#9E0B22] text-white text-xs sm:text-sm font-semibold transition-colors"
             >
               Explore Marketplace
               <ArrowRight size={15} />
             </Link>
           </aside>
 
-          <div className="lg:col-span-7 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
+          <div className="lg:col-span-7 bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8">
             <div className="flex items-center gap-2 mb-2">
-              <HelpCircle size={18} className="text-[#c51d37]" />
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+              <HelpCircle size={18} className="text-[#C8102E]" />
+              <h2 className="text-xl font-bold text-[#111827]">
                 {readToken() ? 'Submit a Support Ticket' : 'Contact Support'}
               </h2>
             </div>

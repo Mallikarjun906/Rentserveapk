@@ -281,7 +281,7 @@ export default function AdminDashboard() {
               <h2>{stats?.totalUsers ?? users.length}</h2>
               <small>Customers, Providers, Drivers, Students</small>
             </article>
-            <article className="dashboard-card" style={{ borderLeft: '4px solid #c51d37' }}>
+            <article className="dashboard-card" style={{ borderLeft: '4px solid #C8102E' }}>
               <span className="eyebrow">PENDING APPLICATIONS</span>
               <h2 style={{ color: 'var(--red)' }}>
                 {(stats?.pendingProviders || 0) + (stats?.pendingDrivers || 0) + (stats?.pendingStudents || 0)}
@@ -681,7 +681,7 @@ export default function AdminDashboard() {
                           {new Date(log.createdAt).toLocaleString()}
                         </td>
                         <td style={{ padding: '12px 16px' }}>
-                          <span style={{ fontWeight: 700, color: 'var(--red)', fontSize: '11px', background: '#fff0f2', padding: '3px 8px', borderRadius: '4px' }}>
+                          <span style={{ fontWeight: 700, color: 'var(--red)', fontSize: '11px', background: '#FDF2F4', padding: '3px 8px', borderRadius: '4px' }}>
                             {log.action}
                           </span>
                         </td>
@@ -695,7 +695,7 @@ export default function AdminDashboard() {
                           {log.details || log.reason || '—'}
                         </td>
                         <td style={{ padding: '12px 16px', color: 'var(--muted)' }}>
-                          {log.ipAddress || '127.0.0.1'}
+                          {log.ipAddress || 'Unavailable'}
                         </td>
                       </tr>
                     ))}

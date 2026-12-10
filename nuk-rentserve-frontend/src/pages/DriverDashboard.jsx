@@ -187,7 +187,7 @@ export default function DriverDashboard() {
 
       {/* Document Resubmission Form for Rejected Drivers */}
       {isRejected && (
-        <div style={{ background: '#fff0f2', border: '1px solid #ffd0d6', padding: '24px', borderRadius: '16px', margin: '20px 0' }}>
+        <div style={{ background: '#FDF2F4', border: '1px solid #ffd0d6', padding: '24px', borderRadius: '16px', margin: '20px 0' }}>
           <span className="eyebrow" style={{ color: 'var(--red)' }}>CORRECTION REQUIRED</span>
           <h3 style={{ margin: '8px 0' }}>Resubmit Driver Documents</h3>
           <p className="muted" style={{ fontSize: '14px' }}>

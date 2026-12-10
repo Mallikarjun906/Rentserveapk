@@ -66,12 +66,12 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
       aria-label="Select location in North Karnataka"
     >
       <div
-        className="relative w-full max-w-md rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl overflow-hidden animate-soft-enter"
+        className="relative w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 shadow-2xl overflow-hidden animate-soft-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#fff0f2] text-[#c51d37] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FDF2F4] text-[#C8102E] flex items-center justify-center shrink-0">
               <MapPin size={20} />
             </div>
             <div>
@@ -100,7 +100,7 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Bagalkot, Hubballi, Belagavi, Vijayapura…"
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#c51d37]/20 focus:border-[#c51d37]"
+            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#C8102E]/20 focus:border-[#C8102E]"
             autoFocus
           />
         </div>
@@ -109,7 +109,7 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
           type="button"
           onClick={handleDetectGps}
           disabled={detecting}
-          className="w-full mb-3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-rose-200 bg-[#fff0f2] text-[#c51d37] text-xs font-bold hover:bg-[#ffe3e7] transition-colors"
+          className="w-full mb-3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-rose-200 bg-[#FDF2F4] text-[#C8102E] text-xs font-bold hover:bg-[#ffe3e7] transition-colors"
         >
           <Navigation size={14} />
           {detecting ? 'Detecting your location…' : 'Use Current GPS Location'}
@@ -134,7 +134,7 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-sm transition-all ${
                   isSelected
-                    ? 'bg-[#c51d37] text-white font-bold shadow-xs'
+                    ? 'bg-[#C8102E] text-white font-bold shadow-xs'
                     : 'text-slate-800 hover:bg-slate-100 font-medium'
                 }`}
               >
@@ -169,7 +169,7 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
                     onSelectCity(search.trim());
                     onClose();
                   }}
-                  className="text-xs font-bold text-[#c51d37] hover:underline"
+                  className="text-xs font-bold text-[#C8102E] hover:underline"
                 >
                   Use "{search.trim()}" as location
                 </button>

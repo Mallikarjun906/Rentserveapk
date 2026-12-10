@@ -50,7 +50,7 @@ export default function Notifications() {
         <div>
           <span className="eyebrow">UPDATES</span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2 mt-1">
-            <Bell size={24} className="text-[#c51d37]" />
+            <Bell size={24} className="text-[#C8102E]" />
             Notifications
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -62,7 +62,7 @@ export default function Notifications() {
           <button
             type="button"
             onClick={markAllRead}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#c51d37] hover:bg-[#fff0f2]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#C8102E] hover:bg-[#FDF2F4]"
           >
             <CheckCheck size={14} />
             Mark all read
@@ -84,10 +84,10 @@ export default function Notifications() {
               className={`w-full text-left p-4 rounded-2xl border transition-colors flex items-start gap-3.5 ${
                 n.isRead
                   ? 'bg-white border-slate-200/80 opacity-85'
-                  : 'bg-[#fff0f2]/50 border-rose-200 shadow-2xs'
+                  : 'bg-[#FDF2F4]/50 border-rose-200 shadow-2xs'
               }`}
             >
-              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 text-[#c51d37]">
+              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 text-[#C8102E]">
                 <Info size={16} />
               </div>
               <div className="flex-1 min-w-0">
@@ -101,7 +101,7 @@ export default function Notifications() {
                   {n.message || n.description || ''}
                 </p>
               </div>
-              {!n.isRead && <span className="w-2 h-2 rounded-full bg-[#c51d37] mt-2 shrink-0" />}
+              {!n.isRead && <span className="w-2 h-2 rounded-full bg-[#C8102E] mt-2 shrink-0" />}
             </button>
           ))}
         </div>

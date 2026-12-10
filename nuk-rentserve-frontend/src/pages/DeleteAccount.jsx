@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
 import { api, readUser, clearSession } from '../services/api';
 
 export default function DeleteAccount() {
@@ -48,8 +49,10 @@ export default function DeleteAccount() {
   if (success) {
     return (
       <div className="wrap page" style={{ maxWidth: '640px', margin: '60px auto', padding: '0 20px' }}>
-        <div className="card" style={{ padding: '40px', textAlign: 'center', backgroundColor: '#fff', borderRadius: '12px' }}>
-          <div style={{ fontSize: '48px', marginBottom: '16px' }}>✓</div>
+        <div className="card" style={{ padding: '40px', textAlign: 'center', backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #E5E7EB' }}>
+          <div style={{ display: 'inline-flex', justifyContent: 'center', color: '#16a34a', marginBottom: '16px' }}>
+            <CheckCircle2 size={44} strokeWidth={1.8} />
+          </div>
           <h2 style={{ fontSize: '24px', fontWeight: 900, color: 'var(--navy)', marginBottom: '8px' }}>
             Account & Data Deletion Processed
           </h2>

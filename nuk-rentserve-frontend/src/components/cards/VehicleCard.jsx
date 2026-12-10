@@ -8,45 +8,45 @@ export function VehicleCard({ vehicle, selected = false, onSelect }) {
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`group w-full text-left rounded-2xl p-4 transition-all duration-200 border-2 relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
+      className={`group w-full text-left rounded-xl p-4 transition-colors border relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
         selected
-          ? 'bg-[#fff0f2]/60 border-[#c51d37] shadow-md'
-          : 'bg-white border-slate-200/90 hover:border-[#c51d37]/50 hover:shadow-sm'
+          ? 'bg-[#FDF2F4] border-[#C8102E] shadow-xs'
+          : 'bg-white border-[#E5E7EB] hover:border-slate-300'
       }`}
     >
       {selected && (
-        <span className="absolute -top-2.5 right-4 bg-[#c51d37] text-white rounded-full p-1 shadow-xs">
+        <span className="absolute -top-2 right-4 bg-[#C8102E] text-white rounded-md p-1">
           <Check size={12} strokeWidth={3} />
         </span>
       )}
 
       <div className="flex items-center gap-4 min-w-0 flex-1">
-        <div className="w-24 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-          <img src={img} alt={title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+        <div className="w-24 h-20 rounded-lg overflow-hidden bg-[#F8FAFC] shrink-0 border border-[#E5E7EB]">
+          <img src={img} alt={title} loading="lazy" className="w-full h-full object-cover" />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] px-2 py-0.5 rounded">
               {tag}
             </span>
             {kannada && (
-              <span className="text-[11px] font-semibold text-[#c51d37]">{kannada}</span>
+              <span className="text-[11px] font-medium text-[#C8102E]">{kannada}</span>
             )}
           </div>
 
-          <h3 className="font-bold text-slate-900 text-base truncate group-hover:text-[#c51d37] transition-colors">
+          <h3 className="font-semibold text-[#111827] text-base truncate group-hover:text-[#C8102E] transition-colors">
             {title}
           </h3>
-          <p className="text-xs text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">{desc}</p>
+          <p className="text-xs text-[#64748B] line-clamp-2 mt-0.5 leading-relaxed">{desc}</p>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 mt-2">
-            <span className="inline-flex items-center gap-1 font-semibold">
-              <Users size={12} className="text-slate-400" />
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64748B] mt-2">
+            <span className="inline-flex items-center gap-1 font-medium">
+              <Users size={12} className="text-[#64748B]" />
               {capacity}
             </span>
             <span>·</span>
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
               <ShieldCheck size={12} />
               {rateLabel}
             </span>
@@ -56,10 +56,10 @@ export function VehicleCard({ vehicle, selected = false, onSelect }) {
 
       <div className="shrink-0 self-end sm:self-center">
         <span
-          className={`inline-flex items-center gap-1 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors ${
+          className={`inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors ${
             selected
-              ? 'bg-[#c51d37] text-white'
-              : 'bg-slate-100 text-slate-800 group-hover:bg-[#c51d37] group-hover:text-white'
+              ? 'bg-[#C8102E] text-white'
+              : 'bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] group-hover:bg-[#C8102E] group-hover:text-white group-hover:border-[#C8102E]'
           }`}
         >
           {selected ? 'Selected' : 'Choose'}

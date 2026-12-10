@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { X, CheckCircle2 } from 'lucide-react';
 import { api, clearSession, readUser, unwrapItems } from '../services/api';
 import { useFavourites } from '../context/FavouritesContext';
 import { AccommodationCard } from '../components/cards/AccommodationCard';
@@ -151,9 +152,9 @@ export function Dashboard() {
             <button
               type="button"
               onClick={() => { setEditingProfile(false); setProfileErr(''); }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: '13px' }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
             >
-              Cancel ✕
+              Cancel <X size={14} />
             </button>
           </div>
 
@@ -227,8 +228,8 @@ export function Dashboard() {
             {currentUser?.email?.startsWith('phone_') ? 'Mobile account' : currentUser?.email}
           </small>
           {currentUser?.phone && (
-            <small style={{ display: 'block', color: '#166534', fontWeight: 600 }}>
-              +91 {currentUser.phone} (Verified ✓)
+            <small style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#166534', fontWeight: 600 }}>
+              <CheckCircle2 size={13} /> +91 {currentUser.phone} (Verified)
             </small>
           )}
           {!editingProfile && (

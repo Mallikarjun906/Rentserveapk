@@ -229,14 +229,14 @@ export function ChatPanel({ thread, onMessageSent }) {
           </div>
           <p className="text-xs font-medium text-slate-500 truncate m-0">
             {thread.role || 'Member'}
-            {otherTyping && <span className="ml-2 text-[#c51d37] font-bold">typing...</span>}
+            {otherTyping && <span className="ml-2 text-[#C8102E] font-bold">typing...</span>}
           </p>
         </div>
 
         {thread.phone && (
           <a
             href={`tel:${thread.phone}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-[#c51d37] hover:text-[#c51d37] transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-[#C8102E] hover:text-[#C8102E] transition-colors shrink-0"
           >
             <Phone size={13} />
             Call
@@ -270,7 +270,7 @@ export function ChatPanel({ thread, onMessageSent }) {
                 <div
                   className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${
                     isMine
-                      ? 'bg-[#c51d37] text-white rounded-br-sm'
+                      ? 'bg-[#C8102E] text-white rounded-br-sm'
                       : 'bg-white border border-slate-200 text-slate-900 rounded-bl-sm'
                   }`}
                 >
@@ -356,7 +356,7 @@ export function ChatPanel({ thread, onMessageSent }) {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           title="Attach image"
-          className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:border-[#c51d37] hover:text-[#c51d37] transition-colors shrink-0"
+          className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:border-[#C8102E] hover:text-[#C8102E] transition-colors shrink-0"
         >
           <ImagePlus size={18} />
         </button>
@@ -366,12 +366,12 @@ export function ChatPanel({ thread, onMessageSent }) {
           onChange={(e) => handleTextChange(e.target.value)}
           placeholder="Type a message..."
           maxLength={2000}
-          className="flex-1 h-10 px-3.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#c51d37]"
+          className="flex-1 h-10 px-3.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#C8102E]"
         />
         <button
           type="submit"
           disabled={sending || (!text.trim() && !attachmentFile)}
-          className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#c51d37] text-white text-sm font-bold hover:bg-[#9e142a] disabled:opacity-50 transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#C8102E] text-white text-sm font-bold hover:bg-[#9e142a] disabled:opacity-50 transition-colors shrink-0"
         >
           <Send size={15} />
           {sending ? 'Sending...' : 'Send'}

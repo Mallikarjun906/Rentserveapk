@@ -64,7 +64,7 @@ export default function Messages() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-          <span className="inline-block text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#c51d37]">
+          <span className="inline-block text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#C8102E]">
             REAL-TIME MESSAGING
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
@@ -75,7 +75,7 @@ export default function Messages() {
         <button
           type="button"
           onClick={loadThreads}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-[#c51d37] hover:text-[#c51d37]"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-[#C8102E] hover:text-[#C8102E]"
         >
           <RefreshCw size={14} /> Refresh
         </button>
@@ -105,7 +105,7 @@ export default function Messages() {
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
                 placeholder="Search conversations..."
-                className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#c51d37]"
+                className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#C8102E]"
               />
             </div>
           </div>
@@ -122,7 +122,7 @@ export default function Messages() {
                 </p>
                 <Link
                   to="/rentals"
-                  className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[#c51d37] text-white text-xs font-bold hover:bg-[#9e142a]"
+                  className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold hover:bg-[#9e142a]"
                 >
                   Browse Listings
                 </Link>
@@ -136,7 +136,7 @@ export default function Messages() {
                     type="button"
                     onClick={() => navigate(`/messages/${t.id}`)}
                     className={`w-full text-left px-4 py-3.5 transition-colors flex items-start justify-between gap-3 ${
-                      isSelected ? 'bg-[#fff0f2]' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#FDF2F4]' : 'hover:bg-slate-50'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -168,7 +168,7 @@ export default function Messages() {
                           : ''}
                       </span>
                       {t.unread > 0 && (
-                        <span className="px-1.5 py-0.5 min-w-[20px] text-center rounded-full bg-[#c51d37] text-white text-[10px] font-extrabold">
+                        <span className="px-1.5 py-0.5 min-w-[20px] text-center rounded-full bg-[#C8102E] text-white text-[10px] font-extrabold">
                           {t.unread}
                         </span>
                       )}

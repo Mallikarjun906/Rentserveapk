@@ -34,7 +34,7 @@ export default function AddProperty() {
   if (!user || !['owner', 'student', 'admin'].includes(user.role)) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
-        <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm">
           <span className="eyebrow">PROPERTY OWNER ACCESS</span>
           <h1 className="text-2xl font-extrabold text-slate-900 mt-2 mb-2">
             Owner or Student Partner Account Required
@@ -89,7 +89,7 @@ export default function AddProperty() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm">
         <span className="eyebrow">ZERO BROKERAGE LISTING</span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2">
           List a Rental Property
@@ -207,7 +207,7 @@ export default function AddProperty() {
                     onClick={() => toggleFacility(fac)}
                     className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                       active
-                        ? 'bg-[#c51d37] text-white border-[#c51d37]'
+                        ? 'bg-[#C8102E] text-white border-[#C8102E]'
                         : 'bg-slate-50 text-slate-700 border-slate-200'
                     }`}
                   >

@@ -25,7 +25,7 @@ export function MobileBottomNav({ user }) {
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg py-1 px-2"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5E7EB] py-1 px-2"
     >
       <div className="flex items-center justify-around h-14">
         {navItems.map(({ to, label, icon: Icon, end }) => (
@@ -35,11 +35,11 @@ export function MobileBottomNav({ user }) {
             end={end}
             className={({ isActive }) =>
               `flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-                isActive ? 'text-[#c51d37] font-extrabold' : 'text-slate-500 font-semibold'
+                isActive ? 'text-[#C8102E] font-bold' : 'text-[#64748B] font-medium'
               }`
             }
           >
-            <Icon size={19} strokeWidth={2.2} />
+            <Icon size={19} strokeWidth={2.1} />
             <span className="text-[10px] mt-0.5 tracking-tight">{label}</span>
           </NavLink>
         ))}
@@ -48,7 +48,7 @@ export function MobileBottomNav({ user }) {
           to={dashboardPath}
           className={({ isActive }) =>
             `flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-              isActive ? 'text-[#c51d37] font-extrabold' : 'text-slate-500 font-semibold'
+              isActive ? 'text-[#C8102E] font-bold' : 'text-[#64748B] font-medium'
             }`
           }
         >

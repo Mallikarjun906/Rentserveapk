@@ -8,5 +8,18 @@ export default defineConfig({
     port: 5173,
     strictPort: false,
     proxy: { '/api': { target: 'http://localhost:5000', changeOrigin: true } }
+  },
+  build: {
+    sourcemap: false,
+    chunkSizeWarningLimit: 500,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'ui-icons': ['lucide-react'],
+          realtime: ['socket.io-client']
+        }
+      }
+    }
   }
 });

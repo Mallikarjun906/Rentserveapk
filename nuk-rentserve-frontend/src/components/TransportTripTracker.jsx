@@ -69,7 +69,7 @@ export default function TransportTripTracker({ booking, role, onChanged }) {
     if (!window.L || !map.current || !tracking) return;
     const L = window.L; const points = [];
     const values = [
-      ['pickup', tracking.pickupCoordinates, '#c51d37', 'Pickup'],
+      ['pickup', tracking.pickupCoordinates, '#C8102E', 'Pickup'],
       ['destination', tracking.destinationCoordinates, '#176a3a', 'Destination'],
       ['driver', tracking.liveLocation, '#2563eb', 'Driver live location']
     ];

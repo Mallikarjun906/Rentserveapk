@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, MapPin, ChevronRight, ArrowUpDown, Wrench } from 'lucide-react';
+import { Search, MapPin, ChevronRight, ArrowUpDown, Wrench, RotateCcw } from 'lucide-react';
 import { api, readToken, readUser, unwrapItems } from '../services/api';
 import { SERVICE_CATEGORIES_META, LANDING_FAQS } from '../data/northKarnatakaData';
 import { useToast } from '../context/ToastContext';
@@ -21,61 +21,83 @@ export default function Services() {
   const [locationFilter, setLocationFilter] = useState(() => searchParams.get('location') || '');
   const [viewMode, setViewMode] = useState('listings'); // 'listings' | 'providers'
   const [sortBy, setSortBy] = useState('newest');
+  const [reloadKey, setReloadKey] = useState(0);
 
   const [categories, setCategories] = useState([]);
   const [services, setServices] = useState([]);
   const [providers, setProviders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState(() => searchParams.get('q') || '');
+  const [debouncedLocation, setDebouncedLocation] = useState(() => searchParams.get('location') || '');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query.trim());
+      setDebouncedLocation(locationFilter.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [query, locationFilter]);
 
   useEffect(() => {
     const c = searchParams.get('category') || searchParams.get('cat');
     if (c) setSelectedCat(c);
     const q = searchParams.get('q');
-    if (q != null) setQuery(q);
+    if (q != null) {
+      setQuery(q);
+      setDebouncedQuery(q.trim());
+    }
     const loc = searchParams.get('location');
-    if (loc != null) setLocationFilter(loc);
+    if (loc != null) {
+      setLocationFilter(loc);
+      setDebouncedLocation(loc.trim());
+    }
   }, [searchParams]);
 
   useEffect(() => {
-    api('categories')
+    const controller = new AbortController();
+    api('categories', { signal: controller.signal })
       .then((data) => setCategories(unwrapItems(data)))
       .catch(() => {});
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     setLoading(true);
     setError('');
 
     const svcQuery = { limit: 50, status: 'published' };
     if (selectedCat && selectedCat !== 'All') svcQuery.category = selectedCat;
-    if (locationFilter.trim()) svcQuery.location = locationFilter.trim();
-    if (query.trim()) svcQuery.search = query.trim();
+    if (debouncedLocation) svcQuery.location = debouncedLocation;
+    if (debouncedQuery) svcQuery.search = debouncedQuery;
 
     const provQuery = { limit: 50 };
     if (selectedCat && selectedCat !== 'All') provQuery.category = selectedCat;
-    if (locationFilter.trim()) provQuery.city = locationFilter.trim();
+    if (debouncedLocation) provQuery.city = debouncedLocation;
 
     Promise.allSettled([
-      api('services', { query: svcQuery }),
-      api('providers', { query: provQuery })
+      api('services', { query: svcQuery, signal, skipCache: reloadKey > 0 }),
+      api('providers', { query: provQuery, signal, skipCache: reloadKey > 0 })
     ])
       .then(([svcRes, provRes]) => {
-        if (!active) return;
+        if (signal.aborted) return;
         if (svcRes.status === 'fulfilled') setServices(unwrapItems(svcRes.value));
-        else setError(svcRes.reason?.message || 'Could not load service listings.');
+        else if (svcRes.reason?.name !== 'AbortError') {
+          setError(svcRes.reason?.message || 'Could not load service listings.');
+        }
 
         if (provRes.status === 'fulfilled') setProviders(unwrapItems(provRes.value));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       });
 
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, [selectedCat, locationFilter, query]);
+  }, [selectedCat, debouncedLocation, debouncedQuery, reloadKey]);
 
   const categoryTabs = useMemo(() => {
     const names = new Set(['All']);
@@ -133,6 +155,16 @@ export default function Services() {
     }
   };
 
+  const resetFilters = () => {
+    setSelectedCat('All');
+    setQuery('');
+    setLocationFilter('');
+    setSortBy('newest');
+    setSearchParams({});
+  };
+
+  const hasFilters = selectedCat !== 'All' || Boolean(query.trim()) || Boolean(locationFilter.trim());
+
   const filteredList = useMemo(() => {
     const source = viewMode === 'listings' ? services : providers;
     const qNeedle = query.trim().toLowerCase();
@@ -168,61 +200,76 @@ export default function Services() {
   }, [viewMode, services, providers, query, locationFilter, selectedCat, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#fffdfb] pb-16">
+    <div className="min-h-screen bg-[#F8FAFC] pb-16">
       {/* Header Banner */}
-      <div className="bg-white border-b border-slate-200/80 py-6 sm:py-8">
+      <div className="bg-white border-b border-[#E5E7EB] py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500 mb-3">
-            <Link to="/" className="hover:text-[#c51d37]">Home</Link>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748B] mb-2.5">
+            <Link to="/" className="hover:text-[#C8102E]">Home</Link>
             <ChevronRight size={12} />
-            <span className="text-[#c51d37] font-bold">Services</span>
+            <span className="text-[#111827] font-semibold">Services</span>
           </nav>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Trusted Local Services &amp; Technicians
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+                Local Services &amp; Technicians
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-2xl">
-                Connect with verified electricians, plumbers, carpenters, painters, cleaning crews, AC &amp; appliance repair pros across North Karnataka.
+              <p className="text-xs sm:text-sm text-[#64748B] mt-1 max-w-2xl">
+                Connect with verified electricians, plumbers, carpenters, painters, cleaning teams, AC and appliance technicians across North Karnataka.
               </p>
             </div>
 
             <Link
               to="/register/provider"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shrink-0 self-start md:self-auto"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shrink-0 self-start md:self-auto transition-colors"
             >
               <Wrench size={15} />
-              Join as Service Provider
+              Register as Service Provider
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
-            <div className="relative">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-5">
+            <div className="sm:col-span-5 relative">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
               <input
                 type="text"
+                aria-label="Search service or technician"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search service, technician name, or work type…"
-                className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm text-slate-900 outline-none focus:border-[#c51d37]"
+                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] outline-none focus:border-[#C8102E]"
               />
             </div>
 
-            <div className="relative">
-              <MapPin size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#c51d37]" />
+            <div className="sm:col-span-5 relative">
+              <MapPin size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C8102E]" />
               <input
                 type="text"
+                aria-label="Filter by city or locality"
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
                 placeholder="City or locality (e.g. Bagalkot, Belagavi, Hubballi)…"
-                className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm text-slate-900 outline-none focus:border-[#c51d37]"
+                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] outline-none focus:border-[#C8102E]"
               />
+            </div>
+
+            <div className="sm:col-span-2 flex items-center">
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="w-full h-11 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#FDF2F4] hover:border-[#C8102E] text-xs font-semibold text-[#C8102E] flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <RotateCcw size={13} />
+                  Clear filters
+                </button>
+              )}
             </div>
           </div>
 
           {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mt-5 pt-4 border-t border-slate-100">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mt-5 pt-4 border-t border-[#E5E7EB]">
             {categoryTabs.map((cat) => {
               const isActive = selectedCat.toLowerCase() === cat.toLowerCase();
               return (
@@ -230,10 +277,10 @@ export default function Services() {
                   key={cat}
                   type="button"
                   onClick={() => handleSelectCat(cat)}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+                  className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'bg-[#c51d37] text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      ? 'bg-[#C8102E] text-white'
+                      : 'bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] hover:bg-slate-100'
                   }`}
                 >
                   {cat}
@@ -245,15 +292,14 @@ export default function Services() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        {/* Toggle between Service Listings and Verified Provider Profiles */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="bg-white border border-[#E5E7EB] rounded-xl p-3.5 mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB]">
             <button
               type="button"
               onClick={() => setViewMode('listings')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'listings' ? 'bg-white text-[#c51d37] shadow-2xs' : 'text-slate-600'
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                viewMode === 'listings' ? 'bg-white text-[#C8102E] shadow-2xs border border-[#E5E7EB]' : 'text-[#64748B] hover:text-[#111827]'
               }`}
             >
               Published Services ({services.length})
@@ -261,29 +307,42 @@ export default function Services() {
             <button
               type="button"
               onClick={() => setViewMode('providers')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'providers' ? 'bg-white text-[#c51d37] shadow-2xs' : 'text-slate-600'
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                viewMode === 'providers' ? 'bg-white text-[#C8102E] shadow-2xs border border-[#E5E7EB]' : 'text-[#64748B] hover:text-[#111827]'
               }`}
             >
-              Verified Providers ({providers.length})
+              Service Providers ({providers.length})
             </button>
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
-            <ArrowUpDown size={14} className="text-slate-400" />
-            <select
-              aria-label="Sort services"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-3 py-2 outline-none"
-            >
-              <option value="newest">Sort: Recommended</option>
-              <option value="priceAsc">Sort: Lowest Starting Price</option>
-            </select>
+          <div className="flex items-center gap-3 ml-auto">
+            {!loading && !error && (
+              <span className="text-xs text-[#64748B] hidden sm:inline">
+                <strong className="text-[#111827]">{filteredList.length}</strong> results
+              </span>
+            )}
+            <div className="flex items-center gap-1.5">
+              <ArrowUpDown size={14} className="text-[#64748B]" />
+              <select
+                aria-label="Sort services"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] text-xs font-semibold rounded-lg px-3 py-2 outline-none focus:border-[#C8102E]"
+              >
+                <option value="newest">Sort: Recommended</option>
+                <option value="priceAsc">Sort: Lowest Starting Price</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        {error && <ErrorBox message={error} />}
+        {error && (
+          <ErrorBox
+            message={error}
+            retryPath="services"
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {loading ? (
@@ -297,23 +356,21 @@ export default function Services() {
                 onBook={handleBookService}
               />
             ))
-          ) : (
+          ) : !error ? (
             <div className="col-span-full">
               <EmptyState
-                title={`No ${selectedCat === 'All' ? 'service' : selectedCat} listings found`}
-                description="Try switching between Published Services and Verified Providers, or clear your location/search filters."
-                onReset={() => {
-                  setSelectedCat('All');
-                  setQuery('');
-                  setLocationFilter('');
-                  setSearchParams({});
-                }}
+                title={`No ${selectedCat === 'All' ? 'service' : selectedCat} listings available yet.`}
+                description="Try switching between Published Services and Service Providers, explore other locations, or register as a provider."
+                onReset={hasFilters ? resetFilters : () => setReloadKey((k) => k + 1)}
+                actionText={hasFilters ? 'Clear filters' : 'Refresh results'}
+                secondaryTo="/rentals"
+                secondaryText="Browse rentals"
               />
             </div>
-          )}
+          ) : null}
         </div>
 
-        <div className="mt-16">
+        <div className="mt-14">
           <FaqSection items={LANDING_FAQS.slice(0, 4)} title="Service booking questions" />
         </div>
       </div>
