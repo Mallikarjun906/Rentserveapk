@@ -52,7 +52,8 @@ function sessionUser(user) {
     location: user.location,
     approvalStatus: user.approvalStatus,
     registrationStatus: user.registrationStatus || user.approvalStatus,
-    rejectionReason: user.rejectionReason || ""
+    rejectionReason: user.rejectionReason || "",
+    profileImage: user.profileImage || { url: "" }
   };
 }
 
@@ -164,80 +165,182 @@ const login = asyncHandler(async (req, res) => {
   return res.json(new ApiResponse(200, session, "Login successful."));
 });
 
+const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
+
+function getAllowedGoogleAudiences() {
+  const rawValues = [
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_WEB_CLIENT_ID,
+    process.env.VITE_GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_ANDROID_CLIENT_ID,
+    process.env.GOOGLE_IOS_CLIENT_ID,
+    process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID
+  ];
+
+  const normalized = rawValues
+    .flatMap((val) => String(val || "").split(","))
+    .map((val) => val.trim().replace(/^["']|["']$/g, ""))
+    .filter(Boolean);
+
+  return Array.from(new Set(normalized));
+}
+
+function assertAccountStatusForGoogle(user) {
+  if (!user.isActive) {
+    throw new ApiError(403, "Account is inactive.");
+  }
+
+  if (user.role === "admin") {
+    throw new ApiError(
+      403,
+      "Administrator accounts must sign in through the Admin Portal."
+    );
+  }
+
+  if (["provider", "driver", "student"].includes(user.role)) {
+    if (user.approvalStatus === "pending") {
+      throw new ApiError(
+        403,
+        "Your registration is under review. Please wait for admin approval."
+      );
+    }
+    if (user.approvalStatus === "rejected") {
+      const reason = user.rejectionReason ? ` Reason: ${user.rejectionReason}` : "";
+      throw new ApiError(
+        403,
+        `Your ${user.role} registration was rejected by administrator.${reason} You may resubmit documents.`
+      );
+    }
+    if (user.approvalStatus === "suspended") {
+      throw new ApiError(
+        403,
+        `Your ${user.role} account has been suspended. Please contact support.`
+      );
+    }
+    if (user.approvalStatus !== "approved") {
+      throw new ApiError(
+        403,
+        "Your registration is under review. Please wait for admin approval."
+      );
+    }
+  }
+}
+
 /* Google Sign-In: server verifies Google's ID token */
 const googleLogin = asyncHandler(async (req, res) => {
   const { credential } = req.body || {};
 
-  if (typeof credential !== "string" || !credential) {
+  if (typeof credential !== "string" || !credential.trim()) {
     throw new ApiError(400, "Google credential is required.");
   }
 
-  const allowedAudiences = [
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_ANDROID_CLIENT_ID,
-    process.env.GOOGLE_IOS_CLIENT_ID,
-    process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID
-  ].filter(Boolean);
+  const idToken = credential.trim();
+  if (idToken.split(".").length !== 3) {
+    throw new ApiError(401, "Invalid Google ID token format.");
+  }
+
+  const allowedAudiences = getAllowedGoogleAudiences();
 
   if (allowedAudiences.length === 0) {
-    throw new ApiError(500, "Google Sign-In is not configured.");
+    console.warn("Google Sign-In attempted without configured GOOGLE_CLIENT_ID.");
+    throw new ApiError(500, "Google Sign-In is not configured on the server.");
   }
 
   let ticket;
 
   try {
     ticket = await googleClient.verifyIdToken({
-      idToken: credential,
+      idToken,
       audience: allowedAudiences.length === 1 ? allowedAudiences[0] : allowedAudiences
     });
-  } catch {
+  } catch (err) {
+    console.warn("Google ID token verification failed:", err?.message || "unknown error");
     throw new ApiError(401, "Google verification failed. Please try again.");
   }
 
-  const profile = ticket.getPayload();
+  const profile = ticket?.getPayload?.();
 
-  if (!profile || !profile.sub || !profile.email || profile.email_verified !== true) {
-    throw new ApiError(401, "A verified Google email is required.");
+  if (
+    !profile ||
+    !profile.sub ||
+    !profile.email ||
+    profile.email_verified !== true ||
+    !GOOGLE_ISSUERS.has(profile.iss) ||
+    !allowedAudiences.includes(profile.aud) ||
+    !Number.isFinite(Number(profile.exp)) ||
+    Number(profile.exp) * 1000 <= Date.now()
+  ) {
+    console.warn("Google ID token payload failed claim validation.");
+    throw new ApiError(401, "A valid, verified Google account is required.");
   }
 
   const email = profile.email.trim().toLowerCase();
+  const googleSub = String(profile.sub).trim();
 
-  let user = await User.findOne({
-    $or: [
-      { googleId: profile.sub },
-      { email }
-    ]
-  }).select("+password +refreshTokenHash");
+  let user = await User.findOne({ googleId: googleSub }).select("+password +refreshTokenHash");
+  let isNewUser = false;
 
-  if (user && !user.isActive) {
-    throw new ApiError(403, "Account is inactive.");
-  }
-
-  if (user && user.googleId && user.googleId !== profile.sub) {
-    throw new ApiError(409, "This email is linked to another Google account.");
-  }
-
-  if (user) {
-    // Safely link Google account to existing user account if not yet linked
-    if (!user.googleId) {
-      user.googleId = profile.sub;
-      await user.save();
+  if (!user) {
+    const emailUser = await User.findOne({ email }).select("+password +refreshTokenHash");
+    if (emailUser) {
+      if (emailUser.googleId && emailUser.googleId !== googleSub) {
+        throw new ApiError(409, "This email is linked to another Google account.");
+      }
+      // Prevent insecure automatic linking of existing password/OTP accounts via unconsented email match
+      throw new ApiError(
+        409,
+        "An account with this email already exists. Please sign in with your password or Mobile OTP."
+      );
     }
-  } else {
-    user = await User.create({
-      name: String(profile.name || email.split("@")[0]).slice(0, 100),
-      email,
-      googleId: profile.sub,
-      phone: "",
-      role: "customer",
-      location: "Bagalkot"
-    });
+
+    const rawName = String(profile.name || email.split("@")[0] || "Customer").trim();
+    const safeName = (rawName.length >= 2 ? rawName : `${rawName} User`).slice(0, 100);
+    const pictureUrl =
+      typeof profile.picture === "string" && /^https:\/\//i.test(profile.picture)
+        ? profile.picture.trim()
+        : "";
+
+    try {
+      user = await User.create({
+        name: safeName,
+        email,
+        googleId: googleSub,
+        phone: "",
+        phoneVerified: false,
+        profileCompleted: false,
+        role: "customer",
+        approvalStatus: "approved",
+        registrationStatus: "approved",
+        location: "Bagalkot",
+        ...(pictureUrl ? { profileImage: { url: pictureUrl, publicId: "" } } : {})
+      });
+      isNewUser = true;
+    } catch (err) {
+      if (err?.code === 11000) {
+        user = await User.findOne({ googleId: googleSub }).select("+password +refreshTokenHash");
+        if (!user) {
+          throw new ApiError(
+            409,
+            "An account with this email already exists. Please sign in with your password or Mobile OTP."
+          );
+        }
+      } else {
+        throw err;
+      }
+    }
   }
+
+  assertAccountStatusForGoogle(user);
 
   const session = await createSession(user);
+  session.isNewUser = isNewUser;
 
   return res.status(200).json(
-    new ApiResponse(200, session, "Google login successful.")
+    new ApiResponse(
+      200,
+      session,
+      isNewUser ? "Google registration successful." : "Google login successful."
+    )
   );
 });
 

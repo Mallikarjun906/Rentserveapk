@@ -55,6 +55,11 @@ export async function logoutSession() {
   try {
     await api('/auth/logout', { method: 'POST', body: { refreshToken } });
   } catch {}
+  try {
+    if (typeof window !== 'undefined') {
+      window.google?.accounts?.id?.disableAutoSelect?.();
+    }
+  } catch {}
   clearSession();
 }
 
@@ -341,6 +346,9 @@ export async function api(
       response.status === 401 &&
       !_retried &&
       !cleanPath.includes('auth/login') &&
+      !cleanPath.includes('auth/google') &&
+      !cleanPath.includes('auth/register') &&
+      !cleanPath.includes('auth/phone/') &&
       !cleanPath.includes('admin/login') &&
       !cleanPath.includes('auth/refresh')
     ) {

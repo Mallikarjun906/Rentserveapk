@@ -278,6 +278,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
   else if (rawPurpose.includes("student")) sessionPurpose = "student-registration";
   else if (rawPurpose.includes("owner")) sessionPurpose = "owner-registration";
   else if (rawPurpose.includes("password") || rawPurpose.includes("reset")) sessionPurpose = "password-reset";
+  else if (rawPurpose === "profile-verification") sessionPurpose = "profile-verification";
 
   // Create PhoneVerificationSession for registration / login consumption
   const rawToken = `pve_${crypto.randomBytes(32).toString("hex")}`;

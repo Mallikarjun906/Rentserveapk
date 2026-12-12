@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, saveSession } from '../services/api';
 import { AuthShell, GoogleSignIn, PasswordInput } from './Auth';
@@ -208,10 +208,15 @@ export function CustomerRegister() {
     }
   }
 
-  const handleGoogleSuccess = async (data) => {
-    saveSession(data);
-    nav('/dashboard', { replace: true });
-  };
+  const handleGoogleSuccess = useCallback(async (data) => {
+    const user = saveSession(data);
+    if (user.role === 'admin') nav('/admin', { replace: true });
+    else if (user.role === 'provider') nav('/provider/dashboard', { replace: true });
+    else if (user.role === 'driver') nav('/driver/dashboard', { replace: true });
+    else if (user.role === 'student') nav('/student/dashboard', { replace: true });
+    else if (user.role === 'owner') nav('/owner/dashboard', { replace: true });
+    else nav('/dashboard', { replace: true });
+  }, [nav]);
 
   return (
     <AuthShell

@@ -730,11 +730,34 @@ const updateCustomerProfile = asyncHandler(async (req, res) => {
     throw new ApiError(404, "User account not found.");
   }
 
-  const { name, email, address, city, location } = req.body;
+  const { name, email, address, city, location, verificationToken } = req.body;
   const updates = {};
 
   if (name && typeof name === "string" && name.trim().length >= 2) {
     updates.name = name.trim();
+  }
+
+  if (verificationToken && !user.phoneVerified) {
+    const verifiedSession = await consumeVerificationSession({
+      verificationToken,
+      expectedPurpose: "profile-verification"
+    });
+    const existingPhoneUser = await User.findOne({
+      ...buildPhoneQuery(verifiedSession.phoneNumber),
+      _id: { $ne: user._id }
+    });
+    if (existingPhoneUser) {
+      throw new ApiError(
+        409,
+        "This mobile number is already registered with another account."
+      );
+    }
+    updates.phone = verifiedSession.phoneNumber;
+    updates.phoneCountryCode = verifiedSession.phoneCountryCode;
+    updates.phoneNumber = verifiedSession.phoneNumber;
+    updates.normalizedPhoneNumber = verifiedSession.normalizedPhoneNumber;
+    updates.phoneVerified = true;
+    updates.phoneVerifiedAt = new Date();
   }
 
   if (email && typeof email === "string" && email.trim()) {
@@ -765,8 +788,10 @@ const updateCustomerProfile = asyncHandler(async (req, res) => {
     updates.profileImage = { url: uploaded.url, publicId: uploaded.publicId };
   }
 
-  // Mark profileCompleted as true once customer updates their details
-  updates.profileCompleted = true;
+  // Mark profileCompleted as true once customer has verified mobile and updated their details
+  if (user.phoneVerified || updates.phoneVerified) {
+    updates.profileCompleted = true;
+  }
 
   const updatedUser = await User.findByIdAndUpdate(userId, updates, {
     new: true,

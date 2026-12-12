@@ -11,7 +11,7 @@ const { uploadPublicImage } = require("../services/documentService");
 
 const getMe = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id).select(
-    "name email phone role location approvalStatus rejectionReason isOnline isActive isDemo profileImage createdAt"
+    "name email phone phoneNumber phoneCountryCode phoneVerified phoneVerifiedAt profileCompleted role location approvalStatus registrationStatus rejectionReason isOnline isActive isDemo profileImage createdAt"
   );
   if (!user) throw new ApiError(404, "User not found.");
 

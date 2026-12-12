@@ -69,9 +69,20 @@ export function AuthShell({ title, subtitle, badge = 'YOUR ACCOUNT', children, a
 // Google Sign-In for Customers Only
 export function GoogleSignIn({ onSuccess, onError, busy }) {
   const host = useRef(null);
+  const onSuccessRef = useRef(onSuccess);
+  const onErrorRef = useRef(onError);
   const [status, setStatus] = useState('');
   const [configured, setConfigured] = useState(false);
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const [signingIn, setSigningIn] = useState(false);
+  const clientId = String(import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+  }, [onSuccess]);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   useEffect(() => {
     if (!clientId) {
@@ -89,66 +100,98 @@ export function GoogleSignIn({ onSuccess, onError, busy }) {
           window.google.accounts.id.initialize({
             client_id: clientId,
             callback: async (response) => {
+              const credential = response?.credential;
+              if (!credential) {
+                onErrorRef.current?.('Google Sign-In did not return a valid credential. Please try again.');
+                return;
+              }
+              setSigningIn(true);
+              setStatus('');
               try {
-                onError('');
+                onErrorRef.current?.('');
                 const data = await api('auth/google', {
                   method: 'POST',
-                  body: { credential: response.credential }
+                  body: { credential }
                 });
-                await onSuccess(data);
+                await onSuccessRef.current?.(data);
               } catch (err) {
-                onError(err.message);
+                onErrorRef.current?.(err?.message || 'Google Sign-In failed. Please try again.');
+              } finally {
+                if (!cancelled) setSigningIn(false);
               }
             },
-            auto_select: false
+            auto_select: false,
+            cancel_on_tap_outside: true
           });
           host.current.innerHTML = '';
+          const buttonWidth = Math.max(
+            220,
+            Math.min(380, Math.floor(host.current.clientWidth || 320))
+          );
           window.google.accounts.id.renderButton(host.current, {
             type: 'standard',
             theme: 'outline',
             size: 'large',
             shape: 'rectangular',
             text: 'continue_with',
-            width: Math.min(380, host.current.clientWidth || 340),
+            width: buttonWidth,
             logo_alignment: 'left'
           });
           setConfigured(true);
           setStatus('');
         } catch {
           setConfigured(false);
-          setStatus('Google Sign-In could not initialize.');
+          setStatus('Google Sign-In could not initialize. Please refresh and try again.');
         }
         return;
       }
       attempts++;
-      if (attempts < 30) timer = setTimeout(init, 200);
-      else {
+      if (attempts < 40) {
+        timer = setTimeout(init, 200);
+      } else {
         setConfigured(false);
-        setStatus('Google Sign-In script failed to load.');
+        setStatus('Google Sign-In script failed to load. Please check your connection or ad-blocker.');
       }
     };
 
-    if (!document.querySelector('script[data-google-identity]')) {
+    const existingScript = document.querySelector('script[data-google-identity]');
+    if (existingScript && existingScript.dataset.loadFailed === 'true') {
+      existingScript.remove();
+    }
+
+    const activeScript = document.querySelector('script[data-google-identity]');
+    if (!activeScript) {
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
       script.defer = true;
       script.dataset.googleIdentity = 'true';
-      script.onload = init;
+      script.onload = () => {
+        script.dataset.loaded = 'true';
+        init();
+      };
       script.onerror = () => {
-        setConfigured(false);
-        setStatus('Unable to load Google Sign-In script.');
+        script.dataset.loadFailed = 'true';
+        if (!cancelled) {
+          setConfigured(false);
+          setStatus('Unable to load Google Sign-In script.');
+        }
       };
       document.head.appendChild(script);
-    } else {
+    } else if (window.google?.accounts?.id) {
       init();
+    } else {
+      activeScript.addEventListener('load', init, { once: true });
+      timer = setTimeout(init, 200);
     }
 
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [clientId, onSuccess, onError]);
+  }, [clientId]);
+
+  const isBusy = busy || signingIn;
 
   return (
     <div className="google-signin-wrap">
@@ -156,7 +199,7 @@ export function GoogleSignIn({ onSuccess, onError, busy }) {
         <button
           type="button"
           className="google-fallback-btn"
-          disabled={busy}
+          disabled={isBusy}
           onClick={() =>
             setStatus(
               clientId
@@ -169,9 +212,14 @@ export function GoogleSignIn({ onSuccess, onError, busy }) {
           <span>Continue with Google</span>
         </button>
       )}
-      <div ref={host} className="google-signin-host" aria-label="Continue with Google" />
+      <div
+        ref={host}
+        className="google-signin-host"
+        aria-label="Continue with Google"
+        style={isBusy ? { opacity: 0.65, pointerEvents: 'none' } : undefined}
+      />
       {status && <p className="google-setup-note" role="status" style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '8px' }}>{status}</p>}
-      {busy && <p className="muted tiny">Signing in…</p>}
+      {isBusy && <p className="muted tiny">Signing in…</p>}
     </div>
   );
 }

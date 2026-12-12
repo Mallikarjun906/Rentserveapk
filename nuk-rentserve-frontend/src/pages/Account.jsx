@@ -4,6 +4,7 @@ import { X, CheckCircle2 } from 'lucide-react';
 import { api, clearSession, readUser, unwrapItems } from '../services/api';
 import { useFavourites } from '../context/FavouritesContext';
 import { AccommodationCard } from '../components/cards/AccommodationCard';
+import PhoneOtpVerification from '../components/PhoneOtpVerification.jsx';
 
 export function Dashboard() {
   const [currentUser, setCurrentUser] = useState(readUser());
@@ -15,6 +16,7 @@ export function Dashboard() {
   const [profileErr, setProfileErr] = useState('');
   const [editingProfile, setEditingProfile] = useState(false);
   const [profilePhotoFile, setProfilePhotoFile] = useState(null);
+  const [phoneVerificationToken, setPhoneVerificationToken] = useState('');
   const [profileForm, setProfileForm] = useState({
     name: currentUser?.name || '',
     email: currentUser?.email?.startsWith('phone_') ? '' : (currentUser?.email || ''),
@@ -48,13 +50,17 @@ export function Dashboard() {
     setProfileMsg('');
     try {
       let updatedUser;
-      if (isCustomer && currentUser?.phoneVerified) {
+      if (isCustomer) {
+        if (!currentUser?.phoneVerified && !phoneVerificationToken) {
+          throw new Error('Please verify your 10-digit mobile number with OTP to complete your customer profile.');
+        }
         updatedUser = await api('auth/customer/profile', {
           method: 'PUT',
           body: {
             name: profileForm.name.trim(),
             email: profileForm.email.trim(),
-            city: profileForm.city.trim()
+            city: profileForm.city.trim(),
+            ...(phoneVerificationToken ? { verificationToken: phoneVerificationToken } : {})
           }
         });
       } else {
@@ -72,10 +78,11 @@ export function Dashboard() {
         const photoRes = await api('users/me/photo', { method: 'POST', body: fd });
         if (photoRes?.user) updatedUser = { ...updatedUser, ...photoRes.user };
       }
-      const mergedUser = { ...currentUser, ...updatedUser, profileCompleted: true };
+      const mergedUser = { ...currentUser, ...updatedUser };
       sessionStorage.setItem('nuk_user', JSON.stringify(mergedUser));
       setCurrentUser(mergedUser);
       setProfilePhotoFile(null);
+      setPhoneVerificationToken('');
       window.dispatchEvent(new Event('nuk-auth-change'));
       setProfileMsg('Profile details updated successfully.');
       setEditingProfile(false);
@@ -87,7 +94,11 @@ export function Dashboard() {
   }
 
   const isCustomer = currentUser?.role === 'customer' || !currentUser?.role;
-  const isProfileIncomplete = isCustomer && (!currentUser?.profileCompleted || currentUser?.email?.startsWith('phone_'));
+  const isProfileIncomplete =
+    isCustomer &&
+    (!currentUser?.profileCompleted ||
+      !currentUser?.phoneVerified ||
+      currentUser?.email?.startsWith('phone_'));
 
   return (
     <section className="wrap section">
@@ -116,7 +127,9 @@ export function Dashboard() {
               Complete Your Customer Profile
             </strong>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#b45309' }}>
-              Your mobile is verified! Add your email address and name to complete your profile.
+              {currentUser?.phoneVerified
+                ? 'Your mobile is verified! Add your email address and name to complete your profile.'
+                : 'Your email is verified! Verify your mobile number with OTP to complete your customer profile.'}
             </p>
           </div>
           <button
@@ -199,9 +212,23 @@ export function Dashboard() {
             />
           </label>
 
-          <div style={{ padding: '8px 12px', background: '#f8fafc', borderRadius: '6px', fontSize: '12px', color: 'var(--muted)' }}>
-            Verified Mobile: <b>+91 {currentUser?.phoneNumber || currentUser?.phone || '—'}</b> (Phone number cannot be changed here).
-          </div>
+          {currentUser?.phoneVerified ? (
+            <div style={{ padding: '8px 12px', background: '#f8fafc', borderRadius: '6px', fontSize: '12px', color: 'var(--muted)' }}>
+              Verified Mobile: <b>+91 {currentUser?.phoneNumber || currentUser?.phone || '—'}</b> (Phone number cannot be changed here).
+            </div>
+          ) : (
+            <PhoneOtpVerification
+              purpose="profile-verification"
+              role="customer"
+              initialPhone={currentUser?.phoneNumber || currentUser?.phone || ''}
+              onVerified={(res) => {
+                setPhoneVerificationToken(res.verificationToken);
+                setProfileErr('');
+              }}
+              onError={(msg) => setProfileErr(msg)}
+              buttonLabel="Send OTP"
+            />
+          )}
 
           <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
             <button className="btn" disabled={savingProfile}>

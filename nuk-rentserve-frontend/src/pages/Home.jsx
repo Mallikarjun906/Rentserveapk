@@ -178,8 +178,8 @@ export default function Home() {
             {/* Left Copy */}
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#374151] mb-4">
-                <span className="w-2 h-2 rounded-full bg-[#F4B400] shrink-0" aria-hidden="true" />
-                <span>North Karnataka · ನಿಮ್ಮ ಊರು, ನಿಮ್ಮ ಸೇವೆ</span>
+                {/* <span className="w-2 h-2 rounded-full bg-[#F4B400] shrink-0" aria-hidden="true" />
+                <span>North Karnataka · ನಿಮ್ಮ ಊರು, ನಿಮ್ಮ ಸೇವೆ</span> */}
               </div>
 
               <h1 className="font-heading text-[32px] sm:text-[44px] lg:text-[52px] font-extrabold tracking-[-0.025em] leading-[1.08] mb-5">
