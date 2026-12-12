@@ -76,9 +76,10 @@ async function findAndAuthorizeBooking(bookingId, user) {
     const isCustomer = sBooking.customerId?._id?.toString() === user.id;
     const isProvider = sBooking.providerId?._id?.toString() === user.id;
     const isOwner = sBooking.ownerId?._id?.toString() === user.id;
-    const isEligible = sBooking.eligibleProviders?.some(
-      (p) => p.toString() === user.id
-    );
+    const isEligible =
+      !sBooking.providerId &&
+      sBooking.status === "pending" &&
+      sBooking.eligibleProviders?.some((p) => p.toString() === user.id);
     if (!isCustomer && !isProvider && !isOwner && !isEligible && user.role !== "admin") {
       throw new ApiError(403, "You are not authorized to view this conversation.");
     }
@@ -347,23 +348,25 @@ const getMessages = asyncHandler(async (req, res) => {
   const { bookingId } = req.params;
   await findAndAuthorizeBooking(bookingId, req.user);
 
-  const readAt = new Date();
-  const markRes = await TransportMessage.updateMany(
-    {
-      bookingId,
-      senderId: { $ne: req.user.id },
-      readAt: null,
-    },
-    { $set: { readAt } }
-  );
+  if (req.user.role !== "admin") {
+    const readAt = new Date();
+    const markRes = await TransportMessage.updateMany(
+      {
+        bookingId,
+        senderId: { $ne: req.user.id },
+        readAt: null,
+      },
+      { $set: { readAt } }
+    );
 
-  if (markRes.modifiedCount > 0) {
-    socketService.emitToChat(bookingId, "chat:messages_read", {
-      conversationId: bookingId,
-      bookingId,
-      readerId: req.user.id,
-      readAt: readAt.toISOString(),
-    });
+    if (markRes.modifiedCount > 0) {
+      socketService.emitToChat(bookingId, "chat:messages_read", {
+        conversationId: bookingId,
+        bookingId,
+        readerId: req.user.id,
+        readAt: readAt.toISOString(),
+      });
+    }
   }
 
   const messages = await TransportMessage.find({ bookingId })

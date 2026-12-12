@@ -165,7 +165,7 @@ const sendOtp = asyncHandler(async (req, res) => {
     verified: false
   });
 
-  await PhoneOtp.create({
+  const createdOtp = await PhoneOtp.create({
     phone: phoneNumber,
     phoneCountryCode,
     normalizedPhoneNumber,
@@ -181,12 +181,17 @@ const sendOtp = asyncHandler(async (req, res) => {
     userAgent: req.get("user-agent") || ""
   });
 
-  // 5. Send OTP via SMS service
-  await sendSmsOtp({
+  // 5. Send OTP via SMS service and fail cleanly if delivery failed
+  const smsResult = await sendSmsOtp({
     phone: phoneNumber,
     otp,
     purpose: rawPurpose
   });
+
+  if (!smsResult || !smsResult.success) {
+    await PhoneOtp.deleteOne({ _id: createdOtp._id });
+    throw new ApiError(503, "Unable to deliver OTP via SMS right now. Please try again later.");
+  }
 
   const responsePayload = {
     phone: phoneNumber,
@@ -196,8 +201,8 @@ const sendOtp = asyncHandler(async (req, res) => {
     expiresInSeconds: expiryMinutes * 60
   };
 
-  // Provide devOtp only when explicitly requested by SHOW_DEV_OTP env flag
-  if (process.env.SHOW_DEV_OTP === "true") {
+  // Provide devOtp strictly outside production when explicitly enabled
+  if (process.env.NODE_ENV !== "production" && process.env.SHOW_DEV_OTP === "true") {
     responsePayload.devOtp = otp;
   }
 
@@ -244,7 +249,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
     );
   }
 
-  if (record.attempts >= record.maxAttempts) {
+  if (record.attempts >= (record.maxAttempts || 5)) {
     await PhoneOtp.deleteOne({ _id: record._id });
     throw new ApiError(
       400,
@@ -252,21 +257,40 @@ const verifyOtp = asyncHandler(async (req, res) => {
     );
   }
 
-  // Compare OTP hash
+  // Compare OTP hash with atomic attempt counter & atomic verify claim
   if (record.otpHash !== hashOtp(rawOtp)) {
-    record.attempts = (record.attempts || 0) + 1;
-    await record.save();
-    const remaining = record.maxAttempts - record.attempts;
+    const incremented = await PhoneOtp.findOneAndUpdate(
+      { _id: record._id, verified: false },
+      { $inc: { attempts: 1 } },
+      { new: true }
+    );
+    const maxAttempts = incremented?.maxAttempts || record.maxAttempts || 5;
+    const attempts = incremented?.attempts || (record.attempts || 0) + 1;
+    if (attempts >= maxAttempts) {
+      await PhoneOtp.deleteOne({ _id: record._id });
+      throw new ApiError(400, "Maximum OTP attempts exceeded. Please request a new OTP.");
+    }
+    const remaining = maxAttempts - attempts;
     throw new ApiError(
       400,
       `Incorrect OTP. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
     );
   }
 
-  // Mark OTP as verified
-  record.verified = true;
-  record.verifiedAt = now;
-  await record.save();
+  const claimed = await PhoneOtp.findOneAndUpdate(
+    {
+      _id: record._id,
+      verified: false,
+      expiresAt: { $gt: now },
+      attempts: { $lt: record.maxAttempts || 5 }
+    },
+    { $set: { verified: true, verifiedAt: now } },
+    { new: true }
+  );
+
+  if (!claimed) {
+    throw new ApiError(400, "OTP has already been used, exceeded attempts, or expired.");
+  }
 
   // Map to unified PhoneVerificationSession purpose
   let sessionPurpose = "customer-registration";
@@ -323,11 +347,25 @@ const loginWithOtp = asyncHandler(async (req, res) => {
   let targetNormalizedPhone = "";
   let targetCountryCode = "+91";
 
+  const normalizedRole = String(role || "customer").trim().toLowerCase();
+  if (normalizedRole === "admin") {
+    throw new ApiError(403, "Administrators must sign in through the dedicated admin login portal.");
+  }
+
+  const expectedLoginPurpose =
+    normalizedRole === "provider"
+      ? "provider-login"
+      : normalizedRole === "driver"
+        ? "driver-login"
+        : normalizedRole === "student"
+          ? "student-login"
+          : "customer-login";
+
   // Mode A: Using verificationToken from previous verify step
   if (verificationToken) {
     const session = await consumeVerificationSession({
       verificationToken,
-      expectedPurpose: "customer-login"
+      expectedPurpose: expectedLoginPurpose
     });
     targetPhone = session.phoneNumber;
     targetNormalizedPhone = session.normalizedPhoneNumber;
@@ -338,46 +376,79 @@ const loginWithOtp = asyncHandler(async (req, res) => {
     const result = await processPhoneVerification({
       token: req.body.token,
       user_json_url: req.body.user_json_url,
-      purpose: "customer-login",
+      purpose: expectedLoginPurpose,
       ipAddress: req.ip || "",
       userAgent: req.get("user-agent") || ""
     });
     const session = await consumeVerificationSession({
       verificationToken: result.verificationToken,
-      expectedPurpose: "customer-login"
+      expectedPurpose: expectedLoginPurpose
     });
     targetPhone = session.phoneNumber;
     targetNormalizedPhone = session.normalizedPhoneNumber;
     targetCountryCode = session.phoneCountryCode || "+91";
   }
-  // Mode C: Direct phone + OTP verification
+  // Mode C: Direct phone + OTP verification (enforces purpose, maxAttempts, and atomic claim)
   else if (phone && otp) {
     const { phoneCountryCode, phoneNumber, normalizedPhoneNumber } =
       normalizePhoneNumber("+91", phone);
 
-    if (!/^\d{4,6}$/.test(String(otp).trim())) {
+    const cleanOtp = String(otp).trim();
+    if (!/^\d{4,6}$/.test(cleanOtp)) {
       throw new ApiError(400, "Please enter a valid 6-digit OTP code.");
     }
 
+    const allowedLoginPurposes =
+      normalizedRole === "customer"
+        ? ["customer-login", "login"]
+        : [expectedLoginPurpose, "login"];
+
+    const now = new Date();
     const record = await PhoneOtp.findOne({
       normalizedPhoneNumber,
+      purpose: { $in: allowedLoginPurposes },
       verified: false,
-      expiresAt: { $gt: new Date() }
+      expiresAt: { $gt: now }
     }).sort({ createdAt: -1 });
 
     if (!record) {
       throw new ApiError(400, "Invalid or expired OTP. Request a new code.");
     }
 
-    if (record.otpHash !== hashOtp(otp)) {
-      record.attempts = (record.attempts || 0) + 1;
-      await record.save();
+    if ((record.attempts || 0) >= (record.maxAttempts || 5)) {
+      await PhoneOtp.deleteOne({ _id: record._id });
+      throw new ApiError(400, "Maximum OTP attempts exceeded. Please request a new OTP.");
+    }
+
+    if (record.otpHash !== hashOtp(cleanOtp)) {
+      const incremented = await PhoneOtp.findOneAndUpdate(
+        { _id: record._id, verified: false },
+        { $inc: { attempts: 1 } },
+        { new: true }
+      );
+      const maxAttempts = incremented?.maxAttempts || record.maxAttempts || 5;
+      const attempts = incremented?.attempts || (record.attempts || 0) + 1;
+      if (attempts >= maxAttempts) {
+        await PhoneOtp.deleteOne({ _id: record._id });
+        throw new ApiError(400, "Maximum OTP attempts exceeded. Please request a new OTP.");
+      }
       throw new ApiError(400, "Incorrect OTP code.");
     }
 
-    record.verified = true;
-    record.verifiedAt = new Date();
-    await record.save();
+    const claimed = await PhoneOtp.findOneAndUpdate(
+      {
+        _id: record._id,
+        verified: false,
+        expiresAt: { $gt: now },
+        attempts: { $lt: record.maxAttempts || 5 }
+      },
+      { $set: { verified: true, verifiedAt: now } },
+      { new: true }
+    );
+
+    if (!claimed) {
+      throw new ApiError(400, "OTP has already been used, exceeded attempts, or expired.");
+    }
 
     targetPhone = phoneNumber;
     targetNormalizedPhone = normalizedPhoneNumber;
@@ -401,8 +472,12 @@ const loginWithOtp = asyncHandler(async (req, res) => {
       throw new ApiError(403, "Your account has been deactivated. Please contact support.");
     }
 
+    if (user.role === "admin") {
+      throw new ApiError(403, "Administrators must sign in through the dedicated admin login portal.");
+    }
+
     // Role verification
-    if (role && role !== "customer" && user.role !== role && user.role !== "admin") {
+    if (role && role !== "customer" && user.role !== role) {
       throw new ApiError(
         403,
         `This mobile number belongs to a ${user.role} account. Please use the ${user.role} login portal.`
@@ -431,12 +506,13 @@ const loginWithOtp = asyncHandler(async (req, res) => {
       }
     }
 
-    // Driver approval status check
-    if (user.role === "driver") {
+    // Driver / Student approval status check
+    if (user.role === "driver" || user.role === "student") {
+      const label = user.role === "driver" ? "driver" : "student partner";
       if (user.approvalStatus === "pending") {
         return res.status(403).json({
           success: false,
-          message: "Your driver registration is under review. Please wait for admin approval.",
+          message: `Your ${label} registration is under review. Please wait for admin approval.`,
           approvalStatus: "pending",
           registrationStatus: "pending",
           requiresApproval: true
@@ -445,10 +521,18 @@ const loginWithOtp = asyncHandler(async (req, res) => {
       if (user.approvalStatus === "rejected") {
         return res.status(403).json({
           success: false,
-          message: `Your driver registration was rejected: ${user.rejectionReason || "Please contact administrator."}`,
+          message: `Your ${label} registration was rejected: ${user.rejectionReason || "Please contact administrator."}`,
           approvalStatus: "rejected",
           rejectionReason: user.rejectionReason,
           rejected: true
+        });
+      }
+      if (user.approvalStatus !== "approved") {
+        return res.status(403).json({
+          success: false,
+          message: `Your ${label} registration is under review. Please wait for admin approval.`,
+          approvalStatus: user.approvalStatus || "pending",
+          requiresApproval: true
         });
       }
     }

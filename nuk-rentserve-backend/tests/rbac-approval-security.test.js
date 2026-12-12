@@ -405,7 +405,7 @@ describe("RBAC, Separate Registration & Admin Approval Security Suite", () => {
     const resubmitRes = await request(app)
       .post("/api/v1/documents/resubmit")
       .set("Authorization", `Bearer ${token}`)
-      .attach("drivingLicenceDocument", Buffer.from("mock-new-dl-bytes"), {
+      .attach("drivingLicenceDocument", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "new-dl.jpg",
         contentType: "image/jpeg"
       });
@@ -541,11 +541,11 @@ describe("RBAC, Separate Registration & Admin Approval Security Suite", () => {
       .field("vehicleRegistrationNumber", "KA 29 B 5500")
       .field("terms", "true")
       .field("consent", "true")
-      .attach("profileImage", Buffer.from("fake-profile-photo"), {
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "driver-photo.jpg",
         contentType: "image/jpeg"
       })
-      .attach("drivingLicenceDocument", Buffer.from("fake-dl-document"), {
+      .attach("drivingLicenceDocument", Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj"), {
         filename: "dl.pdf",
         contentType: "application/pdf"
       });
@@ -567,7 +567,7 @@ describe("RBAC, Separate Registration & Admin Approval Security Suite", () => {
       .field("city", "Bagalkot")
       .field("terms", "true")
       .field("consent", "true")
-      .attach("studentIdCardDocument", Buffer.from("fake-student-id"), {
+      .attach("studentIdCardDocument", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]), {
         filename: "idcard.png",
         contentType: "image/png"
       });

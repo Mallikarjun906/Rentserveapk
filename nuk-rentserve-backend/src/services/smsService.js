@@ -7,11 +7,12 @@ async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
   const normalizedPhone = String(phone).replace(/\D/g, "").slice(-10);
   const message = `Your NUK RentServe OTP is ${otp}. Valid for 5 minutes. Do not share this code with anyone.`;
 
-  // Always log in development/testing for visibility
-  console.log(`[SMS OTP] >>> Code for +91 ${normalizedPhone}: ${otp} (Purpose: ${purpose})`);
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`[SMS OTP DEV] Prepared OTP delivery for +91 ${normalizedPhone} (Purpose: ${purpose})`);
+  }
 
-  // Check if Phone.Email API Key / Client ID is provided for OTP SMS dispatch
-  const phoneEmailKey = process.env.PHONE_EMAIL_API_KEY || process.env.PHONE_EMAIL_CLIENT_ID;
+  // Check if Phone.Email private API Key is provided for OTP SMS dispatch
+  const phoneEmailKey = String(process.env.PHONE_EMAIL_API_KEY || "").trim();
   if (phoneEmailKey) {
     try {
       const response = await fetch("https://api.phone.email/v1/sendmail", {
@@ -25,7 +26,7 @@ async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
           fromPhoneNo: process.env.ADMIN_PHONE || "9999999999",
           toCountrycode: "91",
           toPhoneNo: normalizedPhone,
-          subject: `OTP - ${otp} from NUK RentServe`,
+          subject: "UK RentServe Verification OTP",
           tinyFlag: true,
           messageBody: Buffer.from(`Your NUK RentServe verification code is ${otp}. Valid for 5 minutes.`).toString("base64")
         }),
@@ -34,13 +35,14 @@ async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
       if (response.ok) {
         return { success: true, provider: "phone.email" };
       }
+      console.warn("[SMS OTP] Phone.email returned status:", response.status);
     } catch (err) {
       console.warn("[SMS OTP] Phone.email direct dispatch notice:", err.message);
     }
   }
 
-  // Check if Fast2SMS or other SMS provider API key is provided
-  const fast2SmsKey = process.env.FAST2SMS_API_KEY;
+  // Check if Fast2SMS API key is provided
+  const fast2SmsKey = String(process.env.FAST2SMS_API_KEY || "").trim();
   if (fast2SmsKey) {
     try {
       const response = await fetch("https://www.fast2sms.com/dev/bulkV2", {
@@ -53,22 +55,23 @@ async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
           route: "otp",
           variables_values: otp,
           numbers: normalizedPhone
-        })
+        }),
+        signal: AbortSignal.timeout(6000)
       });
       const data = await response.json();
-      if (!data.return) {
-        console.warn("[SMS OTP] Fast2SMS returned failure:", data.message);
+      if (response.ok && data.return) {
+        return { success: true, provider: "fast2sms" };
       }
-      return { success: true, provider: "fast2sms" };
+      console.warn("[SMS OTP] Fast2SMS returned failure:", data.message || response.status);
     } catch (err) {
       console.error("[SMS OTP] Fast2SMS dispatch failed:", err.message);
     }
   }
 
   // Check if Twilio is configured
-  const twilioSid = process.env.TWILIO_ACCOUNT_SID;
-  const twilioToken = process.env.TWILIO_AUTH_TOKEN;
-  const twilioFrom = process.env.TWILIO_PHONE_NUMBER;
+  const twilioSid = String(process.env.TWILIO_ACCOUNT_SID || "").trim();
+  const twilioToken = String(process.env.TWILIO_AUTH_TOKEN || "").trim();
+  const twilioFrom = String(process.env.TWILIO_PHONE_NUMBER || "").trim();
   if (twilioSid && twilioToken && twilioFrom) {
     try {
       const auth = Buffer.from(`${twilioSid}:${twilioToken}`).toString("base64");
@@ -83,18 +86,23 @@ async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
           Authorization: `Basic ${auth}`,
           "Content-Type": "application/x-www-form-urlencoded"
         },
-        body: body.toString()
+        body: body.toString(),
+        signal: AbortSignal.timeout(6000)
       });
-      if (!res.ok) {
-        console.warn("[SMS OTP] Twilio dispatch returned non-200 status:", res.status);
+      if (res.ok) {
+        return { success: true, provider: "twilio" };
       }
-      return { success: true, provider: "twilio" };
+      console.warn("[SMS OTP] Twilio dispatch returned non-200 status:", res.status);
     } catch (err) {
       console.error("[SMS OTP] Twilio dispatch failed:", err.message);
     }
   }
 
-  return { success: true, provider: "console" };
+  if (process.env.NODE_ENV !== "production") {
+    return { success: true, provider: "console" };
+  }
+
+  return { success: false, provider: "none" };
 }
 
 module.exports = {

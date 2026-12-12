@@ -279,7 +279,7 @@ export function ChatPanel({ thread, onMessageSent }) {
                       {m.senderId.name}
                     </span>
                   )}
-                  {m.attachmentUrl && (
+                  {m.attachmentUrl && /^(https:\/\/|http:\/\/|\/uploads\/)/i.test(m.attachmentUrl) && (
                     <a
                       href={m.attachmentUrl}
                       target="_blank"

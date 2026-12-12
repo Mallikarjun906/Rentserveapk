@@ -1,11 +1,15 @@
+require("dotenv").config();
 const jwt = require("jsonwebtoken");
 
 async function runTests() {
-  const apiKey = "o9l6U47i3BvhYRp6iCHuNhdAkY944oEP";
-  const baseUrl = "http://localhost:5000/api/v1";
+  const apiKey = String(process.env.PHONE_EMAIL_API_KEY || "").trim();
+  if (!apiKey) {
+    throw new Error("PHONE_EMAIL_API_KEY environment variable is required.");
+  }
+  const baseUrl = process.env.API_BASE_URL || "http://localhost:5000/api/v1";
 
   console.log("=== TEST 1: Valid Phone.Email Token Verification ===");
-  const testPhone = "9019968082";
+  const testPhone = process.env.TEST_PHONE || "9000000001";
   const validToken = jwt.sign(
     {
       iss: "phmail",

@@ -1,5 +1,6 @@
 const http = require("http");
 const request = require("supertest");
+const mongoose = require("mongoose");
 const app = require("../src/app");
 const { initSocket } = require("../src/services/socketService");
 const { getAllowedOrigins } = require("../src/config/cors");
@@ -9,6 +10,22 @@ describe("Production CORS & Socket.IO Configuration", () => {
   const originalCorsOrigin = process.env.CORS_ORIGIN;
   const originalAllowedOrigins = process.env.ALLOWED_ORIGINS;
   const originalFrontendUrl = process.env.FRONTEND_URL;
+  const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, "readyState");
+
+  beforeAll(() => {
+    Object.defineProperty(mongoose.connection, "readyState", {
+      get: () => 1,
+      configurable: true,
+    });
+  });
+
+  afterAll(() => {
+    if (originalReadyStateDesc) {
+      Object.defineProperty(mongoose.connection, "readyState", originalReadyStateDesc);
+    } else {
+      delete mongoose.connection.readyState;
+    }
+  });
 
   afterEach(() => {
     process.env.CLIENT_ORIGIN = originalClientOrigin;

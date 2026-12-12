@@ -5,10 +5,7 @@ const asyncHandler = require("../utils/asyncHandler");
 
 const authenticate = asyncHandler(async (req, res, next) => {
   const header = req.headers.authorization || "";
-  let token = header.startsWith("Bearer ") ? header.slice(7) : null;
-  if (!token && req.query && req.query.token) {
-    token = String(req.query.token).trim();
-  }
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
   if (!token) throw new ApiError(401, "Authentication token required.");
 
   let payload;

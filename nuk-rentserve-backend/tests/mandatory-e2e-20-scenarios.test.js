@@ -53,7 +53,7 @@ beforeAll(async () => {
   process.env.JWT_REFRESH_EXPIRES_IN = "7d";
   process.env.NODE_ENV = "test";
 
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryServer.create({ instance: { launchTimeout: 30000 } });
   const uri = mongoServer.getUri();
   await mongoose.connect(uri);
 
@@ -161,8 +161,8 @@ describe("Mandatory 20 End-to-End Production Acceptance Scenarios", () => {
       .field("description", "Master electrician in Navanagar")
       .field("consent", "true")
       .field("terms", "true")
-      .attach("profileImage", Buffer.from("dummy-photo"), { filename: "profile.jpg", contentType: "image/jpeg" })
-      .attach("aadhaarDocument", Buffer.from("dummy-aadhaar-content"), { filename: "aadhaar.pdf", contentType: "application/pdf" });
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), { filename: "profile.jpg", contentType: "image/jpeg" })
+      .attach("aadhaarDocument", Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj"), { filename: "aadhaar.pdf", contentType: "application/pdf" });
 
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
@@ -192,11 +192,17 @@ describe("Mandatory 20 End-to-End Production Acceptance Scenarios", () => {
     expect(found.hasAadhaar).toBe(true);
 
     // Stream document
+    const origFetch = global.fetch;
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      arrayBuffer: async () => Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj"),
+    }));
     const docRes = await request(app)
       .get(`/api/v1/admin/applications/${providerApp._id}/document/aadhaar`)
       .set("Authorization", `Bearer ${adminToken}`);
+    global.fetch = origFetch;
 
-    expect([200, 302]).toContain(docRes.status);
+    expect(docRes.status).toBe(200);
   });
 
   // 11. Admin approval of provider
@@ -374,9 +380,9 @@ describe("Mandatory 20 End-to-End Production Acceptance Scenarios", () => {
       .field("drivingLicenceNumber", "KA2920200001234")
       .field("terms", "true")
       .field("consent", "true")
-      .attach("profileImage", Buffer.from("photo-content"), { filename: "profile.jpg", contentType: "image/jpeg" })
-      .attach("drivingLicenceDocument", Buffer.from("dl-content"), { filename: "dl.pdf", contentType: "application/pdf" })
-      .attach("vehicleRcDocument", Buffer.from("rc-content"), { filename: "rc.jpg", contentType: "image/jpeg" });
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), { filename: "profile.jpg", contentType: "image/jpeg" })
+      .attach("drivingLicenceDocument", Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj"), { filename: "dl.pdf", contentType: "application/pdf" })
+      .attach("vehicleRcDocument", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), { filename: "rc.jpg", contentType: "image/jpeg" });
 
     expect(regRes.status).toBe(201);
     driverUser = await User.findOne({ email: "manju.auto@example.com" });
@@ -470,7 +476,7 @@ describe("Mandatory 20 End-to-End Production Acceptance Scenarios", () => {
       .field("studentIdNumber", "2BA21CS099")
       .field("terms", "true")
       .field("consent", "true")
-      .attach("studentIdCardDocument", Buffer.from("id-card-content"), { filename: "id.jpg", contentType: "image/jpeg" });
+      .attach("studentIdCardDocument", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), { filename: "id.jpg", contentType: "image/jpeg" });
 
     expect(regRes.status).toBe(201);
     studentUser = await User.findOne({ email: "kavita.student@example.com" });

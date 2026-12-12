@@ -651,9 +651,7 @@ const forgotPasswordWithOtp = asyncHandler(async (req, res) => {
     new ApiResponse(
       200,
       {
-        resetToken: rawResetToken,
-        userId: user._id,
-        userRole: user.role
+        resetToken: rawResetToken
       },
       "Phone verified successfully. Please enter your new password."
     )

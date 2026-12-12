@@ -69,6 +69,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [pdfPage, setPdfPage] = useState(1);
+  const [webBlobUrl, setWebBlobUrl] = useState<string | null>(null);
 
   // Consolidate document list
   const activeList: DocumentItem[] =
@@ -90,6 +91,45 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     setActiveIdx(currentIndex);
   }, [currentIndex]);
 
+  // On web, fetch private documents with Authorization header and render via Blob URL (never pass JWT in query string)
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !visible || !currentDoc?.url) {
+      setWebBlobUrl(null);
+      return;
+    }
+
+    let cancelled = false;
+    let createdUrl: string | null = null;
+    setLoading(true);
+    setLoadError(null);
+    setWebBlobUrl(null);
+
+    fetch(currentDoc.url, {
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.blob();
+      })
+      .then((blob) => {
+        if (cancelled) return;
+        createdUrl = URL.createObjectURL(blob);
+        setWebBlobUrl(createdUrl);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoading(false);
+          setLoadError('Failed to securely load document preview.');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [visible, currentDoc?.url, authToken]);
+
   // Reset state when switching documents
   useEffect(() => {
     setZoomLevel(1.0);
@@ -109,11 +149,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     currentDoc.title.toLowerCase().includes('licence') ||
     currentDoc.title.toLowerCase().includes('pdf');
 
-  // Build authenticated stream URL (appends token query param for seamless in-screen rendering)
-  const separator = currentDoc.url.includes('?') ? '&' : '?';
-  const authenticatedUrl = authToken
-    ? `${currentDoc.url}${separator}token=${encodeURIComponent(authToken)}`
-    : currentDoc.url;
+  const safeDocUrl = currentDoc.url;
 
   const handleZoomIn = () => {
     setZoomLevel((prev) => Math.min(prev + 0.35, 3.5));
@@ -276,30 +312,32 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             /* PDF In-Screen Viewer */
             Platform.OS === 'web' ? (
               <View style={styles.webPdfContainer}>
-                <iframe
-                  src={`${authenticatedUrl}#toolbar=1&navpanes=1&scrollbar=1&zoom=${Math.round(
-                    zoomLevel * 100
-                  )}`}
-                  title={currentDoc.title}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    border: 'none',
-                    backgroundColor: '#525659',
-                  }}
-                  onLoad={() => setLoading(false)}
-                  onError={() => {
-                    setLoading(false);
-                    setLoadError('Failed to load PDF document stream.');
-                  }}
-                />
+                {webBlobUrl ? (
+                  <iframe
+                    src={`${webBlobUrl}#toolbar=1&navpanes=1&scrollbar=1&zoom=${Math.round(
+                      zoomLevel * 100
+                    )}`}
+                    title={currentDoc.title}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      border: 'none',
+                      backgroundColor: '#525659',
+                    }}
+                    onLoad={() => setLoading(false)}
+                    onError={() => {
+                      setLoading(false);
+                      setLoadError('Failed to load PDF document stream.');
+                    }}
+                  />
+                ) : null}
               </View>
             ) : (
               /* Native PDF Viewer with WebView */
               <View style={styles.nativePdfContainer}>
                 <WebView
                   source={{
-                    uri: authenticatedUrl,
+                    uri: safeDocUrl,
                     headers: authToken
                       ? { Authorization: `Bearer ${authToken}` }
                       : undefined,
@@ -342,10 +380,11 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             >
               <Image
                 source={{
-                  uri: authenticatedUrl,
-                  headers: authToken
-                    ? { Authorization: `Bearer ${authToken}` }
-                    : undefined,
+                  uri: Platform.OS === 'web' ? webBlobUrl || '' : safeDocUrl,
+                  headers:
+                    Platform.OS !== 'web' && authToken
+                      ? { Authorization: `Bearer ${authToken}` }
+                      : undefined,
                 }}
                 style={[
                   styles.previewImage,

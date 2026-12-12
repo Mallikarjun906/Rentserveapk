@@ -56,7 +56,7 @@ describe("Complete Registration & Profile Photo Integration Tests", () => {
       .field("confirmPassword", "customerpass123")
       .field("city", "Bagalkot")
       .field("terms", "true")
-      .attach("profileImage", Buffer.from("fake-jpg-bytes"), {
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "avatar.jpg",
         contentType: "image/jpeg"
       });
@@ -84,11 +84,11 @@ describe("Complete Registration & Profile Photo Integration Tests", () => {
       .field("description", "Complete residential and commercial electrical wiring")
       .field("terms", "true")
       .field("consent", "true")
-      .attach("profileImage", Buffer.from("fake-profile-bytes"), {
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "suresh.jpg",
         contentType: "image/jpeg"
       })
-      .attach("aadhaarDocument", Buffer.from("fake-aadhaar-bytes"), {
+      .attach("aadhaarDocument", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "aadhaar.jpg",
         contentType: "image/jpeg"
       });
@@ -121,11 +121,11 @@ describe("Complete Registration & Profile Photo Integration Tests", () => {
       .field("drivingLicenceNumber", "KA2920200012345")
       .field("terms", "true")
       .field("consent", "true")
-      .attach("profileImage", Buffer.from("fake-driver-photo"), {
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "driver.jpg",
         contentType: "image/jpeg"
       })
-      .attach("drivingLicenceDocument", Buffer.from("fake-dl-bytes"), {
+      .attach("drivingLicenceDocument", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "dl.jpg",
         contentType: "image/jpeg"
       });
@@ -151,11 +151,11 @@ describe("Complete Registration & Profile Photo Integration Tests", () => {
       .field("studentIdNumber", "2BA21CS045")
       .field("terms", "true")
       .field("consent", "true")
-      .attach("profileImage", Buffer.from("fake-student-photo"), {
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "student.jpg",
         contentType: "image/jpeg"
       })
-      .attach("studentIdCardDocument", Buffer.from("fake-id-card"), {
+      .attach("studentIdCardDocument", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "idcard.jpg",
         contentType: "image/jpeg"
       });
@@ -178,7 +178,7 @@ describe("Complete Registration & Profile Photo Integration Tests", () => {
       .field("password", "ownerpass123")
       .field("city", "Bagalkot")
       .field("terms", "true")
-      .attach("profileImage", Buffer.from("fake-owner-photo"), {
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "owner.jpg",
         contentType: "image/jpeg"
       });
@@ -210,7 +210,7 @@ describe("Complete Registration & Profile Photo Integration Tests", () => {
     const photoRes = await request(app)
       .post("/api/v1/users/me/photo")
       .set("Authorization", `Bearer ${token}`)
-      .attach("profileImage", Buffer.from("new-photo-bytes"), {
+      .attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), {
         filename: "new-profile.jpg",
         contentType: "image/jpeg"
       });

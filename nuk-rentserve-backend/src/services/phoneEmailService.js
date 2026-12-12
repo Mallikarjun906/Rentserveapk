@@ -4,8 +4,7 @@ const PhoneVerificationSession = require("../models/PhoneVerificationSession");
 const ApiError = require("../utils/ApiError");
 const { normalizePhoneNumber } = require("../utils/phoneUtils");
 
-const PHONE_EMAIL_CLIENT_ID =
-  process.env.PHONE_EMAIL_CLIENT_ID || "18875442659397262084";
+const PHONE_EMAIL_CLIENT_ID = String(process.env.PHONE_EMAIL_CLIENT_ID || "").trim();
 
 const MAX_RESPONSE_BYTES = 50 * 1024; // 50 KB limit
 const FETCH_TIMEOUT_MS = 8000; // 8 seconds
@@ -177,7 +176,7 @@ function verifyPhoneEmailJwt(token) {
     throw new ApiError(400, "Phone.Email verification token is required.");
   }
 
-  const apiKey = (process.env.PHONE_EMAIL_API_KEY || "o9l6U47i3BvhYRp6iCHuNhdAkY944oEP").trim();
+  const apiKey = String(process.env.PHONE_EMAIL_API_KEY || "").trim();
   if (!apiKey) {
     throw new ApiError(500, "PHONE_EMAIL_API_KEY is not configured on the server.");
   }
@@ -234,6 +233,7 @@ async function processPhoneVerification({
     "provider-registration",
     "driver-registration",
     "student-registration",
+    "owner-registration",
     "password-reset",
     "profile-verification"
   ];
@@ -301,18 +301,28 @@ async function processPhoneVerification({
   // Verification token expires in 15 minutes
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
-  await PhoneVerificationSession.create({
-    referenceHash,
-    phoneCountryCode,
-    phoneNumber,
-    normalizedPhoneNumber,
-    purpose,
-    used: false,
-    expiresAt,
-    urlHash: identifierHash,
-    ipAddress,
-    userAgent
-  });
+  try {
+    await PhoneVerificationSession.create({
+      referenceHash,
+      phoneCountryCode,
+      phoneNumber,
+      normalizedPhoneNumber,
+      purpose,
+      used: false,
+      expiresAt,
+      urlHash: identifierHash,
+      ipAddress,
+      userAgent
+    });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      throw new ApiError(
+        409,
+        "This verification token has already been processed. Please complete a new verification."
+      );
+    }
+    throw err;
+  }
 
   return {
     verificationToken: rawToken,
@@ -341,12 +351,12 @@ async function consumeVerificationSession({
   const tokenHash = hashToken(verificationToken);
 
   const normExpected = normalizeVerificationPurpose(expectedPurpose);
-  // Compatible purposes
-  let allowedPurposes = [normExpected, expectedPurpose];
-  if (normExpected.includes("registration")) {
-    allowedPurposes.push("registration", "customer-registration");
-  } else if (normExpected.includes("login")) {
-    allowedPurposes.push("login", "customer-login");
+  // Enforce exact purpose match (allowing only legacy un-scoped alias within matching category)
+  const allowedPurposes = Array.from(new Set([normExpected, String(expectedPurpose || "").trim()].filter(Boolean)));
+  if (normExpected === "customer-registration") {
+    allowedPurposes.push("registration");
+  } else if (normExpected === "customer-login") {
+    allowedPurposes.push("login");
   }
 
   // Attempt atomic find and consume

@@ -1,12 +1,81 @@
-node_modules/
-.expo/
-dist/
-npm-debug.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-*.orig.*
+# Environment variables (never commit secrets)
 .env
-.env.local
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+build/
+**/dist/
+**/.expo/
+
+# Private documents, uploads, and database backups
+uploads/
+**/uploads/
+!nuk-rentserve-backend/uploads/.gitkeep
+backups/
+**/backups/
+*.sql
+*.dump
+
+# Keys, certificates, and logs
+*.pem
+*.key
+*.p12
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Database backups
+backups/
+*.dump
+*.bson
+*.archive
+
+# Build files
+dist/
+build/
+.expo/
+.gradle/
+
+# Logs
+*.log
+logs/
+
+# Android signing credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+credentials.json
+
+# Testing
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+.DS_Store
+Thumbs.db
+
+*.keystore
+*.jks

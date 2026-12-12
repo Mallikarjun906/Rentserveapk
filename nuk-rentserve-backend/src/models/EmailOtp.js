@@ -6,7 +6,21 @@ const emailOtpSchema = new mongoose.Schema(
     purpose: {
       type: String,
       required: true,
-      enum: ["customer-registration"],
+      enum: [
+        "customer-registration",
+        "provider-registration",
+        "driver-registration",
+        "student-registration",
+        "owner-registration",
+        "registration",
+        "login",
+        "customer-login",
+        "provider-login",
+        "driver-login",
+        "password-reset",
+        "forgot-password",
+        "profile-verification"
+      ],
       default: "customer-registration"
     },
     otpHash: { type: String, required: true },

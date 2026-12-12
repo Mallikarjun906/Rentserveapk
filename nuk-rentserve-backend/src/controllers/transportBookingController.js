@@ -37,16 +37,18 @@ function coords(value) {
   return { latitude, longitude };
 }
 
+const escapeRegex = (val) => String(val || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 async function getProviderQueue(vehicleType, pickup, pickupCoordinates, excluded = []) {
   const category = typeToCategory[vehicleType] || "Auto";
-  const vTypeLower = String(vehicleType).toLowerCase();
+  const vTypeLower = String(vehicleType || "").toLowerCase();
 
   // Match approved and online drivers across category or vehicleType
   let candidates = await ProviderApplication.find({
     $or: [
       { category },
       { vehicleType: vTypeLower },
-      { category: new RegExp(vehicleType, "i") },
+      { category: new RegExp(escapeRegex(vehicleType), "i") },
     ],
     status: "approved",
     isOnline: { $ne: false },
@@ -274,7 +276,7 @@ const available = asyncHandler(async (req, res) => {
     declinedBy: { $ne: req.user.id },
   })
     .select("-dispatchQueue")
-    .populate("customerId", "name phone location")
+    .populate("customerId", "name location")
     .sort({ scheduledAt: 1 })
     .limit(100);
 
@@ -501,15 +503,16 @@ const updateStatus = asyncHandler(async (req, res) => {
     if (!application) throw new ApiError(403, "Only approved drivers can respond to requests.");
 
     const booking = await TransportBooking.findById(req.params.id).select(
-      "vehicleType customerId pickup destination fare status"
+      "vehicleType customerId pickup destination fare status activeProviderId"
     );
+    if (!booking) throw new ApiError(404, "Transport request not found.");
 
-    const category = typeToCategory[booking?.vehicleType];
+    const category = typeToCategory[booking.vehicleType];
     const matchesCategory =
       category &&
       (category === application.category ||
-        booking?.vehicleType === application.vehicleType?.toLowerCase() ||
-        application.category?.toLowerCase().includes(booking?.vehicleType));
+        booking.vehicleType === application.vehicleType?.toLowerCase() ||
+        application.category?.toLowerCase().includes(booking.vehicleType));
 
     if (!matchesCategory) {
       throw new ApiError(403, "You are not approved for this transport category.");
@@ -588,7 +591,11 @@ const updateStatus = asyncHandler(async (req, res) => {
 
     if (status === "rejected") {
       const declined = await TransportBooking.findOneAndUpdate(
-        { _id: req.params.id, status: "pending" },
+        {
+          _id: req.params.id,
+          status: "pending",
+          $or: [{ activeProviderId: req.user.id }, { activeProviderId: null }]
+        },
         {
           $addToSet: { declinedBy: req.user.id },
           $set: { activeProviderId: null, dispatchExpiresAt: null },
@@ -596,7 +603,7 @@ const updateStatus = asyncHandler(async (req, res) => {
         { new: true }
       );
 
-      if (!declined) throw new ApiError(409, "This request is no longer available.");
+      if (!declined) throw new ApiError(409, "This request is no longer assigned to you or is no longer available.");
 
       const advanced = await dispatchNext(declined);
       const refreshed = await TransportBooking.findById(declined._id);
@@ -618,7 +625,7 @@ const updateStatus = asyncHandler(async (req, res) => {
     );
   }
 
-  if (req.user.role === "customer" && status === "cancelled") {
+  if (["customer", "owner"].includes(req.user.role) && status === "cancelled") {
     const cancelled = await TransportBooking.findOneAndUpdate(
       { _id: req.params.id, customerId: req.user.id, status: "pending" },
       { $set: { status: "cancelled", activeProviderId: null, dispatchExpiresAt: null } },
@@ -664,7 +671,7 @@ const getNearbyDrivers = asyncHandler(async (req, res) => {
     $or: [
       { category },
       { vehicleType: String(vehicleType).toLowerCase() },
-      { category: new RegExp(vehicleType, "i") },
+      { category: new RegExp(escapeRegex(vehicleType), "i") },
     ],
     status: "approved",
     isOnline: { $ne: false },

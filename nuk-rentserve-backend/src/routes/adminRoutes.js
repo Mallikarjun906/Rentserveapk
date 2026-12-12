@@ -32,7 +32,16 @@ router.patch("/properties/:id/status", controller.updateAdminPropertyStatus);
 router.get("/services", controller.listAdminServices);
 router.patch("/services/:id/status", controller.updateAdminServiceStatus);
 
-// 6. Activity & Audit Logs
+// 6. Activity & Audit Logs & Observability
 router.get("/audit-logs", controller.listAuditLogs);
+router.get("/metrics", async (req, res, next) => {
+  try {
+    const { getObservabilitySnapshot } = require("../utils/metrics");
+    const snapshot = await getObservabilitySnapshot();
+    res.json({ success: true, data: snapshot });
+  } catch (err) {
+    next(err);
+  }
+});
 
 module.exports = router;

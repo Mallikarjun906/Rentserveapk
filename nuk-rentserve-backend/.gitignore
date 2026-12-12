@@ -49,8 +49,12 @@ temp/
 .vite/
 
 # Backend uploads and temporary files
+uploads/
 uploads/*
+uploads/private_documents/
+uploads/public_images/
 !uploads/.gitkeep
+private_documents/
 storage/temp/
 
 # Database backups
@@ -59,6 +63,8 @@ storage/temp/
 *.sqlite
 *.db
 backups/
+**/backups/
+deletion-report.json
 
 # Certificates and private keys
 *.pem

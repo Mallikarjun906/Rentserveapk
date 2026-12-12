@@ -27,4 +27,7 @@ const propertySchema = new mongoose.Schema({
   rejectionReason: { type: String, trim: true, default: "" }
 }, { timestamps: true });
 
+propertySchema.index({ status: 1, availability: 1, location: 1, createdAt: -1 });
+propertySchema.index({ ownerId: 1, createdAt: -1 });
+
 module.exports = mongoose.model("Property", propertySchema);

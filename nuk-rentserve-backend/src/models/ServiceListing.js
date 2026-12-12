@@ -22,11 +22,13 @@ const serviceListingSchema = new mongoose.Schema({
   status: { type: String, enum: ["draft", "published", "filled", "closed"], default: "published", index: true }
 }, { timestamps: true });
 
-serviceListingSchema.pre("validate", function(next) {
+serviceListingSchema.pre("validate", function() {
   if (this.priceRange && this.priceRange.min > this.priceRange.max) {
     this.invalidate("priceRange.max", "Maximum price must be greater than or equal to minimum price.");
   }
-  next();
 });
+
+serviceListingSchema.index({ status: 1, categoryId: 1, location: 1, createdAt: -1 });
+serviceListingSchema.index({ providerId: 1, status: 1 });
 
 module.exports = mongoose.model("ServiceListing", serviceListingSchema);

@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const rateLimit = require("express-rate-limit");
 
+const { verifyTurnstile } = require("../middleware/turnstileMiddleware");
 const otpController = require("../controllers/otpController");
 const controller = require("../controllers/authController");
 const registrationController = require("../controllers/registrationController");
@@ -135,13 +136,13 @@ router.put(
 );
 
 // Native Phone OTP & Login Endpoints
-router.post("/phone/send-otp", otpLimiter, phoneOtpController.sendOtp);
+router.post("/phone/send-otp", otpLimiter, verifyTurnstile, phoneOtpController.sendOtp);
 router.post("/phone/verify-otp", otpLimiter, phoneOtpController.verifyOtp);
 router.post("/phone/login-with-otp", loginLimiter, phoneOtpController.loginWithOtp);
 router.post("/login-with-otp", loginLimiter, phoneOtpController.loginWithOtp);
 
 // Dual-mode OTP endpoints (supporting both mobile phone and legacy email)
-router.post("/send-otp", otpLimiter, (req, res, next) => {
+router.post("/send-otp", otpLimiter, verifyTurnstile, (req, res, next) => {
   if (req.body.phone || req.body.phoneNumber || req.body.mobile) {
     return phoneOtpController.sendOtp(req, res, next);
   }
@@ -184,10 +185,7 @@ router.post(
 const jwt = require("jsonwebtoken");
 const optionalAuth = (req, res, next) => {
   const header = req.headers.authorization || "";
-  let token = header.startsWith("Bearer ") ? header.slice(7) : null;
-  if (!token && req.query && req.query.token) {
-    token = String(req.query.token).trim();
-  }
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
   if (token) {
     try {
       const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET);

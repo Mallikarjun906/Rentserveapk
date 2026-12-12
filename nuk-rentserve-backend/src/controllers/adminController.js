@@ -407,7 +407,7 @@ const viewApplicationDocument = asyncHandler(async (req, res) => {
 
   // Check local fallback or demo document
   if (doc.publicId.startsWith("local-") || doc.publicId.startsWith("demo-")) {
-    const filename = doc.publicId.replace("local-", "");
+    const filename = path.basename(doc.publicId.replace("local-", ""));
     let filepath = path.join(PRIVATE_DIR, filename);
     if (!fs.existsSync(filepath)) {
       const candidates = [
@@ -415,10 +415,9 @@ const viewApplicationDocument = asyncHandler(async (req, res) => {
         `${filepath}.jpg`,
         `${filepath}.jpeg`,
         `${filepath}.png`,
+        `${filepath}.webp`,
         path.join(PRIVATE_DIR, `${filename}.pdf`),
-        path.join(PRIVATE_DIR, `${filename}.jpg`),
-        path.join(PRIVATE_DIR, "demo-dl-doc.pdf"),
-        path.join(PRIVATE_DIR, "demo-aadhaar-doc.jpg")
+        path.join(PRIVATE_DIR, `${filename}.jpg`)
       ];
       for (const cand of candidates) {
         if (fs.existsSync(cand)) {
@@ -431,6 +430,8 @@ const viewApplicationDocument = asyncHandler(async (req, res) => {
     if (!fs.existsSync(filepath)) throw new ApiError(404, "Document file not found on server.");
     const isPdf = filepath.endsWith(".pdf") || doc.mimeType === "application/pdf" || doc.resourceType === "raw";
     const mimeType = isPdf ? "application/pdf" : (doc.mimeType || "image/jpeg");
+    res.setHeader("Cache-Control", "no-store, private");
+    res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Type", mimeType);
     res.setHeader("Content-Disposition", `inline; filename="document-${requestedType}${isPdf ? ".pdf" : ".jpg"}"`);
     return fs.createReadStream(filepath).pipe(res);
@@ -473,10 +474,10 @@ const viewApplicationDocument = asyncHandler(async (req, res) => {
       return res.status(200).send(bytes);
     }
   } catch (error) {
-    // Upstream fetch direct streaming unavailable; fall back to signed redirect
+    console.error("Cloudinary document stream error:", error.message);
   }
 
-  return res.redirect(signedUrl);
+  throw new ApiError(502, "Unable to securely retrieve this document.");
 });
 
 // 9. Activity & Audit Logs

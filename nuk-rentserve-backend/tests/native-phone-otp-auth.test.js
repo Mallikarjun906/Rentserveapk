@@ -7,15 +7,19 @@ const PhoneOtp = require("../src/models/PhoneOtp");
 const PhoneVerificationSession = require("../src/models/PhoneVerificationSession");
 
 let mongoServer;
+const originalShowDevOtp = process.env.SHOW_DEV_OTP;
 
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  process.env.SHOW_DEV_OTP = "true";
+  mongoServer = await MongoMemoryServer.create({ instance: { launchTimeout: 30000 } });
   const uri = mongoServer.getUri();
   await mongoose.disconnect();
   await mongoose.connect(uri);
 });
 
 afterAll(async () => {
+  if (originalShowDevOtp === undefined) delete process.env.SHOW_DEV_OTP;
+  else process.env.SHOW_DEV_OTP = originalShowDevOtp;
   await mongoose.disconnect();
   if (mongoServer) await mongoServer.stop();
 });

@@ -1,0 +1,25 @@
+{
+  "name": "UK RentServe — North Karnataka Rentals & Services",
+  "short_name": "UK RentServe",
+  "description": "Find rental homes, rooms, shops, and PGs, and connect with verified local service professionals across North Karnataka.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#C8102E",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/assets/images/Logo.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

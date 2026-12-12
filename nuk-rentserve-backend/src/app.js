@@ -2,8 +2,15 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
+const mongoose = require("mongoose");
 const { corsOptions } = require("./config/cors");
+const { sanitizeRequest } = require("./middleware/sanitizeMiddleware");
+const { requestLogger } = require("./utils/logger");
+const { initMonitoring } = require("./config/monitoring");
+const { createRedisRateLimitStore } = require("./config/redis");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
+
+initMonitoring();
 
 const app = express();
 
@@ -20,7 +27,10 @@ app.options("*", corsMiddleware);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+app.use(sanitizeRequest);
+app.use(requestLogger);
 
+const apiRateLimitStore = createRedisRateLimitStore("rl:api:");
 app.use(
   "/api",
   rateLimit({
@@ -28,19 +38,32 @@ app.use(
     limit: 300,
     standardHeaders: "draft-7",
     legacyHeaders: false,
+    ...(apiRateLimitStore ? { store: apiRateLimitStore } : {}),
   })
 );
 
-// Health checks
-app.get("/health", (req, res) =>
-  res.json({ success: true, message: "NUK RentServe API is running." })
-);
-app.get("/api/health", (req, res) =>
-  res.json({ success: true, message: "NUK RentServe API is running." })
-);
-app.get("/api/v1/health", (req, res) =>
-  res.json({ success: true, message: "NUK RentServe API is running." })
-);
+// Health checks (reflect live MongoDB connection readiness)
+const healthHandler = (req, res) => {
+  const isDbConnected = mongoose.connection && mongoose.connection.readyState === 1;
+  if (!isDbConnected) {
+    return res.status(503).json({
+      success: false,
+      status: "degraded",
+      database: "disconnected",
+      message: "NUK RentServe API database is currently unavailable.",
+    });
+  }
+  return res.status(200).json({
+    success: true,
+    status: "ok",
+    database: "connected",
+    message: "NUK RentServe API is running.",
+  });
+};
+
+app.get("/health", healthHandler);
+app.get("/api/health", healthHandler);
+app.get("/api/v1/health", healthHandler);
 
 // Authentication
 app.use("/api/auth", require("./routes/authRoutes"));

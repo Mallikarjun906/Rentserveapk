@@ -383,7 +383,7 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
         id: `provider-${docType}`,
         docType,
         title,
-        url: `${CONFIG.API_BASE_URL}/documents/mine/${docType}?token=${token}`,
+        url: `${CONFIG.API_BASE_URL}/documents/mine/${docType}`,
         isPdf,
         format: isPdf ? 'pdf' : 'jpg',
       },

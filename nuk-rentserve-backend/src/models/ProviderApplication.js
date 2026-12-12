@@ -100,7 +100,7 @@ const schema = new mongoose.Schema({
 schema.index({ location: "2dsphere" }, { sparse: true });
 schema.index({ applicationType: 1, category: 1, status: 1, isOnline: 1 });
 
-schema.pre("validate", function(next) {
+schema.pre("validate", function() {
   const driverCategories = ["Auto", "Passenger car", "Goods van"];
   if (this.applicationType === "provider" && driverCategories.includes(this.category) && (!Array.isArray(this.vehicleImages) || this.vehicleImages.length < 1)) {
     this.invalidate("vehicleImages", "At least one vehicle photo is required for driver applications.");
@@ -108,7 +108,6 @@ schema.pre("validate", function(next) {
   if (Array.isArray(this.vehicleImages) && this.vehicleImages.length > 5) {
     this.invalidate("vehicleImages", "Maximum five vehicle photos are allowed.");
   }
-  next();
 });
 
 module.exports = mongoose.model("ProviderApplication", schema);

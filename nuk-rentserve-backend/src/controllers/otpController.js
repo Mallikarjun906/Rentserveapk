@@ -14,14 +14,9 @@ const validEmail = (email) =>
 
 const VALID_PURPOSES = new Set([
   "customer-registration",
-  "provider-registration",
-  "driver-registration",
-  "student-registration",
   "registration",
   "login",
   "customer-login",
-  "provider-login",
-  "driver-login",
   "password-reset",
   "forgot-password",
   "profile-verification"
@@ -60,7 +55,7 @@ const send = asyncHandler(async (req, res, next) => {
   const now = new Date();
   const latest = await EmailOtp.findOne({
     email,
-    purpose: "customer-registration"
+    purpose
   }).sort({ createdAt: -1 });
 
   if (latest && now.getTime() - new Date(latest.lastSentAt).getTime() < 60000) {
@@ -78,7 +73,7 @@ const send = asyncHandler(async (req, res, next) => {
   const expiryMinutes = Number(process.env.OTP_EXPIRY_MINUTES) || 5;
   await EmailOtp.create({
     email,
-    purpose: "customer-registration",
+    purpose,
     otpHash: hash(otp),
     expiresAt: new Date(now.getTime() + expiryMinutes * 60000),
     lastSentAt: now,
@@ -105,21 +100,22 @@ const verify = asyncHandler(async (req, res, next) => {
 
   const email = String(req.body.email || "").trim().toLowerCase();
   const otp = String(req.body.otp || "").trim();
-  validatePurpose(req.body.purpose);
+  const purpose = validatePurpose(req.body.purpose);
 
   if (!validEmail(email) || !/^\d{6}$/.test(otp)) {
     throw new ApiError(400, "Enter a valid email and six-digit OTP.");
   }
 
+  const now = new Date();
   const record = await EmailOtp.findOne({
     email,
-    purpose: "customer-registration",
+    purpose,
     consumedAt: null
   }).sort({ createdAt: -1 });
 
   if (
     !record ||
-    record.expiresAt <= new Date() ||
+    record.expiresAt <= now ||
     record.verifiedAt ||
     (record.attempts || 0) >= 5
   ) {
@@ -127,15 +123,39 @@ const verify = asyncHandler(async (req, res, next) => {
   }
 
   if (record.otpHash !== hash(otp)) {
-    record.attempts = (record.attempts || 0) + 1;
-    await record.save();
+    const incremented = await EmailOtp.findOneAndUpdate(
+      { _id: record._id, verifiedAt: null },
+      { $inc: { attempts: 1 } },
+      { new: true }
+    );
+    if ((incremented?.attempts || (record.attempts || 0) + 1) >= 5) {
+      await EmailOtp.deleteOne({ _id: record._id });
+      throw new ApiError(400, "Maximum OTP attempts exceeded. Request a new code.");
+    }
     throw new ApiError(400, "Incorrect OTP.");
   }
 
   const verificationToken = crypto.randomBytes(32).toString("hex");
-  record.verifiedAt = new Date();
-  record.verificationTokenHash = hash(verificationToken);
-  await record.save();
+  const claimed = await EmailOtp.findOneAndUpdate(
+    {
+      _id: record._id,
+      verifiedAt: null,
+      consumedAt: null,
+      expiresAt: { $gt: now },
+      attempts: { $lt: 5 }
+    },
+    {
+      $set: {
+        verifiedAt: now,
+        verificationTokenHash: hash(verificationToken)
+      }
+    },
+    { new: true }
+  );
+
+  if (!claimed) {
+    throw new ApiError(400, "OTP is invalid or already verified. Request a new code.");
+  }
 
   return res.status(200).json(
     new ApiResponse(

@@ -37,7 +37,8 @@ async function canAccessChatThread(roomId, user) {
       sBooking.customerId?.toString() === user.id ||
       sBooking.providerId?.toString() === user.id ||
       sBooking.ownerId?.toString() === user.id ||
-      (sBooking.eligibleProviders || []).some((p) => p.toString() === user.id)
+      (!sBooking.providerId &&
+        (sBooking.eligibleProviders || []).some((p) => p.toString() === user.id))
     );
   }
 
@@ -56,31 +57,30 @@ function initSocket(httpServer) {
     try {
       const token =
         socket.handshake.auth?.token ||
-        socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "") ||
-        socket.handshake.query?.token;
+        socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "");
 
       if (!token) {
-        // Allow anonymous connection for public tracking if booking ID provided
         socket.user = null;
         return next();
       }
 
-      const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+      const secret = process.env.JWT_ACCESS_SECRET;
+      if (!secret) {
+        return next(new Error("Socket authentication misconfigured."));
+      }
+
       jwt.verify(token, secret, (err, decoded) => {
-        if (err) {
-          // Token expired or invalid, still connect as guest
-          socket.user = null;
-          return next();
+        if (err || !decoded?.sub) {
+          return next(new Error("Unauthorized: invalid or expired authentication token."));
         }
         socket.user = {
           ...decoded,
-          id: decoded.sub || decoded.id,
+          id: decoded.sub,
         };
         next();
       });
     } catch {
-      socket.user = null;
-      next();
+      return next(new Error("Unauthorized socket connection."));
     }
   });
 
@@ -183,13 +183,6 @@ function initSocket(httpServer) {
         readerId: user.id,
         readAt: new Date().toISOString(),
       });
-    });
-
-    socket.on("chat:leave", ({ conversationId, bookingId }) => {
-      const room = conversationId || bookingId;
-      if (room) {
-        socket.leave(`chat:${room}`);
-      }
     });
 
     // Driver broadcasts live GPS location

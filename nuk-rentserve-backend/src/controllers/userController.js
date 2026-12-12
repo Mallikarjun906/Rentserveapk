@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const Property = require("../models/Property");
+const ServiceListing = require("../models/ServiceListing");
 const ServiceProvider = require("../models/ServiceProvider");
 const ProviderApplication = require("../models/ProviderApplication");
 const AuditLog = require("../models/AuditLog");
@@ -34,7 +35,14 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 const updateMe = asyncHandler(async (req, res) => {
-  const allowed = ["name", "phone", "location", "isOnline"];
+  if (req.body.phone !== undefined) {
+    throw new ApiError(
+      400,
+      "Direct phone number changes are not allowed. Complete OTP verification via profile verification first."
+    );
+  }
+
+  const allowed = ["name", "location", "isOnline"];
   const updates = {};
   for (const key of allowed) {
     if (req.body[key] !== undefined) updates[key] = req.body[key];
@@ -46,11 +54,15 @@ const updateMe = asyncHandler(async (req, res) => {
     const uploaded = await uploadPublicImage(profileFile);
     updates.profileImage = { url: uploaded.url, publicId: uploaded.publicId };
   } else if (req.body.profileImageUrl) {
-    updates.profileImage = { url: String(req.body.profileImageUrl).trim(), publicId: "" };
+    const cleanUrl = String(req.body.profileImageUrl).trim();
+    if (!/^https:\/\/.+/i.test(cleanUrl)) {
+      throw new ApiError(400, "Profile image URL must use https://.");
+    }
+    updates.profileImage = { url: cleanUrl, publicId: "" };
   }
 
   if (!Object.keys(updates).length) {
-    throw new ApiError(400, "Provide name, phone, location, isOnline, or profileImage to update.");
+    throw new ApiError(400, "Provide name, location, isOnline, or profileImage to update.");
   }
 
   const user = await User.findByIdAndUpdate(req.user.id, updates, { new: true, runValidators: true }).select(
@@ -94,35 +106,102 @@ const deleteAccount = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id);
   if (!user) throw new ApiError(404, "User not found.");
 
-  // Anonymize personal data in compliance with DPDP Act 2023
+  const originalRole = user.role;
+  const originalEmail = user.email;
+  const reasonText = String(req.body?.reason || "User requested self-deletion").trim().slice(0, 500);
   const anonymizedEmail = `deleted_${user._id}_${Date.now()}@anonymized.local`;
-  user.name = "Deactivated User";
-  user.email = anonymizedEmail;
-  user.phone = "";
-  user.phoneNumber = "";
-  user.normalizedPhoneNumber = undefined;
-  user.phoneVerified = false;
-  user.password = undefined;
-  user.profileImage = { url: "", publicId: "" };
-  user.isActive = false;
-  user.isOnline = false;
-  user.refreshTokenHash = undefined;
-  await user.save();
 
-  // Deactivate linked applications and listings
-  await ProviderApplication.updateMany(
-    { userId: user._id },
-    { $set: { status: "rejected", isOnline: false, rejectionReason: "Account deleted by user request." } }
-  );
+  const applyAccountDeletion = async (session = null) => {
+    const opts = session ? { session } : {};
 
-  await AuditLog.create({
-    adminId: null,
-    action: "ACCOUNT_DELETED_BY_USER",
-    targetType: "User",
-    targetId: user._id,
-    details: { reason: req.body?.reason || "User requested self-deletion" },
-    ipAddress: req.ip
-  });
+    user.name = "Deleted User";
+    user.email = anonymizedEmail;
+    user.phone = "";
+    user.phoneNumber = "";
+    user.normalizedPhoneNumber = undefined;
+    user.phoneVerified = false;
+    user.password = undefined;
+    user.googleId = undefined;
+    user.authProvider = "local";
+    user.profileImage = { url: "", publicId: "" };
+    user.isActive = false;
+    user.isOnline = false;
+    user.refreshTokenHash = undefined;
+    user.savedProperties = [];
+    await user.save(opts);
+
+    await ProviderApplication.updateMany(
+      { userId: user._id },
+      {
+        $set: {
+          status: "rejected",
+          isOnline: false,
+          fullName: "Deleted User",
+          email: anonymizedEmail,
+          phone: "",
+          rejectionReason: "Account deleted by user request."
+        }
+      },
+      opts
+    );
+
+    await ServiceProvider.updateMany(
+      { userId: user._id },
+      { $set: { availability: false, name: "Deleted Provider", phone: "" } },
+      opts
+    );
+
+    await ServiceListing.updateMany(
+      { providerId: user._id },
+      { $set: { status: "closed", availability: false } },
+      opts
+    );
+
+    await Property.updateMany(
+      { ownerId: user._id },
+      { $set: { status: "closed", availability: false, studentContact: "" } },
+      opts
+    );
+
+    await AuditLog.create(
+      [
+        {
+          userId: user._id,
+          targetUserId: user._id,
+          targetUserEmail: originalEmail || "",
+          targetRole: originalRole || "",
+          action: "ACCOUNT_DELETED_BY_USER",
+          details: reasonText,
+          reason: reasonText,
+          metadata: { selfService: true },
+          ipAddress: req.ip || ""
+        }
+      ],
+      opts
+    );
+  };
+
+  let session = null;
+  try {
+    session = await mongoose.startSession();
+    await session.withTransaction(async () => {
+      await applyAccountDeletion(session);
+    });
+  } catch (err) {
+    const msg = String(err?.message || "");
+    const nonReplicaSet =
+      msg.includes("Transaction numbers are only allowed on a replica set") ||
+      msg.includes("startSession") ||
+      msg.includes("sessions are not supported");
+    if (!nonReplicaSet) {
+      throw err;
+    }
+    await applyAccountDeletion(null);
+  } finally {
+    if (session) {
+      await session.endSession().catch(() => {});
+    }
+  }
 
   res.json(new ApiResponse(200, null, "Your account and personal data have been successfully deleted."));
 });

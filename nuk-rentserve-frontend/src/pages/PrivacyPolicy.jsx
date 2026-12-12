@@ -62,15 +62,15 @@ export default function PrivacyPolicy() {
             4. Privacy by Design: Controlled Contact Disclosure
           </h2>
           <p>
-            To protect your privacy against unsolicited marketing or harassment, <b>phone numbers and personal contact information are masked by default</b>. Contact details are revealed to the counterpart only when:
+            To protect customer privacy against unsolicited marketing or harassment, <b>customer personal phone numbers and identity documents are never published publicly</b>. Customer contact details for service or ride requests are shared with a counterpart only when:
           </p>
           <ul style={{ paddingLeft: '24px', marginTop: '8px' }}>
-            <li>A service provider explicitly accepts a customer's service request.</li>
-            <li>An auto or car driver accepts a customer's ride booking.</li>
+            <li>An approved service provider accepts a customer's service request.</li>
+            <li>An approved auto or car driver accepts a customer's ride booking.</li>
             <li>A property owner responds to an authenticated rental enquiry.</li>
           </ul>
           <p>
-            Private verification documents (such as Driving Licences and Aadhaar copies) are <b>never exposed publicly</b> or shared with other platform users.
+            In accordance with UK RentServe's direct contact-based marketplace model, business contact numbers explicitly submitted by approved service providers and property owners for public listing discovery may be displayed on published profiles and listings. Private verification documents (such as Aadhaar, Voter ID, Driving Licences, Vehicle RC, and Student ID copies) remain strictly restricted to the document owner and authorized administrators and are <b>never shared publicly</b>.
           </p>
         </section>
 

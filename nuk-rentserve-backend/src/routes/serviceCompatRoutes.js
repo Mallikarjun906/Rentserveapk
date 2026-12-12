@@ -40,13 +40,17 @@ router.get("/:id", async (req, res, next) => {
       return res.json(new ApiResponse(200, shape(item)));
     }
 
-    // Fallback: check ProviderApplication or User by ID
-    let app = await ProviderApplication.findById(req.params.id).populate("userId", "name phone location email").lean();
+    // Fallback: check approved ProviderApplication or approved provider User by ID
+    let app = await ProviderApplication.findOne({ _id: req.params.id, status: "approved" })
+      .populate("userId", "name phone location approvalStatus isActive")
+      .lean();
     if (!app) {
-      app = await ProviderApplication.findOne({ userId: req.params.id }).populate("userId", "name phone location email").lean();
+      app = await ProviderApplication.findOne({ userId: req.params.id, status: "approved" })
+        .populate("userId", "name phone location approvalStatus isActive")
+        .lean();
     }
 
-    if (app) {
+    if (app && app.userId?.isActive !== false) {
       const u = app.userId;
       const shapedApp = {
         _id: app._id,

@@ -113,8 +113,12 @@ const register = asyncHandler(async (req, res) => {
 
 /* Traditional email/mobile and password login */
 const login = asyncHandler(async (req, res) => {
-  const { email, identifier, login: bodyLogin, password } = req.body;
-  const loginId = String(identifier || email || bodyLogin || "").trim();
+  const rawLogin = req.body.identifier ?? req.body.email ?? req.body.login ?? "";
+  const password = req.body.password;
+  if (typeof rawLogin !== "string" || typeof password !== "string") {
+    throw new ApiError(400, "Email/mobile number and password must be valid text.");
+  }
+  const loginId = rawLogin.trim();
 
   if (!loginId || !password) {
     throw new ApiError(400, "Email/mobile number and password are required.");
@@ -131,8 +135,19 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(403, "Account is inactive.");
   }
 
-  // Provider approval status validation
-  if (user.role === "provider") {
+  if (user.role === "admin") {
+    throw new ApiError(403, "Administrators must sign in through the dedicated admin login portal.");
+  }
+
+  // Approval status validation for all moderated roles
+  if (["provider", "driver", "student"].includes(user.role)) {
+    const roleLabel =
+      user.role === "provider"
+        ? "provider"
+        : user.role === "driver"
+          ? "driver"
+          : "student partner";
+
     if (user.approvalStatus === "pending") {
       throw new ApiError(
         403,
@@ -143,13 +158,13 @@ const login = asyncHandler(async (req, res) => {
       const reason = user.rejectionReason ? ` Reason: ${user.rejectionReason}` : "";
       throw new ApiError(
         403,
-        `Your provider registration was rejected by administrator.${reason} You may resubmit documents.`
+        `Your ${roleLabel} registration was rejected by administrator.${reason} You may resubmit documents.`
       );
     }
     if (user.approvalStatus === "suspended") {
       throw new ApiError(
         403,
-        "Your provider account has been suspended. Please contact support."
+        `Your ${roleLabel} account has been suspended. Please contact support.`
       );
     }
     if (user.approvalStatus !== "approved") {

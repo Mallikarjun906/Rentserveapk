@@ -2,6 +2,7 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const { cloudinary, cloudinaryConfigured } = require("../config/cloudinary");
+const { assertValidFileSignature } = require("../utils/fileSignature");
 const ApiError = require("../utils/ApiError");
 
 const PRIVATE_DIR = path.join(__dirname, "../../uploads/private_documents");
@@ -30,7 +31,9 @@ function maskIdentifier(idStr) {
 
 async function uploadPublicImage(file) {
   if (!file || !file.buffer) throw new ApiError(400, "Missing image file.");
-  
+  const sig = assertValidFileSignature(file.buffer, { allowPdf: false, fieldName: file.fieldname || "image" });
+  if (!sig.valid) throw new ApiError(400, sig.reason);
+
   if (cloudinaryConfigured) {
     try {
       return await new Promise((resolve, reject) => {
@@ -45,12 +48,17 @@ async function uploadPublicImage(file) {
         ).end(file.buffer);
       });
     } catch (cErr) {
+      if (process.env.NODE_ENV === "production") {
+        throw new ApiError(502, "Public image upload failed.");
+      }
       console.warn("Cloudinary public image upload failed, falling back to local storage:", cErr.message);
     }
+  } else if (process.env.NODE_ENV === "production") {
+    throw new ApiError(503, "Image storage is not configured on the server.");
   }
 
-  // Local fallback
-  const filename = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${path.extname(file.originalname || ".jpg")}`;
+  // Local fallback strictly outside production using signature-derived extension
+  const filename = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${sig.ext}`;
   const filepath = path.join(PUBLIC_DIR, filename);
   fs.writeFileSync(filepath, file.buffer);
   return {
@@ -61,7 +69,10 @@ async function uploadPublicImage(file) {
 
 async function uploadPrivateDocument(file, docType = "document") {
   if (!file || !file.buffer) throw new ApiError(400, "Missing document file.");
-  const isPdf = file.mimetype === "application/pdf";
+  const sig = assertValidFileSignature(file.buffer, { allowPdf: true, fieldName: docType });
+  if (!sig.valid) throw new ApiError(400, sig.reason);
+
+  const isPdf = sig.isPdf;
   const resourceType = isPdf ? "raw" : "image";
 
   if (cloudinaryConfigured) {
@@ -81,7 +92,7 @@ async function uploadPrivateDocument(file, docType = "document") {
             resolve({
               publicId: result.public_id,
               resourceType,
-              mimeType: file.mimetype,
+              mimeType: sig.mime,
               uploadedAt: new Date(),
               url: "" // NEVER expose raw cloud URL directly in public responses
             });
@@ -89,19 +100,24 @@ async function uploadPrivateDocument(file, docType = "document") {
         ).end(file.buffer);
       });
     } catch (cErr) {
+      if (process.env.NODE_ENV === "production") {
+        throw new ApiError(502, "Private document upload failed.");
+      }
       console.warn("Cloudinary private document upload failed, falling back to local private storage:", cErr.message);
     }
+  } else if (process.env.NODE_ENV === "production") {
+    throw new ApiError(503, "Private document storage is not configured on the server.");
   }
 
-  // Local fallback in secure directory outside public web root
-  const filename = `doc-${Date.now()}-${crypto.randomBytes(12).toString("hex")}${path.extname(file.originalname || (isPdf ? ".pdf" : ".jpg"))}`;
+  // Local fallback strictly outside production using signature-derived extension
+  const filename = `doc-${Date.now()}-${crypto.randomBytes(12).toString("hex")}${sig.ext}`;
   const filepath = path.join(PRIVATE_DIR, filename);
   fs.writeFileSync(filepath, file.buffer);
 
   return {
     publicId: `local-${filename}`,
     resourceType,
-    mimeType: file.mimetype,
+    mimeType: sig.mime,
     uploadedAt: new Date(),
     url: "" // Private
   };

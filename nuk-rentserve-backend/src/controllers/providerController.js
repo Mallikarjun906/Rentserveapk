@@ -134,7 +134,9 @@ const getPublicProviderById = asyncHandler(async (req, res) => {
   }
 
   // 1. Try ProviderApplication
-  let app = await ProviderApplication.findById(id).populate("userId", "name email phone location isOnline profileImage").lean();
+  let app = await ProviderApplication.findById(id)
+    .populate("userId", "name phone location isOnline profileImage approvalStatus isActive")
+    .lean();
   let user = null;
   let profile = null;
 
@@ -143,13 +145,17 @@ const getPublicProviderById = asyncHandler(async (req, res) => {
     profile = await ServiceProvider.findOne({ userId: user?._id || user }).lean();
   } else {
     // 2. Try User directly
-    user = await User.findById(id).select("name email phone location isOnline profileImage role approvalStatus").lean();
+    user = await User.findById(id)
+      .select("name phone location isOnline profileImage role approvalStatus isActive")
+      .lean();
     if (user) {
       app = await ProviderApplication.findOne({ userId: user._id, applicationType: "provider" }).lean();
       profile = await ServiceProvider.findOne({ userId: user._id }).lean();
     } else {
       // 3. Try ServiceProvider
-      profile = await ServiceProvider.findById(id).populate("userId", "name email phone location isOnline profileImage").lean();
+      profile = await ServiceProvider.findById(id)
+        .populate("userId", "name phone location isOnline profileImage approvalStatus isActive")
+        .lean();
       if (profile) {
         user = profile.userId;
         app = await ProviderApplication.findOne({ userId: user?._id || user, applicationType: "provider" }).lean();
@@ -157,7 +163,11 @@ const getPublicProviderById = asyncHandler(async (req, res) => {
     }
   }
 
-  if (!user && !app) {
+  const isApprovedProvider =
+    (app?.status === "approved" || user?.approvalStatus === "approved") &&
+    user?.isActive !== false;
+
+  if ((!user && !app) || !isApprovedProvider) {
     throw new ApiError(404, "Provider not found.");
   }
 

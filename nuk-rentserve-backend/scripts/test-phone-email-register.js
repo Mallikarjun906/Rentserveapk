@@ -1,8 +1,12 @@
+require("dotenv").config();
 const jwt = require("jsonwebtoken");
 
 async function runRegistrationTests() {
-  const apiKey = "o9l6U47i3BvhYRp6iCHuNhdAkY944oEP";
-  const baseUrl = "http://localhost:5000/api/v1";
+  const apiKey = String(process.env.PHONE_EMAIL_API_KEY || "").trim();
+  if (!apiKey) {
+    throw new Error("PHONE_EMAIL_API_KEY environment variable is required.");
+  }
+  const baseUrl = process.env.API_BASE_URL || "http://localhost:5000/api/v1";
 
   console.log("=== TEST: Customer Registration with Phone.Email Verification ===");
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);

@@ -585,10 +585,11 @@ export function ProviderLogin() {
         method: 'POST',
         body: { identifier: form.identifier.trim(), password: form.password }
       });
-      const user = saveSession(data);
-      if (user.role !== 'provider' && user.role !== 'admin') {
-        throw new Error('This account is registered as ' + user.role + '. Please use the correct login portal.');
+      const candidateUser = data?.user;
+      if (candidateUser && candidateUser.role !== 'provider' && candidateUser.role !== 'admin') {
+        throw new Error('This account is registered as ' + candidateUser.role + '. Please use the correct login portal.');
       }
+      saveSession(data);
       nav('/provider/dashboard', { replace: true });
     } catch (err) {
       const msg = err.message || '';
@@ -724,10 +725,11 @@ export function DriverLogin() {
         method: 'POST',
         body: { email: loginId, identifier: loginId, login: loginId, password: form.password }
       });
-      const user = saveSession(data);
-      if (user.role !== 'driver' && user.role !== 'admin') {
-        throw new Error('This account is registered as ' + user.role + '. Please use the driver login portal with driver credentials.');
+      const candidateUser = data?.user;
+      if (candidateUser && candidateUser.role !== 'driver' && candidateUser.role !== 'admin') {
+        throw new Error('This account is registered as ' + candidateUser.role + '. Please use the driver login portal with driver credentials.');
       }
+      saveSession(data);
       nav('/driver/dashboard', { replace: true });
     } catch (err) {
       setError(err.message);
@@ -797,10 +799,11 @@ export function StudentLogin() {
         method: 'POST',
         body: { email: loginId, identifier: loginId, login: loginId, password: form.password }
       });
-      const user = saveSession(data);
-      if (user.role !== 'student' && user.role !== 'admin') {
-        throw new Error('This account is registered as ' + user.role + '. Please sign in with your verified student account.');
+      const candidateUser = data?.user;
+      if (candidateUser && candidateUser.role !== 'student' && candidateUser.role !== 'admin') {
+        throw new Error('This account is registered as ' + candidateUser.role + '. Please sign in with your verified student account.');
       }
+      saveSession(data);
       nav('/student/dashboard', { replace: true });
     } catch (err) {
       setError(err.message);
@@ -870,10 +873,11 @@ export function AdminLogin() {
         method: 'POST',
         body: { email: loginId, identifier: loginId, login: loginId, password: form.password }
       });
-      const user = saveSession(data);
-      if (user.role !== 'admin') {
+      const candidateUser = data?.user;
+      if (!candidateUser || candidateUser.role !== 'admin') {
         throw new Error('Access denied. Only system administrators can access this portal.');
       }
+      saveSession(data);
       nav('/admin', { replace: true });
     } catch (err) {
       setError(err.message);

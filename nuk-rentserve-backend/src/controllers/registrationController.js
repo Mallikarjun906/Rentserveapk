@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
@@ -587,6 +588,9 @@ const resubmitDocuments = asyncHandler(async (req, res) => {
 // 5. Secure Private Document View
 const viewPrivateDocument = asyncHandler(async (req, res) => {
   const { applicationId, docType } = req.params;
+  if (!mongoose.isValidObjectId(applicationId)) {
+    throw new ApiError(400, "Invalid application ID.");
+  }
   const application = await ProviderApplication.findById(applicationId);
   if (!application) throw new ApiError(404, "Application record not found.");
 
@@ -605,20 +609,15 @@ const viewPrivateDocument = asyncHandler(async (req, res) => {
   const doc =
     application[requestedType] ||
     application[normalizedKey] ||
-    (requestedType === "profileImage" ? application.profileImage : null) ||
-    application.aadhaarDocument ||
-    application.drivingLicenceDocument ||
-    application.studentIdCardDocument ||
-    application.addressProofDocument ||
-    application.vehicleRcDocument;
+    (requestedType === "profileImage" ? application.profileImage : null);
 
-  if (!doc || !doc.publicId) {
+  if (!doc || !doc.publicId || doc.publicId.startsWith("demo-")) {
     throw new ApiError(404, "Requested document is not present in this application.");
   }
 
-  // If stored in local private storage or demo document
-  if (doc.publicId.startsWith("local-") || doc.publicId.startsWith("demo-")) {
-    const filename = doc.publicId.replace("local-", "");
+  // If stored in local private storage outside public web root
+  if (doc.publicId.startsWith("local-")) {
+    const filename = path.basename(doc.publicId.replace("local-", ""));
     let filepath = path.join(PRIVATE_DIR, filename);
     if (!fs.existsSync(filepath)) {
       const candidates = [
@@ -626,10 +625,9 @@ const viewPrivateDocument = asyncHandler(async (req, res) => {
         `${filepath}.jpg`,
         `${filepath}.jpeg`,
         `${filepath}.png`,
+        `${filepath}.webp`,
         path.join(PRIVATE_DIR, `${filename}.pdf`),
-        path.join(PRIVATE_DIR, `${filename}.jpg`),
-        path.join(PRIVATE_DIR, "demo-dl-doc.pdf"),
-        path.join(PRIVATE_DIR, "demo-aadhaar-doc.jpg")
+        path.join(PRIVATE_DIR, `${filename}.jpg`)
       ];
       for (const cand of candidates) {
         if (fs.existsSync(cand)) {
@@ -641,21 +639,48 @@ const viewPrivateDocument = asyncHandler(async (req, res) => {
     if (!fs.existsSync(filepath)) throw new ApiError(404, "Document file not found on disk.");
     const isPdf = filepath.endsWith(".pdf") || doc.mimeType === "application/pdf" || doc.resourceType === "raw";
     const mimeType = isPdf ? "application/pdf" : (doc.mimeType || "image/jpeg");
+    res.setHeader("Cache-Control", "no-store, private");
+    res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Type", mimeType);
     res.setHeader("Content-Disposition", `inline; filename="${path.basename(filepath)}"`);
     return fs.createReadStream(filepath).pipe(res);
   }
 
-  // If stored in Cloudinary authenticated asset
-  const { cloudinary } = require("../config/cloudinary");
-  const url = cloudinary.url(doc.publicId, {
-    type: "authenticated",
-    sign_url: true,
-    expires_at: Math.floor(Date.now() / 1000) + 300, // 5 min signature
-    resource_type: doc.resourceType || "image"
-  });
+  // Stream authenticated Cloudinary asset server-side without exposing signed URL redirects
+  const { cloudinary, cloudinaryConfigured } = require("../config/cloudinary");
+  if (!cloudinaryConfigured) throw new ApiError(503, "Private document storage is not configured.");
+  const mimeType = doc.mimeType || (doc.resourceType === "raw" ? "application/pdf" : "image/jpeg");
+  const ext = mimeType === "application/pdf" ? "pdf" : mimeType === "image/png" ? "png" : "jpg";
 
-  return res.redirect(url);
+  const url =
+    cloudinary.utils && typeof cloudinary.utils.private_download_url === "function"
+      ? cloudinary.utils.private_download_url(doc.publicId, ext, {
+          resource_type: doc.resourceType || "image",
+          type: "authenticated",
+          expires_at: Math.floor(Date.now() / 1000) + 60
+        })
+      : cloudinary.url(doc.publicId, {
+          type: "authenticated",
+          sign_url: true,
+          expires_at: Math.floor(Date.now() / 1000) + 60,
+          resource_type: doc.resourceType || "image"
+        });
+
+  try {
+    const upstream = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(5000) });
+    if (upstream && upstream.ok) {
+      const bytes = Buffer.from(await upstream.arrayBuffer());
+      res.set("Cache-Control", "no-store, private");
+      res.set("X-Content-Type-Options", "nosniff");
+      res.set("Content-Type", mimeType);
+      res.set("Content-Disposition", `inline; filename="identity-document.${ext}"`);
+      return res.status(200).send(bytes);
+    }
+  } catch (err) {
+    console.error("Private document upstream fetch failed:", err.message);
+  }
+
+  throw new ApiError(502, "Unable to securely retrieve this document.");
 });
 
 // 6. Get current authenticated user's own application

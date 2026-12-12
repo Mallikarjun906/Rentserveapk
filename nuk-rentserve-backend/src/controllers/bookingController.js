@@ -41,25 +41,30 @@ const create = asyncHandler(async (req, res) => {
 
     // 1A. Direct providerId resolution (User ID, ProviderApplication ID, or ServiceProvider ID)
     if (providerId && mongoose.isValidObjectId(providerId)) {
-      const pUser = await User.findById(providerId).select("_id role approvalStatus name location");
-      if (pUser && (pUser.role === "provider" || pUser.role === "admin")) {
+      const pUser = await User.findById(providerId).select("_id role approvalStatus isActive name location");
+      if (pUser && pUser.isActive !== false && pUser.role === "provider" && pUser.approvalStatus === "approved") {
         targetProviderId = pUser._id;
-        const app = await ProviderApplication.findOne({ userId: pUser._id, applicationType: "provider" }).select("category");
+        const app = await ProviderApplication.findOne({
+          userId: pUser._id,
+          applicationType: "provider",
+          status: "approved"
+        }).select("category");
         if (app?.category) inheritedCategory = app.category;
-      } else {
-        let app = await ProviderApplication.findById(providerId).select("userId category status");
+      } else if (!pUser) {
+        let app = await ProviderApplication.findOne({ _id: providerId, status: "approved" }).select("userId category status");
         if (!app) {
-          app = await ProviderApplication.findOne({ userId: providerId }).select("userId category status");
+          app = await ProviderApplication.findOne({ userId: providerId, status: "approved" }).select("userId category status");
         }
         if (app?.userId) {
           targetProviderId = app.userId;
           if (app.category) inheritedCategory = app.category;
-        } else if (pUser) {
-          targetProviderId = pUser._id;
         } else {
           const sp = await ServiceProvider.findById(providerId).select("userId");
           if (sp?.userId) {
-            targetProviderId = sp.userId;
+            const spUser = await User.findById(sp.userId).select("_id role approvalStatus isActive");
+            if (spUser && spUser.isActive !== false && spUser.approvalStatus === "approved") {
+              targetProviderId = spUser._id;
+            }
           }
         }
       }
@@ -273,7 +278,20 @@ const received = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1 })
     .limit(100);
 
-  res.json(new ApiResponse(200, items));
+  // Mask customer contact details on unaccepted pending bookings to protect customer privacy
+  const sanitizedItems = items.map((doc) => {
+    const obj = doc.toObject();
+    if (req.user.role !== "admin" && obj.status === "pending" && obj.customerId && !obj.providerId) {
+      obj.customerId = {
+        _id: obj.customerId._id,
+        name: obj.customerId.name,
+        location: obj.customerId.location
+      };
+    }
+    return obj;
+  });
+
+  res.json(new ApiResponse(200, sanitizedItems));
 });
 
 const updateStatus = asyncHandler(async (req, res) => {
@@ -292,16 +310,22 @@ const updateStatus = asyncHandler(async (req, res) => {
   const isOwner = booking.ownerId && booking.ownerId._id?.toString() === req.user.id;
   const isCustomer = booking.customerId && booking.customerId._id?.toString() === req.user.id;
   const isDirectProvider = booking.providerId && booking.providerId._id?.toString() === req.user.id;
-  const isEligibleProvider = booking.eligibleProviders?.some((p) => p.toString() === req.user.id);
-  const isAuthorized = isOwner || isDirectProvider || isEligibleProvider || isCustomer || req.user.role === "admin";
+  const isEligibleProvider =
+    !booking.providerId && booking.eligibleProviders?.some((p) => p.toString() === req.user.id);
+  const isAdmin = req.user.role === "admin";
+  const isFulfiller = isDirectProvider || isOwner || isAdmin;
+  const isAuthorized = isOwner || isDirectProvider || isEligibleProvider || isCustomer || isAdmin;
 
   if (!isAuthorized) {
     throw new ApiError(403, "You are not authorized to update this booking request.");
   }
 
   if (status === "cancelled") {
-    if (!isCustomer && req.user.role !== "admin") {
+    if (!isCustomer && !isAdmin) {
       throw new ApiError(403, "Only the customer can cancel their request.");
+    }
+    if (!["pending", "accepted"].includes(booking.status)) {
+      throw new ApiError(409, "This booking cannot be cancelled in its current status.");
     }
     booking.status = "cancelled";
     await booking.save();
@@ -309,42 +333,62 @@ const updateStatus = asyncHandler(async (req, res) => {
   }
 
   if (status === "accepted") {
+    if (!isDirectProvider && !isEligibleProvider && !isOwner && !isAdmin) {
+      throw new ApiError(403, "Only an assigned provider or property owner can accept this booking.");
+    }
     if (req.user.role === "provider" && req.user.approvalStatus !== "approved") {
       throw new ApiError(403, "Unapproved providers cannot accept bookings.");
     }
 
-    // Strict duplicate acceptance prevention
-    if (booking.status !== "pending") {
+    // Atomic duplicate acceptance prevention
+    const accepted = await Booking.findOneAndUpdate(
+      { _id: booking._id, status: "pending" },
+      {
+        $set: {
+          status: "accepted",
+          ...(req.user.role === "provider" ? { providerId: req.user.id } : {})
+        }
+      },
+      { new: true }
+    )
+      .populate("customerId", "name phone email location")
+      .populate("providerId", "name phone email role")
+      .populate("ownerId", "name phone email role");
+
+    if (!accepted) {
       throw new ApiError(409, "This request has already been accepted or processed.");
     }
 
-    booking.status = "accepted";
-    if (req.user.role === "provider") {
-      booking.providerId = req.user.id;
-    }
-    await booking.save();
-
     // Notify customer
-    if (booking.customerId?.email) {
+    if (accepted.customerId?.email) {
       notifyUser(
-        booking.customerId,
+        accepted.customerId,
         "Service Request Confirmed",
-        `Your request for ${booking.category || "service"} was accepted by ${req.user.name}. You can now chat in the NUK RentServe app.`
+        `Your request for ${accepted.category || "service"} was accepted by ${req.user.name}. You can now chat in the NUK RentServe app.`
       );
     }
 
-    return res.json(new ApiResponse(200, booking, "Booking request accepted successfully."));
+    return res.json(new ApiResponse(200, accepted, "Booking request accepted successfully."));
   }
 
   if (status === "rejected") {
+    if (!isDirectProvider && !isEligibleProvider && !isOwner && !isAdmin) {
+      throw new ApiError(403, "Only the provider or property owner can reject this booking.");
+    }
+    if (booking.status !== "pending") {
+      throw new ApiError(409, "Only pending booking requests can be declined.");
+    }
     if (req.user.role === "provider") {
-      if (!booking.rejectedBy.includes(req.user.id)) {
+      if (!booking.rejectedBy.some((id) => id.toString() === req.user.id)) {
         booking.rejectedBy.push(req.user.id);
       }
-      if (booking.providerId && booking.providerId._id?.toString() === req.user.id) {
+      if (isDirectProvider) {
         booking.status = "rejected";
         booking.rejectionReason = String(reason || "Provider unavailable").trim();
-      } else if (booking.eligibleProviders.length > 0 && booking.rejectedBy.length >= booking.eligibleProviders.length) {
+      } else if (
+        booking.eligibleProviders.length > 0 &&
+        booking.rejectedBy.length >= booking.eligibleProviders.length
+      ) {
         booking.status = "rejected";
         booking.rejectionReason = String(reason || "All eligible providers declined").trim();
       }
@@ -359,6 +403,9 @@ const updateStatus = asyncHandler(async (req, res) => {
   }
 
   if (status === "in_progress") {
+    if (!isFulfiller) {
+      throw new ApiError(403, "Only the assigned provider or owner can start this job.");
+    }
     if (booking.status !== "accepted") {
       throw new ApiError(400, "Only accepted bookings can be started.");
     }
@@ -368,6 +415,9 @@ const updateStatus = asyncHandler(async (req, res) => {
   }
 
   if (status === "completed") {
+    if (!isFulfiller) {
+      throw new ApiError(403, "Only the assigned provider or owner can complete this job.");
+    }
     if (!["accepted", "in_progress"].includes(booking.status)) {
       throw new ApiError(400, "Only active bookings can be completed.");
     }
@@ -376,9 +426,7 @@ const updateStatus = asyncHandler(async (req, res) => {
     return res.json(new ApiResponse(200, booking, "Job marked as completed. Earnings record updated."));
   }
 
-  booking.status = status;
-  await booking.save();
-  return res.json(new ApiResponse(200, booking, "Booking status updated."));
+  throw new ApiError(400, "Unsupported booking status update.");
 });
 
 module.exports = { create, mine, received, updateStatus };

@@ -1,21 +1,29 @@
 require("dotenv").config();
-const nodemailer = require("nodemailer");
 
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
-  port: Number(process.env.EMAIL_PORT || 587),
-  secure: Number(process.env.EMAIL_PORT) === 465,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const BREVO_API_URL = "https://api.brevo.com/v3/account";
 
 async function test() {
-  await transporter.verify();
-  console.log("SUCCESS: Gmail SMTP connection works.");
+  const apiKey = String(process.env.BREVO_API_KEY || "").trim();
+  if (!apiKey) {
+    throw new Error("BREVO_API_KEY is not configured in .env.");
+  }
+
+  const res = await fetch(BREVO_API_URL, {
+    headers: {
+      accept: "application/json",
+      "api-key": apiKey
+    },
+    signal: AbortSignal.timeout(8000)
+  });
+
+  if (!res.ok) {
+    throw new Error(`Brevo verification failed (${res.status}).`);
+  }
+
+  console.log("SUCCESS: Brevo API connectivity verified.");
 }
 
 test().catch((error) => {
-  console.error("SMTP ERROR:", error.code, error.message);
+  console.error("EMAIL CONFIG ERROR:", error.message);
+  process.exit(1);
 });

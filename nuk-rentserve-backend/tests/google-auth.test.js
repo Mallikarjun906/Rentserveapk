@@ -141,6 +141,26 @@ function createInMemoryStores() {
     return makeQuery(last);
   });
   jest.spyOn(PhoneOtp, "deleteMany").mockImplementation(async () => ({ deletedCount: 0 }));
+  jest.spyOn(PhoneOtp, "deleteOne").mockImplementation(async () => ({ deletedCount: 1 }));
+  jest.spyOn(PhoneOtp, "findOneAndUpdate").mockImplementation(async (filter = {}, update = {}) => {
+    const rec = otps.find(
+      (o) =>
+        (!filter._id || o._id === filter._id) &&
+        (filter.verified === undefined || o.verified === filter.verified) &&
+        (!filter.expiresAt?.$gt || o.expiresAt > filter.expiresAt.$gt) &&
+        (!filter.attempts?.$lt || (o.attempts || 0) < filter.attempts.$lt)
+    );
+    if (!rec) return null;
+    if (update.$inc) {
+      for (const [k, v] of Object.entries(update.$inc)) {
+        rec[k] = (rec[k] || 0) + v;
+      }
+    }
+    if (update.$set) {
+      Object.assign(rec, update.$set);
+    }
+    return rec;
+  });
   jest.spyOn(PhoneOtp, "create").mockImplementation(async (data) => {
     const rec = { _id: `otp_${idCounter++}`, ...data };
     otps.push(rec);

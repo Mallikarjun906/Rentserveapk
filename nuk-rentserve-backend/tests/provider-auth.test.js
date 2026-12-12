@@ -48,8 +48,8 @@ const registrationFields = {
 function registerProvider(fields = registrationFields) {
   const req = request(app).post("/api/v1/providers/register");
   for (const [key, value] of Object.entries(fields)) req.field(key, value);
-  req.attach("profileImage", Buffer.from("fake-image-bytes"), { filename: "profile.jpg", contentType: "image/jpeg" });
-  if (["Auto", "Passenger car", "Goods van"].includes(fields.category)) req.attach("vehicleImages", Buffer.from("fake-vehicle-bytes"), { filename: "vehicle.jpg", contentType: "image/jpeg" });
+  req.attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), { filename: "profile.jpg", contentType: "image/jpeg" });
+  if (["Auto", "Passenger car", "Goods van"].includes(fields.category)) req.attach("vehicleImages", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), { filename: "vehicle.jpg", contentType: "image/jpeg" });
   return req;
 }
 
@@ -130,7 +130,7 @@ describe("service provider registration and authentication", () => {
   test("requires vehicle photos for driver categories", async () => {
     const req = request(app).post("/api/v1/providers/register");
     for (const [key, value] of Object.entries({ ...registrationFields, category: "Auto" })) req.field(key, value);
-    req.attach("profileImage", Buffer.from("fake-image-bytes"), { filename: "profile.jpg", contentType: "image/jpeg" });
+    req.attach("profileImage", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), { filename: "profile.jpg", contentType: "image/jpeg" });
     const response = await req;
     expect(response.status).toBe(400);
     expect(response.body.message).toMatch(/vehicle photo is required/i);
