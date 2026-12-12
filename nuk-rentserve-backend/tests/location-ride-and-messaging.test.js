@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const request = require("supertest");
 const { MongoMemoryServer } = require("mongodb-memory-server");
@@ -17,9 +18,10 @@ jest.setTimeout(120000);
 
 let mongoServer;
 let app;
+const RUNTIME_TEST_JWT_SECRET = crypto.randomBytes(32).toString("hex");
 
 function signTestToken(user) {
-  const secret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || "test-secret";
+  const secret = process.env.JWT_ACCESS_SECRET || RUNTIME_TEST_JWT_SECRET;
   return jwt.sign(
     {
       sub: user._id.toString(),
@@ -35,9 +37,9 @@ function signTestToken(user) {
 }
 
 beforeAll(async () => {
-  process.env.JWT_SECRET = "test-jwt-secret-key-32-characters-long";
-  process.env.JWT_ACCESS_SECRET = "test-jwt-secret-key-32-characters-long";
-  mongoServer = await MongoMemoryServer.create();
+  process.env.JWT_SECRET = RUNTIME_TEST_JWT_SECRET;
+  process.env.JWT_ACCESS_SECRET = RUNTIME_TEST_JWT_SECRET;
+  mongoServer = await MongoMemoryServer.create({ instance: { launchTimeout: 30000 } });
   await mongoose.connect(mongoServer.getUri());
   app = require("../src/app");
 });
