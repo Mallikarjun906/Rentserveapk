@@ -48,7 +48,11 @@ export function AccommodationCard({ property }) {
       <div>
         {/* Property Image */}
         <div className="relative h-52 w-full overflow-hidden bg-[#F8FAFC] border-b border-[#E5E7EB]">
-          <Link to={`/rentals/${id}`} className="block w-full h-full">
+          <Link
+            to={`/rentals/${id}`}
+            aria-label={`View ${property.title || property.name || typeLabel || 'property'} details`}
+            className="block w-full h-full"
+          >
             {rawImage ? (
               <img
                 src={rawImage}

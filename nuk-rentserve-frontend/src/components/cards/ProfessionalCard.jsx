@@ -90,17 +90,18 @@ export function ProfessionalCard({ item, kind = 'service', onBook }) {
           <Link
             to={detailPath}
             state={isProvider ? { provider: item } : undefined}
+            aria-label={`View ${title || category || 'service'} details`}
             className="w-14 h-14 rounded-lg overflow-hidden bg-[#F8FAFC] border border-[#E5E7EB] flex items-center justify-center shrink-0"
           >
             {photo ? (
               <img
                 src={photo}
-                alt={title}
+                alt={title || category || 'Service provider'}
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
             ) : (
-              <CategoryIcon size={22} className="text-[#C8102E]" strokeWidth={1.75} />
+              <CategoryIcon size={22} className="text-[#C8102E]" strokeWidth={1.75} aria-hidden="true" />
             )}
           </Link>
 

@@ -1,0 +1,19 @@
+# UK RentServe
+
+> UK RentServe is a local marketplace for North Karnataka connecting residents with verified rental properties (houses, rooms, shops, PG accommodations) and skilled local service professionals (electricians, plumbers, carpenters, painters, appliance repair, cleaning).
+
+## Public Pages
+
+- [Home](https://rentserveapk.ukrentserve.workers.dev/): Overview of rental properties and local services across North Karnataka.
+- [Rentals](https://rentserveapk.ukrentserve.workers.dev/rentals): Browse houses, rooms, shops, and PG accommodations for rent.
+- [Services](https://rentserveapk.ukrentserve.workers.dev/services): Find verified local service providers by category and city.
+- [About](https://rentserveapk.ukrentserve.workers.dev/about): Learn about UK RentServe and our direct-contact marketplace model.
+- [Contact](https://rentserveapk.ukrentserve.workers.dev/contact): Support and contact information.
+- [Download App](https://rentserveapk.ukrentserve.workers.dev/download-app): Get the UK RentServe Android application.
+
+## Policies
+
+- [Privacy Policy](https://rentserveapk.ukrentserve.workers.dev/privacy)
+- [Terms of Service](https://rentserveapk.ukrentserve.workers.dev/terms)
+- [Cookie Policy](https://rentserveapk.ukrentserve.workers.dev/cookies)
+- [Refund Policy](https://rentserveapk.ukrentserve.workers.dev/refund)

@@ -15,4 +15,4 @@ Disallow: /enquiries
 Disallow: /add-property
 Disallow: /add-service
 
-Sitemap: /sitemap.xml
+Sitemap: https://rentserveapk.ukrentserve.workers.dev/sitemap.xml
