@@ -1,11 +1,11 @@
-// NUK RentServe Bilingual Dictionary (English & Kannada)
+// UK RentServe Bilingual Dictionary (English & Kannada)
 
 export type Language = 'en' | 'kn';
 
 export const STRINGS = {
   en: {
     // App branding
-    appName: 'NUK RentServe',
+    appName: 'UK RentServe',
     appTagline: 'Rentals, Services & Rides in Karnataka',
 
     // Navigation Tabs
@@ -151,7 +151,7 @@ export const STRINGS = {
 
   kn: {
     // App branding
-    appName: 'NUK RentServe',
+    appName: 'UK RentServe',
     appTagline: 'ಕರ್ನಾಟಕದ ಬಾಡಿಗೆ, ಸೇವೆಗಳು ಮತ್ತು ಪ್ರಯಾಣ',
 
     // Navigation Tabs

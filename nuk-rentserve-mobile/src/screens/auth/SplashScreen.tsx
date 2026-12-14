@@ -29,7 +29,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
       {/* Centered Brand Shield */}
       <View style={styles.centerBox}>
         <Logo size={88} mono />
-        <Text style={styles.title}>NUK RentServe</Text>
+        <Text style={styles.title}>UK RentServe</Text>
         <Text style={styles.tagline}>
           {t('appTagline', 'ಕರ್ನಾಟಕದ ಬಾಡಿಗೆ, ಸೇವೆಗಳು ಮತ್ತು ಪ್ರಯಾಣ')}
         </Text>

@@ -1,4 +1,4 @@
-// NUK RentServe Bilingual Legal Terms (English & Kannada)
+// UK RentServe Bilingual Legal Terms (English & Kannada)
 // Pinned Version: v2.1 (1 May 2025)
 
 export type Section = {
@@ -20,8 +20,8 @@ export const COMMON_TERMS: Section[] = [
   {
     h: ['2. Our role', '2. ನಮ್ಮ ಪಾತ್ರ'],
     b: [
-      'NUK RentServe is a platform that connects customers with property owners, student partners, service providers and drivers. The service itself is provided by the independent person you book. We take reasonable steps to verify users, but we cannot guarantee every listing or person. Nothing in these terms removes any responsibility that the law places on us.',
-      'NUK RentServe ಗ್ರಾಹಕರನ್ನು ಆಸ್ತಿ ಮಾಲೀಕರು, ವಿದ್ಯಾರ್ಥಿ ಪಾಲುದಾರರು, ಸೇವಾ ಒದಗಿಸುವವರು ಮತ್ತು ಚಾಲಕರೊಂದಿಗೆ ಸಂಪರ್ಕಿಸುವ ವೇದಿಕೆ. ಸೇವೆಯನ್ನು ನೀವು ಬುಕ್ ಮಾಡಿದ ಸ್ವತಂತ್ರ ವ್ಯಕ್ತಿಯೇ ನೀಡುತ್ತಾರೆ. ಬಳಕೆದಾರರನ್ನು ಪರಿಶೀಲಿಸಲು ನಾವು ಸಮಂಜಸವಾದ ಕ್ರಮ ಕೈಗೊಳ್ಳುತ್ತೇವೆ, ಆದರೆ ಪ್ರತಿ ಪಟ್ಟಿ ಅಥವಾ ವ್ಯಕ್ತಿಯನ್ನು ಖಾತರಿಪಡಿಸಲಾಗುವುದಿಲ್ಲ. ಕಾನೂನು ನಮ್ಮ ಮೇಲೆ ಹೇರುವ ಯಾವುದೇ ಜವಾಬ್ದಾರಿಯನ್ನು ಈ ನಿಯಮಗಳು ತೆಗೆದುಹಾಕುವುದಿಲ್ಲ.'
+      'UK RentServe is a platform that connects customers with property owners, student partners, service providers and drivers. The service itself is provided by the independent person you book. We take reasonable steps to verify users, but we cannot guarantee every listing or person. Nothing in these terms removes any responsibility that the law places on us.',
+      'UK RentServe ಗ್ರಾಹಕರನ್ನು ಆಸ್ತಿ ಮಾಲೀಕರು, ವಿದ್ಯಾರ್ಥಿ ಪಾಲುದಾರರು, ಸೇವಾ ಒದಗಿಸುವವರು ಮತ್ತು ಚಾಲಕರೊಂದಿಗೆ ಸಂಪರ್ಕಿಸುವ ವೇದಿಕೆ. ಸೇವೆಯನ್ನು ನೀವು ಬುಕ್ ಮಾಡಿದ ಸ್ವತಂತ್ರ ವ್ಯಕ್ತಿಯೇ ನೀಡುತ್ತಾರೆ. ಬಳಕೆದಾರರನ್ನು ಪರಿಶೀಲಿಸಲು ನಾವು ಸಮಂಜಸವಾದ ಕ್ರಮ ಕೈಗೊಳ್ಳುತ್ತೇವೆ, ಆದರೆ ಪ್ರತಿ ಪಟ್ಟಿ ಅಥವಾ ವ್ಯಕ್ತಿಯನ್ನು ಖಾತರಿಪಡಿಸಲಾಗುವುದಿಲ್ಲ. ಕಾನೂನು ನಮ್ಮ ಮೇಲೆ ಹೇರುವ ಯಾವುದೇ ಜವಾಬ್ದಾರಿಯನ್ನು ಈ ನಿಯಮಗಳು ತೆಗೆದುಹಾಕುವುದಿಲ್ಲ.'
     ]
   },
   {
@@ -41,8 +41,8 @@ export const COMMON_TERMS: Section[] = [
   {
     h: ['5. Direct payments', '5. ನೇರ ಪಾವತಿ'],
     b: [
-      'Payments for rides, trips, services, rent and deposits are made directly between the people involved, usually in cash. NUK RentServe does not process these payments, hold deposits or pay drivers or providers. Always ask for a receipt for rent and deposits. Agree the fare or price before the service starts.',
-      'ಪ್ರಯಾಣ, ಸೇವೆ, ಬಾಡಿಗೆ ಮತ್ತು ಠೇವಣಿಯ ಪಾವತಿಯನ್ನು ಸಂಬಂಧಪಟ್ಟವರ ನಡುವೆ ನೇರವಾಗಿ, ಸಾಮಾನ್ಯವಾಗಿ ನಗದು ರೂಪದಲ್ಲಿ ಮಾಡಲಾಗುತ್ತದೆ. NUK RentServe ಈ ಪಾವತಿಗಳನ್ನು ನಿರ್ವಹಿಸುವುದಿಲ್ಲ, ಠೇವಣಿ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ ಮತ್ತು ಚಾಲಕರಿಗೆ ಅಥವಾ ಸೇವಾ ಒದಗಿಸುವವರಿಗೆ ಹಣ ಪಾವತಿಸುವುದಿಲ್ಲ. ಬಾಡಿಗೆ ಮತ್ತು ಠೇವಣಿಗೆ ಯಾವಾಗಲೂ ರಶೀದಿ ಕೇಳಿ. ಸೇವೆ ಆರಂಭವಾಗುವ ಮೊದಲು ದರವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ.'
+      'Payments for rides, trips, services, rent and deposits are made directly between the people involved, usually in cash. UK RentServe does not process these payments, hold deposits or pay drivers or providers. Always ask for a receipt for rent and deposits. Agree the fare or price before the service starts.',
+      'ಪ್ರಯಾಣ, ಸೇವೆ, ಬಾಡಿಗೆ ಮತ್ತು ಠೇವಣಿಯ ಪಾವತಿಯನ್ನು ಸಂಬಂಧಪಟ್ಟವರ ನಡುವೆ ನೇರವಾಗಿ, ಸಾಮಾನ್ಯವಾಗಿ ನಗದು ರೂಪದಲ್ಲಿ ಮಾಡಲಾಗುತ್ತದೆ. UK RentServe ಈ ಪಾವತಿಗಳನ್ನು ನಿರ್ವಹಿಸುವುದಿಲ್ಲ, ಠೇವಣಿ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ ಮತ್ತು ಚಾಲಕರಿಗೆ ಅಥವಾ ಸೇವಾ ಒದಗಿಸುವವರಿಗೆ ಹಣ ಪಾವತಿಸುವುದಿಲ್ಲ. ಬಾಡಿಗೆ ಮತ್ತು ಠೇವಣಿಗೆ ಯಾವಾಗಲೂ ರಶೀದಿ ಕೇಳಿ. ಸೇವೆ ಆರಂಭವಾಗುವ ಮೊದಲು ದರವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ.'
     ]
   },
   {
@@ -94,8 +94,8 @@ export const ROLE_TERMS: Record<string, { title: [string, string]; secs: Section
       {
         h: ['Independent provider', 'ಸ್ವತಂತ್ರ ಒದಗಿಸುವವರು'],
         b: [
-          'You work as an independent provider, not as an employee of NUK RentServe. You set honest estimates, arrive on time, and complete work with reasonable skill and care.',
-          'ನೀವು NUK RentServe ನ ಉದ್ಯೋಗಿಯಲ್ಲ, ಸ್ವತಂತ್ರ ಒದಗಿಸುವವರಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತೀರಿ. ಪ್ರಾಮಾಣಿಕ ಅಂದಾಜು ನೀಡಿ, ಸಮಯಕ್ಕೆ ಬಂದು, ಸಮಂಜಸ ಕೌಶಲ್ಯ ಮತ್ತು ಕಾಳಜಿಯಿಂದ ಕೆಲಸ ಪೂರ್ಣಗೊಳಿಸಿ.'
+          'You work as an independent provider, not as an employee of UK RentServe. You set honest estimates, arrive on time, and complete work with reasonable skill and care.',
+          'ನೀವು UK RentServe ನ ಉದ್ಯೋಗಿಯಲ್ಲ, ಸ್ವತಂತ್ರ ಒದಗಿಸುವವರಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತೀರಿ. ಪ್ರಾಮಾಣಿಕ ಅಂದಾಜು ನೀಡಿ, ಸಮಯಕ್ಕೆ ಬಂದು, ಸಮಂಜಸ ಕೌಶಲ್ಯ ಮತ್ತು ಕಾಳಜಿಯಿಂದ ಕೆಲಸ ಪೂರ್ಣಗೊಳಿಸಿ.'
         ]
       },
       {
@@ -191,8 +191,8 @@ export const ROLE_TERMS: Record<string, { title: [string, string]; secs: Section
       {
         h: ['Commission is a separate agreement', 'ಕಮಿಷನ್ ಪ್ರತ್ಯೇಕ ಒಪ್ಪಂದ'],
         b: [
-          'Any commission is subject to a separate mutual agreement between you and the owner and/or renter. NUK RentServe does not set, fix, guarantee or collect commission, and does not promise any earnings. The app only lets you keep a personal record of what was agreed and confirmed.',
-          'ಯಾವುದೇ ಕಮಿಷನ್ ನಿಮ್ಮ ಮತ್ತು ಮಾಲೀಕ ಮತ್ತು/ಅಥವಾ ಬಾಡಿಗೆದಾರರ ನಡುವಿನ ಪ್ರತ್ಯೇಕ ಪರಸ್ಪರ ಒಪ್ಪಂದಕ್ಕೆ ಒಳಪಟ್ಟಿರುತ್ತದೆ. NUK RentServe ಕಮಿಷನ್ ನಿಗದಿಪಡಿಸುವುದಿಲ್ಲ, ಖಾತರಿಪಡಿಸುವುದಿಲ್ಲ, ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ ಮತ್ತು ಯಾವುದೇ ಗಳಿಕೆಯ ಭರವಸೆ ನೀಡುವುದಿಲ್ಲ. ಒಪ್ಪಿದ ಮತ್ತು ದೃಢಪಡಿಸಿದ ವಿಷಯದ ವೈಯಕ್ತಿಕ ದಾಖಲೆ ಇಡಲು ಮಾತ್ರ ಆ್ಯಪ್ ಅವಕಾಶ ನೀಡುತ್ತದೆ.'
+          'Any commission is subject to a separate mutual agreement between you and the owner and/or renter. UK RentServe does not set, fix, guarantee or collect commission, and does not promise any earnings. The app only lets you keep a personal record of what was agreed and confirmed.',
+          'ಯಾವುದೇ ಕಮಿಷನ್ ನಿಮ್ಮ ಮತ್ತು ಮಾಲೀಕ ಮತ್ತು/ಅಥವಾ ಬಾಡಿಗೆದಾರರ ನಡುವಿನ ಪ್ರತ್ಯೇಕ ಪರಸ್ಪರ ಒಪ್ಪಂದಕ್ಕೆ ಒಳಪಟ್ಟಿರುತ್ತದೆ. UK RentServe ಕಮಿಷನ್ ನಿಗದಿಪಡಿಸುವುದಿಲ್ಲ, ಖಾತರಿಪಡಿಸುವುದಿಲ್ಲ, ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ ಮತ್ತು ಯಾವುದೇ ಗಳಿಕೆಯ ಭರವಸೆ ನೀಡುವುದಿಲ್ಲ. ಒಪ್ಪಿದ ಮತ್ತು ದೃಢಪಡಿಸಿದ ವಿಷಯದ ವೈಯಕ್ತಿಕ ದಾಖಲೆ ಇಡಲು ಮಾತ್ರ ಆ್ಯಪ್ ಅವಕಾಶ ನೀಡುತ್ತದೆ.'
         ]
       },
       {
@@ -248,8 +248,8 @@ export const REFUND_POLICY: Section[] = [
   {
     h: ['0% Commission & Direct Payment', '೦% ಕಮಿಷನ್ ಮತ್ತು ನೇರ ಪಾವತಿ'],
     b: [
-      'NUK RentServe does not collect or hold customer payments, trip fares or rental deposits. All payments are made directly between the customer and the provider or driver in cash or direct UPI.',
-      'NUK RentServe ಯಾವುದೇ ಪಾವತಿಯನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ. ಪ್ರಯಾಣದ ದರ ಮತ್ತು ಸೇವಾ ಶುಲ್ಕವನ್ನು ನೇರವಾಗಿ ಚಾಲಕರಿಗೆ ಅಥವಾ ಸೇವಾ ಒದಗಿಸುವವರಿಗೆ ನಗದು ಅಥವಾ ಯುಪಿಐ ಮೂಲಕ ಪಾವತಿಸಲಾಗುತ್ತದೆ.'
+      'UK RentServe does not collect or hold customer payments, trip fares or rental deposits. All payments are made directly between the customer and the provider or driver in cash or direct UPI.',
+      'UK RentServe ಯಾವುದೇ ಪಾವತಿಯನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ. ಪ್ರಯಾಣದ ದರ ಮತ್ತು ಸೇವಾ ಶುಲ್ಕವನ್ನು ನೇರವಾಗಿ ಚಾಲಕರಿಗೆ ಅಥವಾ ಸೇವಾ ಒದಗಿಸುವವರಿಗೆ ನಗದು ಅಥವಾ ಯುಪಿಐ ಮೂಲಕ ಪಾವತಿಸಲಾಗುತ್ತದೆ.'
     ]
   },
   {

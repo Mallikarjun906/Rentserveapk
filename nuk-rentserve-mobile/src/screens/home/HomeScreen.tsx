@@ -1,4 +1,4 @@
-// NUK RentServe - Customer Homepage Redesign (Premium White Glassmorphic Luxe Theme)
+// UK RentServe - Customer Homepage Redesign (Premium White Glassmorphic Luxe Theme)
 // Bilingual English & Kannada, Direct Auto Booking, Three Pillars Hub, Real MongoDB Data
 
 import React, { useEffect, useState } from 'react';

@@ -618,7 +618,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
               </View>
               <Text style={styles.checkboxLabel}>
                 {t(
-                  'I consent to identity verification by NUK RentServe for customer safety and platform trust.',
+                  'I consent to identity verification by UK RentServe for customer safety and platform trust.',
                   'ಗ್ರಾಹಕರ ಸುರಕ್ಷತೆಗಾಗಿ ನನ್ನ ದಾಖಲೆಗಳ ಪರಿಶೀಲನೆಗೆ ನಾನು ಒಪ್ಪಿಗೆ ನೀಡುತ್ತೇನೆ.'
                 )}
               </Text>
@@ -633,7 +633,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
                 {terms ? <Check size={14} color={COLORS.white} strokeWidth={3} /> : null}
               </View>
               <Text style={styles.checkboxLabel}>
-                {t('I accept NUK RentServe Service Provider', 'ನಾನು ಒಪ್ಪುತ್ತೇನೆ')}{' '}
+                {t('I accept UK RentServe Service Provider', 'ನಾನು ಒಪ್ಪುತ್ತೇನೆ')}{' '}
                 <Text style={styles.termsLink} onPress={onReadTerms}>
                   {t('Terms & Conditions', 'ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು')}
                 </Text>

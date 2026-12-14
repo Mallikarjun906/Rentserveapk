@@ -78,7 +78,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (explainFirst) {
         Alert.alert(
           'Location Access',
-          'NUK RentServe uses your device GPS to display accurate nearby rental homes, find available auto drivers, and calculate fair point-to-point transit fares.'
+          'UK RentServe uses your device GPS to display accurate nearby rental homes, find available auto drivers, and calculate fair point-to-point transit fares.'
         );
       }
 

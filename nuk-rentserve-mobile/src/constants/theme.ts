@@ -1,4 +1,4 @@
-// NUK RentServe Theme Tokens (Karnataka Crimson Red & Sun Gold)
+// UK RentServe Theme Tokens (Karnataka Crimson Red & Sun Gold)
 // Premium White Glassmorphic Design System
 
 export const COLORS = {

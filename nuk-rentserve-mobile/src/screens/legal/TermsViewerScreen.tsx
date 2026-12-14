@@ -122,8 +122,8 @@ export const TermsViewerScreen: React.FC<TermsViewerScreenProps> = ({
                 ? roleDoc.title[1]
                 : roleDoc.title[0]
               : isKn
-              ? 'NUK RentServe ಗೌಪ್ಯತಾ ನೀತಿ'
-              : 'NUK RentServe Privacy Policy'}
+              ? 'UK RentServe ಗೌಪ್ಯತಾ ನೀತಿ'
+              : 'UK RentServe Privacy Policy'}
           </Text>
           <Text style={styles.docDate}>Effective: {TERMS_DATE}</Text>
         </View>

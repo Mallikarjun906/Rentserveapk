@@ -95,7 +95,7 @@ export const StudentDashboardScreen: React.FC<StudentDashboardScreenProps> = ({
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Find student rooms, PGs & houses in Bagalkot on NUK RentServe: ${referralUrl}`,
+        message: `Find student rooms, PGs & houses in Bagalkot on UK RentServe: ${referralUrl}`,
       });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -268,8 +268,8 @@ export const StudentDashboardScreen: React.FC<StudentDashboardScreenProps> = ({
           </View>
           <Text style={styles.policyBody}>
             {t(
-              'Owner and renter pay commission directly to you. NUK RentServe retains ₹0 platform fee from rental deals.',
-              'ಮಾಲೀಕರು ಮತ್ತು ಬಾಡಿಗೆದಾರರು ಕಮಿಷನ್ ಹಣವನ್ನು ನೇರವಾಗಿ ನಿಮಗೆ ಪಾವತಿಸುತ್ತಾರೆ. NUK RentServe ₹0 ಕಮಿಷನ್ ಪಡೆಯುತ್ತದೆ.'
+              'Owner and renter pay commission directly to you. UK RentServe retains ₹0 platform fee from rental deals.',
+              'ಮಾಲೀಕರು ಮತ್ತು ಬಾಡಿಗೆದಾರರು ಕಮಿಷನ್ ಹಣವನ್ನು ನೇರವಾಗಿ ನಿಮಗೆ ಪಾವತಿಸುತ್ತಾರೆ. UK RentServe ₹0 ಕಮಿಷನ್ ಪಡೆಯುತ್ತದೆ.'
             )}
           </Text>
           <View style={styles.policyRow}>

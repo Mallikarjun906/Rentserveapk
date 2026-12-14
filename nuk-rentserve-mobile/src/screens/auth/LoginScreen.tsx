@@ -322,7 +322,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       if (Platform.OS === 'web') {
         Alert.alert(
           t('Google Sign-In', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್'),
-          t('On Web, please use the Google Sign-In button on the NUK RentServe website.', 'ವೆಬ್ ಆವೃತ್ತಿಯಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ.')
+          t('On Web, please use the Google Sign-In button on the UK RentServe website.', 'ವೆಬ್ ಆವೃತ್ತಿಯಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ.')
         );
       } else {
         Alert.alert(
@@ -351,7 +351,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {/* Top Brand Header */}
           <View style={styles.header}>
             <Logo size={56} />
-            <Text style={styles.brandTitle}>NUK RentServe</Text>
+            <Text style={styles.brandTitle}>UK RentServe</Text>
             <Text style={styles.title}>{t('loginTitle', 'ಸ್ವಾಗತ')}</Text>
             <Text style={styles.sub}>
               {t('loginSub', 'ಮೊಬೈಲ್ OTP ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಮೂಲಕ ಲಾಗಿನ್ ಆಗಿ')}
@@ -584,7 +584,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {/* Quick Registration Hub */}
           <View style={[styles.regSection, SHADOWS.card]}>
             <Text style={styles.regTitle}>
-              {t('New to NUK RentServe? Create your account:', 'ಹೊಸ ಬಳಕೆದಾರರೇ? ಖಾತೆಯನ್ನು ರಚಿಸಿ:')}
+              {t('New to UK RentServe? Create your account:', 'ಹೊಸ ಬಳಕೆದಾರರೇ? ಖಾತೆಯನ್ನು ರಚಿಸಿ:')}
             </Text>
             <View style={styles.regGrid}>
               <TouchableOpacity

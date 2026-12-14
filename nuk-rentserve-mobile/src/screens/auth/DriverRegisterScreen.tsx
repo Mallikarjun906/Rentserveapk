@@ -569,7 +569,7 @@ export const DriverRegisterScreen: React.FC<DriverRegisterScreenProps> = ({
               </View>
               <Text style={styles.checkboxLabel}>
                 {t(
-                  'I give consent to NUK RentServe to verify my Driving Licence and Vehicle registration with official transport authorities.',
+                  'I give consent to UK RentServe to verify my Driving Licence and Vehicle registration with official transport authorities.',
                   'ನನ್ನ ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್ ಪರಿಶೀಲನೆಗೆ ನಾನು ಒಪ್ಪಿಗೆ ನೀಡುತ್ತೇನೆ.'
                 )}
               </Text>
@@ -584,7 +584,7 @@ export const DriverRegisterScreen: React.FC<DriverRegisterScreenProps> = ({
                 {terms ? <Check size={14} color={COLORS.white} strokeWidth={3} /> : null}
               </View>
               <Text style={styles.checkboxLabel}>
-                {t('I agree to NUK RentServe Driver Partner', 'ನಾನು ಒಪ್ಪುತ್ತೇನೆ')}{' '}
+                {t('I agree to UK RentServe Driver Partner', 'ನಾನು ಒಪ್ಪುತ್ತೇನೆ')}{' '}
                 <Text style={styles.termsLink} onPress={onReadTerms}>
                   {t('Terms & Conditions', 'ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು')}
                 </Text>

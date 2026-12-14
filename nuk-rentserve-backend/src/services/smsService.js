@@ -3,12 +3,87 @@
  * NUK RentServe
  */
 
+const crypto = require("crypto");
+const { normalizePhoneNumber } = require("../utils/phoneUtils");
+
+const TEXTBEE_SEND_SMS_URL = "https://api.textbee.dev/api/v1/gateway/send-sms";
+const TEXTBEE_TIMEOUT_MS = 8000;
+
+async function sendViaTextBee({ recipientE164, otp }) {
+  const apiKey = String(process.env.TEXTBEE_API_KEY || "").trim();
+  const deviceId = String(process.env.TEXTBEE_DEVICE_ID || "").trim();
+  if (!apiKey || !deviceId) {
+    return null;
+  }
+
+  const idempotencyKey = crypto.randomUUID();
+  const payload = JSON.stringify({
+    deviceId,
+    recipients: [recipientE164],
+    message: `Your UK RentServe verification code is ${otp}. Do not share it.`
+  });
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(TEXTBEE_SEND_SMS_URL, {
+        method: "POST",
+        headers: {
+          "x-api-key": apiKey,
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey
+        },
+        body: payload,
+        signal: AbortSignal.timeout(TEXTBEE_TIMEOUT_MS)
+      });
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (response.ok && data?.success === true && data?.smsBatchId) {
+        return { success: true, provider: "textbee", smsBatchId: String(data.smsBatchId) };
+      }
+
+      const reason =
+        response.status === 429
+          ? "rate_limited"
+          : response.status >= 400
+            ? `http_${response.status}`
+            : "malformed_response";
+      console.warn(`[SMS OTP] TextBee delivery rejected (${reason}).`);
+      return { success: false, provider: "textbee", reason };
+    } catch (err) {
+      const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
+      if (attempt === 0 && isTimeout) {
+        console.warn("[SMS OTP] TextBee request timed out; retrying once with same Idempotency-Key.");
+        continue;
+      }
+      console.error("[SMS OTP] TextBee dispatch failed:", err?.name || "network_error");
+      return { success: false, provider: "textbee", reason: isTimeout ? "timeout" : "network_error" };
+    }
+  }
+
+  return { success: false, provider: "textbee", reason: "timeout" };
+}
+
 async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
-  const normalizedPhone = String(phone).replace(/\D/g, "").slice(-10);
-  const message = `Your NUK RentServe OTP is ${otp}. Valid for 5 minutes. Do not share this code with anyone.`;
+  const { phoneNumber: normalizedPhone, normalizedPhoneNumber: recipientE164 } =
+    normalizePhoneNumber("+91", phone);
+  const message = `Your UK RentServe verification code is ${otp}. Do not share it.`;
 
   if (process.env.NODE_ENV !== "production") {
-    console.log(`[SMS OTP DEV] Prepared OTP delivery for +91 ${normalizedPhone} (Purpose: ${purpose})`);
+    console.log(`[SMS OTP DEV] Prepared OTP delivery (Purpose: ${purpose})`);
+  }
+
+  // Primary SMS Gateway: TextBee.dev
+  const textbeeResult = await sendViaTextBee({ recipientE164, otp });
+  if (textbeeResult) {
+    if (textbeeResult.success) {
+      return textbeeResult;
+    }
   }
 
   // Check if Phone.Email private API Key is provided for OTP SMS dispatch
@@ -38,33 +113,6 @@ async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
       console.warn("[SMS OTP] Phone.email returned status:", response.status);
     } catch (err) {
       console.warn("[SMS OTP] Phone.email direct dispatch notice:", err.message);
-    }
-  }
-
-  // Check if Fast2SMS API key is provided
-  const fast2SmsKey = String(process.env.FAST2SMS_API_KEY || "").trim();
-  if (fast2SmsKey) {
-    try {
-      const response = await fetch("https://www.fast2sms.com/dev/bulkV2", {
-        method: "POST",
-        headers: {
-          authorization: fast2SmsKey,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          route: "otp",
-          variables_values: otp,
-          numbers: normalizedPhone
-        }),
-        signal: AbortSignal.timeout(6000)
-      });
-      const data = await response.json();
-      if (response.ok && data.return) {
-        return { success: true, provider: "fast2sms" };
-      }
-      console.warn("[SMS OTP] Fast2SMS returned failure:", data.message || response.status);
-    } catch (err) {
-      console.error("[SMS OTP] Fast2SMS dispatch failed:", err.message);
     }
   }
 

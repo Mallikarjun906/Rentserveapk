@@ -215,7 +215,7 @@ export const StudentRegisterScreen: React.FC<StudentRegisterScreenProps> = ({
             <GraduationCap size={20} color={COLORS.ok} style={{ marginRight: 8, marginTop: 1 }} />
             <Text style={styles.programText}>
               {t(
-                'Student Partner Perk: List owner rooms & PGs with owner permission. 100% of agreed commissions are paid directly to you. NUK RentServe collects 0%.',
+                'Student Partner Perk: List owner rooms & PGs with owner permission. 100% of agreed commissions are paid directly to you. UK RentServe collects 0%.',
                 'ವಿದ್ಯಾರ್ಥಿ ಸವಲತ್ತು: ಮಾಲೀಕರ ಒಪ್ಪಿಗೆಯೊಂದಿಗೆ ಕೊಠಡಿಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿ. ಒಪ್ಪಂದದ ಪೂರ್ಣ ಕಮಿಷನ್ ನಿಮಗೆ ನೇರವಾಗಿ ದೊರೆಯುತ್ತದೆ.'
               )}
             </Text>

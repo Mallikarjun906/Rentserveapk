@@ -1,5 +1,5 @@
 
-// NUK RentServe System Configuration & Defaults
+// UK RentServe System Configuration & Defaults
 
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
@@ -64,7 +64,7 @@ export const CONFIG = {
   API_BASE_URL: resolveApiBaseUrl(),
 
   // App Details
-  APP_NAME: 'NUK RentServe',
+  APP_NAME: 'UK RentServe',
   APP_VERSION: '1.0.0',
   TERMS_VERSION: 'v2.1',
 
