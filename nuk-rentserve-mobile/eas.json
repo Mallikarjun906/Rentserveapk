@@ -12,7 +12,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://rentserveapk.onrender.com/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://rentserveapk.onrender.com/api/v1",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "74346624679-3l8clipib66bttrd7btd0arineqv20u9.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -21,7 +22,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://rentserveapk.onrender.com/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://rentserveapk.onrender.com/api/v1",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "74346624679-3l8clipib66bttrd7btd0arineqv20u9.apps.googleusercontent.com"
       }
     }
   },

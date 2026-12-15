@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "UK RentServe",
@@ -50,7 +49,8 @@
           "cameraPermission": "Allow NUK RentServe to access your camera to take profile photos and document pictures."
         }
       ],
-      "expo-document-picker"
+      "expo-document-picker",
+      "@react-native-google-signin/google-signin"
     ],
     "updates": {
       "url": "https://u.expo.dev/9975e43d-8eac-4e92-a9f5-48a9c040962e"

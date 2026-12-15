@@ -35,6 +35,7 @@ import { Button } from '../../components/common/Button';
 import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { authApi } from '../../api/authApi';
 import { useAuth } from '../../context/AuthContext';
+import { useGoogleAuth } from '../../hooks/useGoogleAuth';
 import { useLocalization } from '../../context/LocalizationContext';
 import { checkBackendConnectivity, AppApiError, ApiErrorKind } from '../../api/client';
 import { isValidPhone } from '../../utils/validators';
@@ -59,7 +60,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   onSuccess,
 }) => {
   const insets = useSafeAreaInsets();
-  const { login, loginWithOtp } = useAuth();
+  const { login, loginWithOtp, loginWithGoogle } = useAuth();
   const { t } = useLocalization();
 
   // Active Login Method Tab: 'otp' | 'password'
@@ -312,24 +313,35 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     }
   };
 
+  const { isReady: googleReady, promptGoogleSignIn } = useGoogleAuth({
+    onSuccess: async (idToken: string) => {
+      try {
+        setGoogleLoading(true);
+        setError('');
+        await loginWithGoogle(idToken);
+      } catch (err: any) {
+        setError(err.message || t('Google Sign-In failed.', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್ ವಿಫಲವಾಗಿದೆ.'));
+      } finally {
+        setGoogleLoading(false);
+      }
+    },
+    onError: (msg: string) => {
+      setGoogleLoading(false);
+      setError(msg);
+    },
+  });
+
   // Google OAuth
   const handleGoogleSignIn = async () => {
     if (googleLoading || loading || otpLoading) return;
+    if (!googleReady) {
+      setError(t('Google Sign-In is initializing. Please try again.', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್ ಸಿದ್ಧವಾಗುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'));
+      return;
+    }
     setGoogleLoading(true);
     setError('');
-
     try {
-      if (Platform.OS === 'web') {
-        Alert.alert(
-          t('Google Sign-In', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್'),
-          t('On Web, please use the Google Sign-In button on the UK RentServe website.', 'ವೆಬ್ ಆವೃತ್ತಿಯಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ.')
-        );
-      } else {
-        Alert.alert(
-          t('Google Sign-In', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್'),
-          t('Please sign in using your verified Mobile Number or Password below.', 'ದಯವಿಟ್ಟು ಕೆಳಗಿನ ಮೊಬೈಲ್ OTP ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ.')
-        );
-      }
+      await promptGoogleSignIn();
     } catch (err: any) {
       setError(err.message || t('Google Sign-In unavailable.', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್ ಲಭ್ಯವಿಲ್ಲ.'));
     } finally {

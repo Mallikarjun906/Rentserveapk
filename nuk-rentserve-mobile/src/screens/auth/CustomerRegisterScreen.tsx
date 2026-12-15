@@ -34,6 +34,7 @@ import { DocumentUploader, UploadFile } from '../../components/common/DocumentUp
 import { appendFileToFormData, validateImage } from '../../utils/fileUpload';
 import { authApi } from '../../api/authApi';
 import { useAuth } from '../../context/AuthContext';
+import { useGoogleAuth } from '../../hooks/useGoogleAuth';
 import { useLocalization } from '../../context/LocalizationContext';
 import { isValidEmail, isValidPhone } from '../../utils/validators';
 
@@ -63,7 +64,7 @@ export const CustomerRegisterScreen: React.FC<CustomerRegisterScreenProps> = ({
   onBack,
 }) => {
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const { t } = useLocalization();
 
   const [name, setName] = useState('');
@@ -249,11 +250,39 @@ export const CustomerRegisterScreen: React.FC<CustomerRegisterScreenProps> = ({
     }
   };
 
-  const handleGoogleSignIn = () => {
-    Alert.alert(
-      t('Google Sign-In', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್'),
-      t('Please register using verified Mobile OTP below to complete role setup.', 'ದಯವಿಟ್ಟು ಕೆಳಗಿನ ಮೊಬೈಲ್ OTP ನೋಂದಣಿ ಫಾರ್ಮ್ ಬಳಸಿ.')
-    );
+  const { isReady: googleReady, promptGoogleSignIn } = useGoogleAuth({
+    onSuccess: async (idToken: string) => {
+      try {
+        setGoogleLoading(true);
+        setError('');
+        await loginWithGoogle(idToken);
+      } catch (err: any) {
+        setError(err.message || t('Google Sign-In failed.', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್ ವಿಫಲವಾಗಿದೆ.'));
+      } finally {
+        setGoogleLoading(false);
+      }
+    },
+    onError: (msg: string) => {
+      setGoogleLoading(false);
+      setError(msg);
+    },
+  });
+
+  const handleGoogleSignIn = async () => {
+    if (googleLoading || loading) return;
+    if (!googleReady) {
+      setError(t('Google Sign-In is initializing. Please try again.', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್ ಸಿದ್ಧವಾಗುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'));
+      return;
+    }
+    setGoogleLoading(true);
+    setError('');
+    try {
+      await promptGoogleSignIn();
+    } catch (err: any) {
+      setError(err.message || t('Google Sign-In unavailable.', 'ಗೂಗಲ್ ಸೈನ್-ಇನ್ ಲಭ್ಯವಿಲ್ಲ.'));
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   return (
