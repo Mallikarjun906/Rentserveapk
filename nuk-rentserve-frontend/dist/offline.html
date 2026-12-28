@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — UK RentServe</title>
+    <style>
+      body { font-family: Inter, system-ui, sans-serif; background: #faf9f7; color: #0f172a; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 24px; text-align: center; }
+      .card { max-width: 420px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; }
+      h1 { font-size: 22px; margin: 0 0 8px; color: #C8102E; }
+      p { font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 20px; }
+      button { background: #C8102E; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>You are offline</h1>
+      <p>UK RentServe could not reach the network. Check your internet connection and try again.</p>
+      <button type="button" onclick="window.location.reload()">Retry</button>
+    </main>
+  </body>
+</html>
