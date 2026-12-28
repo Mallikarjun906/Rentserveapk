@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ard.dev/schema/v1/ard.json",
+  "version": "1.0",
+  "name": "UK RentServe",
+  "description": "Local marketplace for North Karnataka connecting residents with verified rental properties and skilled local service professionals.",
+  "url": "https://rentserveapk.ukrentserve.workers.dev",
+  "resources": [
+    {
+      "name": "Home",
+      "url": "https://rentserveapk.ukrentserve.workers.dev/",
+      "type": "webpage",
+      "description": "Main landing page for UK RentServe"
+    },
+    {
+      "name": "Rental Properties",
+      "url": "https://rentserveapk.ukrentserve.workers.dev/rentals",
+      "type": "webpage",
+      "description": "Browse houses, rooms, shops, and PG accommodations for rent across North Karnataka"
+    },
+    {
+      "name": "Local Services",
+      "url": "https://rentserveapk.ukrentserve.workers.dev/services",
+      "type": "webpage",
+      "description": "Find verified electricians, plumbers, carpenters, painters, and home service providers"
+    },
+    {
+      "name": "About UK RentServe",
+      "url": "https://rentserveapk.ukrentserve.workers.dev/about",
+      "type": "webpage",
+      "description": "Information about UK RentServe"
+    },
+    {
+      "name": "Contact Support",
+      "url": "https://rentserveapk.ukrentserve.workers.dev/contact",
+      "type": "webpage",
+      "description": "Contact UK RentServe support"
+    },
+    {
+      "name": "LLMs Documentation",
+      "url": "https://rentserveapk.ukrentserve.workers.dev/llms.txt",
+      "type": "documentation",
+      "mediaType": "text/markdown"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /owner/dashboard
+Disallow: /provider/dashboard
+Disallow: /provider/contact-support
+Disallow: /driver/dashboard
+Disallow: /student/dashboard
+Disallow: /messages
+Disallow: /notifications
+Disallow: /my-bookings
+Disallow: /enquiries
+Disallow: /add-property
+Disallow: /add-service
+
+Sitemap: https://rentserveapk.ukrentserve.workers.dev/sitemap.xml
