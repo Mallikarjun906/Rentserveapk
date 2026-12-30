@@ -19,6 +19,7 @@ interface InputProps extends TextInputProps {
   icon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   textarea?: boolean;
+  inputRef?: React.RefObject<TextInput | null>;
 }
 
 export const Input: React.FC<InputProps> = ({
@@ -29,7 +30,10 @@ export const Input: React.FC<InputProps> = ({
   icon,
   rightIcon,
   textarea = false,
+  inputRef,
   style,
+  onFocus,
+  onBlur,
   ...rest
 }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -52,14 +56,21 @@ export const Input: React.FC<InputProps> = ({
         {prefix && <Text style={styles.prefix}>{prefix}</Text>}
 
         <TextInput
+          ref={inputRef}
           style={[
             styles.textInput,
             textarea && styles.textareaInput,
             style,
           ]}
           placeholderTextColor={COLORS.muteLight}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          onFocus={(e) => {
+            setIsFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setIsFocused(false);
+            onBlur?.(e);
+          }}
           multiline={textarea}
           numberOfLines={textarea ? 3 : 1}
           textAlignVertical={textarea ? 'top' : 'center'}
@@ -108,7 +119,7 @@ const styles = StyleSheet.create({
   },
   inputWrapperFocused: {
     borderColor: COLORS.brand,
-    backgroundColor: '#FFFAFA',
+    backgroundColor: COLORS.focusedBg,
   },
   inputWrapperError: {
     borderColor: COLORS.bad,
@@ -119,9 +130,12 @@ const styles = StyleSheet.create({
   },
   prefix: {
     fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.mute,
-    marginRight: 6,
+    fontWeight: '700',
+    color: COLORS.inkLight,
+    paddingRight: 8,
+    marginRight: 8,
+    borderRightWidth: 1,
+    borderRightColor: COLORS.line,
   },
   textInput: {
     flex: 1,

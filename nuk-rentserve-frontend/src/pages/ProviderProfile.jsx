@@ -58,6 +58,7 @@ export default function ProviderProfile() {
   const [bookingNotice, setBookingNotice] = useState('');
   const [bookingError, setBookingError] = useState('');
   const [showEnquiry, setShowEnquiry] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -124,7 +125,7 @@ export default function ProviderProfile() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-14">
         <ErrorBox message={error || 'Provider profile not found.'} />
-        <Link to="/services" className="inline-flex items-center gap-2 text-sm font-bold text-[#c51d37] hover:underline">
+        <Link to="/services" className="inline-flex items-center gap-2 text-sm font-bold text-[#C8102E] hover:underline">
           <ArrowLeft size={16} /> Back to services
         </Link>
       </div>
@@ -147,7 +148,7 @@ export default function ProviderProfile() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+    <div className="min-h-screen bg-[#FFFAF5] pb-16">
       {showEnquiry && primaryServiceId && (
         <EnquiryModal
           listingId={primaryServiceId}
@@ -175,8 +176,16 @@ export default function ProviderProfile() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-3 mb-5">
               <div className="flex items-end gap-4">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 -mt-12 rounded-xl overflow-hidden bg-white border-4 border-white shadow-sm shrink-0">
-                  {photo ? (
-                    <img src={photo} alt={name} className="w-full h-full object-cover" />
+                  {photo && !imgError ? (
+                    <img
+                      src={photo}
+                      alt={name}
+                      width={96}
+                      height={96}
+                      loading="lazy"
+                      onError={() => setImgError(true)}
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
                     <div className="w-full h-full bg-[#FDF2F4] border border-[#E5E7EB] flex items-center justify-center text-2xl font-bold text-[#C8102E]">
                       {name.charAt(0).toUpperCase()}
@@ -185,7 +194,7 @@ export default function ProviderProfile() {
                 </div>
                 <div className="pb-1">
                   <div className="flex items-center gap-2">
-                    <h1 className="text-xl sm:text-2xl font-bold text-[#111827]">{name}</h1>
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">{name}</h1>
                     {isVerified && <CheckCircle size={18} className="text-emerald-600 shrink-0" />}
                   </div>
                   <p className="text-xs sm:text-sm text-[#64748B] flex items-center gap-2 mt-1">
@@ -265,20 +274,25 @@ export default function ProviderProfile() {
 
             {servicesList.length > 0 && (
               <div className="bg-white border border-[#E5E7EB] rounded-xl p-6">
-                <h2 className="text-lg font-bold text-[#111827] mb-4">Published Services</h2>
-                <div className="space-y-3">
+                <h2 className="text-lg font-bold text-[#111827] mb-3">Published Services</h2>
+                <div className="divide-y divide-[#E5E7EB]">
                   {servicesList.map((srv) => (
                     <Link
                       key={srv._id}
                       to={`/services/${srv._id}`}
-                      className="flex items-center justify-between p-4 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] hover:border-[#C8102E] transition-colors"
+                      className="flex items-center justify-between py-3.5 first:pt-1 last:pb-1 hover:text-[#C8102E] transition-colors group"
                     >
-                      <div>
-                        <h3 className="font-semibold text-sm text-[#111827]">{srv.title}</h3>
-                        <p className="text-xs text-[#64748B] mt-0.5 line-clamp-1">{srv.description}</p>
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-sm text-[#111827] group-hover:text-[#C8102E] transition-colors">{srv.title}</h3>
+                        <p className="text-xs text-[#4B5563] mt-0.5 line-clamp-1">{srv.description}</p>
                       </div>
-                      <span className="font-bold text-sm text-[#C8102E] shrink-0 ml-4">
-                        {srv.priceRange?.min != null ? rupee(srv.priceRange.min) : 'View →'}
+                      <span className="inline-flex items-center gap-1 font-bold text-sm text-[#C8102E] shrink-0 ml-4">
+                        {srv.priceRange?.min != null ? rupee(srv.priceRange.min) : (
+                          <>
+                            <span>View</span>
+                            <ChevronRight size={14} />
+                          </>
+                        )}
                       </span>
                     </Link>
                   ))}
@@ -315,7 +329,7 @@ export default function ProviderProfile() {
                     min={new Date().toISOString().slice(0, 10)}
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] outline-none focus:border-[#C8102E]"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] focus:border-[#C8102E]"
                   />
                 </div>
               </div>
@@ -327,7 +341,7 @@ export default function ProviderProfile() {
                 <select
                   value={bookingSlot}
                   onChange={(e) => setBookingSlot(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] outline-none focus:border-[#C8102E]"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] focus:border-[#C8102E]"
                 >
                   <option>Morning (9 AM - 12 PM)</option>
                   <option>Afternoon (12 PM - 3 PM)</option>
@@ -345,7 +359,7 @@ export default function ProviderProfile() {
                   value={bookingNotes}
                   onChange={(e) => setBookingNotes(e.target.value)}
                   placeholder="Describe what needs fixing or installation…"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#111827] outline-none focus:border-[#C8102E]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#111827] focus:border-[#C8102E]"
                 />
               </div>
 

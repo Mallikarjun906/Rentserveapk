@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   TouchableWithoutFeedback,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { X } from 'lucide-react-native';
 import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
@@ -35,13 +37,22 @@ export const Modal: React.FC<ModalProps> = ({
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.backdrop}>
+        <KeyboardAvoidingView
+          style={styles.backdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
             <View style={[styles.dialog, SHADOWS.pop]}>
               {/* Header */}
               <View style={styles.header}>
                 <Text style={styles.title}>{title}</Text>
-                <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                <TouchableOpacity
+                  onPress={onClose}
+                  style={styles.closeBtn}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                >
                   <X size={18} color={COLORS.mute} strokeWidth={2.2} />
                 </TouchableOpacity>
               </View>
@@ -53,7 +64,7 @@ export const Modal: React.FC<ModalProps> = ({
               {footer && <View style={styles.footer}>{footer}</View>}
             </View>
           </TouchableWithoutFeedback>
-        </View>
+        </KeyboardAvoidingView>
       </TouchableWithoutFeedback>
     </RNModal>
   );
@@ -62,7 +73,7 @@ export const Modal: React.FC<ModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    backgroundColor: COLORS.overlayModal,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,

@@ -43,6 +43,7 @@ import { Header } from '../../components/common/Header';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { formatINR } from '../../utils/formatters';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -111,6 +112,7 @@ export const DriverDashboardScreen: React.FC<DriverDashboardScreenProps> = ({
   const [isPolling, setIsPolling] = useState<boolean>(false);
   const [actionId, setActionId] = useState<string>('');
   const [tripStatusUpdating, setTripStatusUpdating] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string>('');
 
   // Active sub-tab: 'live' | 'active' | 'history'
   const [subTab, setSubTab] = useState<'live' | 'active' | 'history'>('live');
@@ -127,8 +129,12 @@ export const DriverDashboardScreen: React.FC<DriverDashboardScreenProps> = ({
 
   // Sync Data from Backend
   const syncDriverData = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    else setIsPolling(true);
+    if (!silent) {
+      setLoading(true);
+      setLoadError('');
+    } else {
+      setIsPolling(true);
+    }
 
     try {
       const [availRes, assignedRes, historyRes, meRes] = await Promise.allSettled([
@@ -137,6 +143,15 @@ export const DriverDashboardScreen: React.FC<DriverDashboardScreenProps> = ({
         transportApi.getDriverHistory(),
         authApi.getMe(),
       ]);
+
+      const allFailed =
+        availRes.status === 'rejected' &&
+        assignedRes.status === 'rejected' &&
+        historyRes.status === 'rejected' &&
+        meRes.status === 'rejected';
+      if (allFailed && !silent) {
+        setLoadError('Unable to reach dispatch server. Please check your connection and retry.');
+      }
 
       if (availRes.status === 'fulfilled') {
         const items = Array.isArray(availRes.value) ? availRes.value : [];
@@ -167,8 +182,10 @@ export const DriverDashboardScreen: React.FC<DriverDashboardScreenProps> = ({
           setIsOnline(u.isOnline);
         }
       }
-    } catch {
-      // Error handled silently on background poll
+    } catch (err: any) {
+      if (!silent) {
+        setLoadError(err?.message || 'Could not refresh dispatch orders.');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -577,6 +594,10 @@ export const DriverDashboardScreen: React.FC<DriverDashboardScreenProps> = ({
           </View>
         )}
 
+        {loadError ? (
+          <ErrorBanner message={loadError} onRetry={() => syncDriverData()} loading={loading} />
+        ) : null}
+
         {/* Genuine Earnings & Rides Summary Grid */}
         <View style={styles.statsGrid}>
           <View style={[styles.statCard, SHADOWS.card]}>
@@ -743,6 +764,7 @@ export const DriverDashboardScreen: React.FC<DriverDashboardScreenProps> = ({
                           onPress={() => handleAcceptOrder(req)}
                           variant="primary"
                           size="sm"
+                          loading={actionId === req._id}
                           disabled={Boolean(actionId)}
                           style={styles.actionBtnAccept}
                         />

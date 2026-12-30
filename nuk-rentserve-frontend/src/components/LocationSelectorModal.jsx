@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { MapPin, X, Check, Search, Navigation } from 'lucide-react';
 import { NORTH_KARNATAKA_CITIES } from '../data/northKarnatakaData';
@@ -8,6 +8,22 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
   const [search, setSearch] = useState('');
   const [detecting, setDetecting] = useState(false);
   const [gpsError, setGpsError] = useState('');
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [isOpen, onClose]);
 
   const needle = search.toLowerCase().trim();
   const filtered = NORTH_KARNATAKA_CITIES.filter(
@@ -69,7 +85,7 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label="Select location in North Karnataka"
+          aria-labelledby="location-modal-title"
         >
           <m.div
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -85,10 +101,10 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
               <MapPin size={20} />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-lg leading-tight">
+              <h2 id="location-modal-title" className="font-extrabold text-[#111827] text-lg leading-tight">
                 Select your city or town
-              </h3>
-              <p className="text-xs text-slate-500">
+              </h2>
+              <p className="text-xs text-[#4B5563]">
                 North Karnataka coverage · ಉತ್ತರ ಕರ್ನಾಟಕ
               </p>
             </div>
@@ -97,20 +113,20 @@ export function LocationSelectorModal({ isOpen, onClose, currentCity, onSelectCi
             type="button"
             onClick={onClose}
             aria-label="Close location selector"
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 text-[#4B5563] hover:text-[#111827] flex items-center justify-center transition-colors"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="relative mb-3">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#4B5563]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Bagalkot, Hubballi, Belagavi, Vijayapura…"
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#C8102E]/20 focus:border-[#C8102E]"
+            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] text-[#111827] text-sm focus:ring-2 focus:ring-[#C8102E]/20 focus:border-[#C8102E]"
             autoFocus
           />
         </div>

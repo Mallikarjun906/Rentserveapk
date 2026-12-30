@@ -18,7 +18,7 @@ import {
   X,
   Filter,
 } from 'lucide-react-native';
-import { COLORS, RADIUS } from '../../constants/theme';
+import { COLORS, RADIUS, TYPOGRAPHY } from '../../constants/theme';
 import { PropertyCard, PropertyCardItem } from '../../components/rentals/PropertyCard';
 import { ProviderCard, ProviderCardItem } from '../../components/services/ProviderCard';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -182,8 +182,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Top Segmented Switcher with Inset Clearance */}
+      {/* Top Header & Segmented Switcher with Inset Clearance */}
       <View style={[styles.topSegmentContainer, { paddingTop: Math.max(insets.top, 10) }]}>
+        <Text style={styles.screenHeading}>
+          {t('exploreTitle', 'ಹುಡುಕಿ ಮತ್ತು ಅನ್ವೇಷಿಸಿ')}
+        </Text>
         <View style={styles.segmentBar}>
           <TouchableOpacity
             style={[styles.segmentBtn, segment === 'rentals' && styles.segmentBtnActive]}
@@ -241,7 +244,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             onChangeText={setQuery}
           />
           {query.length > 0 && (
-            <TouchableOpacity onPress={() => setQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <TouchableOpacity onPress={() => setQuery('')} activeOpacity={0.8} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <X size={16} color={COLORS.mute} />
             </TouchableOpacity>
           )}
@@ -260,6 +263,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   propertyTypeFilter === type && styles.filterChipActive,
                 ]}
                 onPress={() => setPropertyTypeFilter(type)}
+                activeOpacity={0.8}
               >
                 <Text
                   style={[
@@ -280,6 +284,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   serviceCategoryFilter === cat && styles.filterChipActive,
                 ]}
                 onPress={() => setServiceCategoryFilter(cat)}
+                activeOpacity={0.8}
               >
                 <Text
                   style={[
@@ -296,7 +301,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       </View>
 
       {/* Content Stream */}
-      <ScrollView contentContainerStyle={styles.scrollList}>
+      <ScrollView contentContainerStyle={styles.scrollList} keyboardShouldPersistTaps="handled">
         {loadError ? <ErrorBanner message={loadError} onRetry={loadExploreData} /> : null}
         {loading ? (
           <View style={{ padding: 40, alignItems: 'center' }}>
@@ -375,6 +380,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 8,
     backgroundColor: COLORS.white,
+  },
+  screenHeading: {
+    ...TYPOGRAPHY.screenTitle,
+    marginBottom: 10,
   },
   segmentBar: {
     flexDirection: 'row',

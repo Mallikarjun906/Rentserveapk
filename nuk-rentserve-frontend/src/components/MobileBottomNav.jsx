@@ -74,9 +74,9 @@ export function MobileBottomNav({ user }) {
                 />
               )}
               {activeUser ? (
-                <LayoutDashboard size={19} strokeWidth={isActive ? 2.3 : 2} />
+                <LayoutDashboard size={19} strokeWidth={isActive ? 2.3 : 1.9} />
               ) : (
-                <User size={19} strokeWidth={isActive ? 2.3 : 2} />
+                <User size={19} strokeWidth={isActive ? 2.3 : 1.9} />
               )}
               <span className="text-[10px] mt-0.5 tracking-tight">
                 {activeUser ? 'Dashboard' : 'Sign In'}

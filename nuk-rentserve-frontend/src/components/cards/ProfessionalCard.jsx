@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   MapPin,
@@ -28,6 +29,7 @@ function getCategoryIcon(categoryText = '') {
 }
 
 export function ProfessionalCard({ item, kind = 'service', onBook }) {
+  const [photoError, setPhotoError] = useState(false);
   const id = item._id || item.id;
   const isProvider = kind === 'provider';
 
@@ -93,11 +95,14 @@ export function ProfessionalCard({ item, kind = 'service', onBook }) {
             aria-label={`View ${title || category || 'service'} details`}
             className="w-14 h-14 rounded-lg overflow-hidden bg-[#F8FAFC] border border-[#E5E7EB] flex items-center justify-center shrink-0"
           >
-            {photo ? (
+            {photo && !photoError ? (
               <img
                 src={photo}
                 alt={title || category || 'Service provider'}
                 loading="lazy"
+                width={56}
+                height={56}
+                onError={() => setPhotoError(true)}
                 className="w-full h-full object-cover"
               />
             ) : (

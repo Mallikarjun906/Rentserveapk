@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Edit3, Trash2, MessageSquare, Eye, Power, X } from 'lucide-react';
+import { Edit3, Trash2, MessageSquare, Eye, Power, X, ArrowRight } from 'lucide-react';
 import { api, readUser, unwrapItems } from '../services/api';
 import { useToast } from '../context/ToastContext';
 
@@ -29,6 +29,7 @@ export default function OwnerDashboard() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [busyRowId, setBusyRowId] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -165,7 +166,7 @@ export default function OwnerDashboard() {
           <p>Publish, edit, toggle availability, respond to booking requests, and chat with prospective tenants.</p>
         </div>
         <Link to="/messages" className="btn btn-outline">
-          <MessageSquare size={15} style={{ marginRight: '6px' }} /> Messages
+          <MessageSquare size={15} /> Messages
         </Link>
       </div>
 
@@ -311,13 +312,13 @@ export default function OwnerDashboard() {
                     </div>
                     <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       <Link to={`/rentals/${pid}`} className="btn btn-small btn-outline">
-                        <Eye size={13} style={{ marginRight: '4px' }} /> View
+                        <Eye size={13} /> View
                       </Link>
                       <button type="button" className="btn btn-small btn-outline" onClick={() => startEdit(p)}>
-                        <Edit3 size={13} style={{ marginRight: '4px' }} /> Edit
+                        <Edit3 size={13} /> Edit
                       </button>
                       <button type="button" className="btn btn-small btn-outline" onClick={() => toggleAvailability(p)}>
-                        <Power size={13} style={{ marginRight: '4px' }} /> {isAvail ? 'Mark Unavailable' : 'Mark Available'}
+                        <Power size={13} /> {isAvail ? 'Mark Unavailable' : 'Mark Available'}
                       </button>
                       <button
                         type="button"
@@ -325,7 +326,7 @@ export default function OwnerDashboard() {
                         style={{ borderColor: '#dc2626', color: '#dc2626' }}
                         onClick={() => deleteListing(pid)}
                       >
-                        <Trash2 size={13} style={{ marginRight: '4px' }} /> Delete
+                        <Trash2 size={13} /> Delete
                       </button>
                     </div>
                   </article>
@@ -339,8 +340,9 @@ export default function OwnerDashboard() {
             </div>
           )}
           <div style={{ marginTop: '14px' }}>
-            <Link to="/rentals" className="text-link">
-              View public rentals ↗
+            <Link to="/rentals" className="text-link inline-flex items-center gap-1">
+              <span>View public rentals</span>
+              <ArrowRight size={13} />
             </Link>
           </div>
         </div>
@@ -370,33 +372,41 @@ export default function OwnerDashboard() {
               </div>
               <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 <Link to={`/messages/${b._id}`} className="btn btn-small btn-outline">
-                  <MessageSquare size={13} style={{ marginRight: '4px' }} /> Chat
+                  <MessageSquare size={13} /> Chat
                 </Link>
                 {b.status === 'pending' && (
                   <>
                     <button
                       className="btn btn-small"
+                      disabled={busyRowId === b._id}
                       onClick={async () => {
+                        setBusyRowId(b._id);
                         try {
                           await api(`bookings/${b._id}/status`, { method: 'PATCH', body: { status: 'accepted' } });
                           showToast('Booking accepted.', 'success');
                           await load();
                         } catch (e) {
                           setError(e.message);
+                        } finally {
+                          setBusyRowId('');
                         }
                       }}
                     >
-                      Accept
+                      {busyRowId === b._id ? 'Saving…' : 'Accept'}
                     </button>
                     <button
                       className="btn btn-small btn-outline"
+                      disabled={busyRowId === b._id}
                       onClick={async () => {
+                        setBusyRowId(b._id);
                         try {
                           await api(`bookings/${b._id}/status`, { method: 'PATCH', body: { status: 'rejected' } });
                           showToast('Booking rejected.', 'success');
                           await load();
                         } catch (e) {
                           setError(e.message);
+                        } finally {
+                          setBusyRowId('');
                         }
                       }}
                     >
@@ -439,13 +449,15 @@ export default function OwnerDashboard() {
                     className="btn btn-small btn-outline"
                     onClick={() => startCustomerChat(q.customerId._id, q.listingId, q.listingTitle)}
                   >
-                    <MessageSquare size={13} style={{ marginRight: '4px' }} /> Chat
+                    <MessageSquare size={13} /> Chat
                   </button>
                 )}
                 <select
                   aria-label="Enquiry status"
+                  disabled={busyRowId === q._id}
                   value={q.contactStatus || 'pending'}
                   onChange={async (e) => {
+                    setBusyRowId(q._id);
                     try {
                       await api(`enquiries/${q._id}/status`, {
                         method: 'PATCH',
@@ -455,6 +467,8 @@ export default function OwnerDashboard() {
                       await load();
                     } catch (err) {
                       setError(err.message);
+                    } finally {
+                      setBusyRowId('');
                     }
                   }}
                 >

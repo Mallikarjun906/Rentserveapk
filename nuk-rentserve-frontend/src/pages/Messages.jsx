@@ -75,7 +75,7 @@ export default function Messages() {
         <button
           type="button"
           onClick={loadThreads}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-[#C8102E] hover:text-[#C8102E]"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs font-bold text-[#111827] hover:border-[#C8102E] hover:text-[#C8102E]"
         >
           <RefreshCw size={14} /> Refresh
         </button>
@@ -87,42 +87,43 @@ export default function Messages() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm min-h-[540px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-sm min-h-[540px]">
         {/* Left Thread List */}
         <div
-          className={`lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col ${
+          className={`lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#E5E7EB] flex flex-col ${
             threadId ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="p-3 border-b border-slate-200 bg-slate-50/70">
+          <div className="p-3 border-b border-[#E5E7EB] bg-[#F8FAFC]">
             <div className="relative">
               <Search
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#4B5563]"
               />
               <input
                 type="search"
+                aria-label="Search conversations"
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
                 placeholder="Search conversations..."
-                className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#C8102E]"
+                className="w-full h-9 pl-9 pr-3 rounded-lg border border-[#E5E7EB] bg-white text-sm text-[#111827] focus:border-[#C8102E]"
               />
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
             {loading ? (
-              <div className="p-6 text-center text-sm text-slate-500">Loading conversations...</div>
+              <div className="p-6 text-center text-sm text-[#4B5563]">Loading conversations...</div>
             ) : filteredThreads.length === 0 ? (
               <div className="p-8 text-center">
                 <MessageSquare size={28} className="mx-auto text-slate-300 mb-2" />
-                <p className="text-sm font-bold text-slate-700">No conversations yet</p>
-                <p className="text-xs text-slate-500 mt-1 mb-4">
+                <p className="text-sm font-bold text-[#111827]">No conversations yet</p>
+                <p className="text-xs text-[#4B5563] mt-1 mb-4">
                   Start a chat directly from any rental property, service provider, or active booking.
                 </p>
                 <Link
                   to="/rentals"
-                  className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold hover:bg-[#9e142a]"
+                  className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold hover:bg-[#9E0B22]"
                 >
                   Browse Listings
                 </Link>

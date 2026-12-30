@@ -9,6 +9,8 @@ import {
   StyleSheet,
   TouchableWithoutFeedback,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { X } from 'lucide-react-native';
 import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
@@ -36,7 +38,10 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.backdrop}>
+        <KeyboardAvoidingView
+          style={styles.backdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
             <View style={[styles.sheet, SHADOWS.pop]}>
               {/* Grab Indicator */}
@@ -49,7 +54,13 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                     <Text style={styles.title}>{title}</Text>
                     {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
                   </View>
-                  <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                  <TouchableOpacity
+                    onPress={onClose}
+                    style={styles.closeBtn}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close"
+                  >
                     <X size={18} color={COLORS.mute} strokeWidth={2.2} />
                   </TouchableOpacity>
                 </View>
@@ -59,12 +70,13 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
               <ScrollView
                 style={styles.content}
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
               >
                 {children}
               </ScrollView>
             </View>
           </TouchableWithoutFeedback>
-        </View>
+        </KeyboardAvoidingView>
       </TouchableWithoutFeedback>
     </Modal>
   );
@@ -73,7 +85,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: COLORS.overlayDark,
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -87,7 +99,7 @@ const styles = StyleSheet.create({
   grabBar: {
     width: 40,
     height: 5,
-    backgroundColor: '#D6D6D6',
+    backgroundColor: COLORS.grabBar,
     borderRadius: 3,
     alignSelf: 'center',
     marginVertical: 12,

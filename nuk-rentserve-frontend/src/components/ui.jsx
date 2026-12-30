@@ -52,7 +52,7 @@ export function PrimaryBtn({ children, onClick, type = 'button', className = '',
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 bg-[#C8102E] hover:bg-[#A50D26] active:scale-[0.99] text-white font-semibold rounded-lg px-5 py-2.5 min-h-[42px] text-sm shadow-card transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-[#C8102E] hover:bg-[#9E0B22] active:scale-[0.99] text-white font-semibold rounded-lg px-5 py-2.5 min-h-[42px] text-sm shadow-card transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
     >
       {children}
     </button>
@@ -95,14 +95,16 @@ export function EmptyState({
   actionText = 'Reset filters',
   secondaryTo,
   secondaryText,
-  icon
+  icon,
+  headingLevel = 'h2'
 }) {
+  const Heading = headingLevel;
   return (
     <div className="text-center py-12 px-6 rounded-xl border border-[#E5E7EB] bg-white shadow-card my-4">
       <div className="w-12 h-12 rounded-lg bg-[#FDF2F4] text-[#C8102E] flex items-center justify-center mx-auto mb-3.5">
-        {icon || <Inbox size={24} strokeWidth={1.6} />}
+        {icon || <Inbox size={24} strokeWidth={1.75} />}
       </div>
-      <h3 className="font-bold text-[#111827] text-lg mb-1.5">{title}</h3>
+      <Heading className="font-bold text-[#111827] text-lg mb-1.5">{title}</Heading>
       {description && (
         <p className="text-sm sm:text-base text-[#4B5563] max-w-md mx-auto mb-5 leading-relaxed">
           {description}
@@ -133,9 +135,9 @@ export function EmptyState({
 
 export function SpinnerOverlay({ label = 'Loading marketplace listings…' }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-3">
+    <div className="flex flex-col items-center justify-center py-20 gap-3" role="status" aria-live="polite">
       <div className="w-9 h-9 rounded-full border-[3px] border-slate-200 border-t-[#C8102E] animate-spin" />
-      <span className="text-xs font-medium text-[#64748B]">{label}</span>
+      <span className="text-xs font-medium text-[#4B5563]">{label}</span>
     </div>
   );
 }

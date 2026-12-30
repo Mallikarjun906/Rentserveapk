@@ -7,6 +7,7 @@ describe("TextBee.dev SMS OTP Gateway Integration", () => {
   beforeEach(() => {
     process.env = { ...originalEnv };
     process.env.NODE_ENV = "production";
+    delete process.env.CONNECTOTP_SECRET_KEY;
     delete process.env.PHONE_EMAIL_API_KEY;
     delete process.env.TWILIO_ACCOUNT_SID;
     delete process.env.TWILIO_AUTH_TOKEN;

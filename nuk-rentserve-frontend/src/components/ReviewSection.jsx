@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, MessageCircle, Send } from 'lucide-react';
+import { Star, MessageCircle, Send, ArrowRight } from 'lucide-react';
 import { api, readUser, readToken, unwrapItems } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { PrimaryBtn } from './ui';
@@ -15,6 +15,7 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   const isObjectId = typeof listingId === 'string' && /^[a-f\d]{24}$/i.test(listingId);
 
@@ -24,11 +25,13 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
       return;
     }
     setLoading(true);
+    setLoadError('');
     try {
       const data = await api('reviews', { query: { listingId, listingType } });
       setReviews(unwrapItems(data));
-    } catch {
+    } catch (err) {
       setReviews([]);
+      setLoadError(err.message || 'Unable to load reviews.');
     } finally {
       setLoading(false);
     }
@@ -91,7 +94,7 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
           </div>
 
           <div className="flex items-center gap-1.5 mb-3">
-            <span className="text-xs text-[#64748B] mr-1">Your rating:</span>
+            <span className="text-xs text-[#4B5563] mr-1">Your rating:</span>
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -115,7 +118,7 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
             onChange={(e) => setComment(e.target.value)}
             placeholder="Share your real experience with this listing or provider..."
             required
-            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E7EB] bg-white text-[#111827] focus:outline-none focus:border-[#C8102E] mb-3"
+            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E7EB] bg-white text-[#111827] focus:border-[#C8102E] mb-3"
           />
 
           {error && <div className="notice error mb-3">{error}</div>}
@@ -128,22 +131,25 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
           </div>
         </form>
       ) : (
-        <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs text-[#64748B] mb-6 flex items-center justify-between gap-3 flex-wrap">
+        <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs text-[#4B5563] mb-6 flex items-center justify-between gap-3 flex-wrap">
           <span>
             {user
               ? 'Customer accounts can submit reviews after using a listing.'
               : 'Sign in with a customer account to leave a review.'}
           </span>
           {!user && (
-            <Link to="/login" className="text-[#C8102E] font-semibold hover:underline">
-              Sign in →
+            <Link to="/login" className="inline-flex items-center gap-1 text-[#C8102E] font-semibold hover:underline">
+              <span>Sign in</span>
+              <ArrowRight size={13} />
             </Link>
           )}
         </div>
       )}
 
+      {loadError && <div className="notice error mb-3">{loadError}</div>}
+
       {loading ? (
-        <p className="text-xs text-[#64748B]">Loading reviews…</p>
+        <p className="text-xs text-[#4B5563]">Loading reviews…</p>
       ) : reviews.length > 0 ? (
         <div className="space-y-3">
           {reviews.map((r) => (
@@ -161,7 +167,7 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
                       {r.reviewerId?.name || 'Customer'}
                     </b>
                     {r.createdAt && (
-                      <span className="text-[11px] text-[#64748B]">
+                      <span className="text-[11px] text-[#4B5563]">
                         {new Date(r.createdAt).toLocaleDateString('en-IN', {
                           day: 'numeric',
                           month: 'short',
@@ -182,16 +188,16 @@ export default function ReviewSection({ listingId, listingType = 'property' }) {
                 </div>
               </div>
               {r.comment && (
-                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mt-2 pl-9">
+                <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed mt-2 pl-9">
                   {r.comment}
                 </p>
               )}
             </div>
           ))}
         </div>
-      ) : (
-        <p className="text-xs text-[#64748B]">No reviews posted yet for this listing.</p>
-      )}
+      ) : !loadError ? (
+        <p className="text-xs text-[#4B5563]">No reviews posted yet for this listing.</p>
+      ) : null}
     </div>
   );
 }

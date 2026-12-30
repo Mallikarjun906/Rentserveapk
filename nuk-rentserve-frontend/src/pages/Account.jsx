@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { X, CheckCircle2 } from 'lucide-react';
+import { X, CheckCircle2, ArrowRight } from 'lucide-react';
 import { api, clearSession, readUser, unwrapItems } from '../services/api';
 import { useFavourites } from '../context/FavouritesContext';
 import { AccommodationCard } from '../components/cards/AccommodationCard';
@@ -161,7 +161,7 @@ export function Dashboard() {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ margin: 0, fontSize: '18px' }}>Update Customer Profile</h3>
+            <h2 style={{ margin: 0, fontSize: '18px' }}>Update Customer Profile</h2>
             <button
               type="button"
               onClick={() => { setEditingProfile(false); setProfileErr(''); }}
@@ -190,7 +190,7 @@ export function Dashboard() {
               required
               value={profileForm.email}
               onChange={e => setProfileForm({ ...profileForm, email: e.target.value })}
-              placeholder="e.g. ramesh@example.com"
+              placeholder="e.g. ramesh@ukrentserve.in"
             />
           </label>
 
@@ -263,6 +263,7 @@ export function Dashboard() {
             <button
               type="button"
               onClick={() => setEditingProfile(true)}
+              className="inline-flex items-center gap-1"
               style={{
                 marginTop: '10px',
                 background: 'none',
@@ -274,7 +275,7 @@ export function Dashboard() {
                 padding: 0
               }}
             >
-              Edit profile details →
+              Edit profile details <ArrowRight size={13} />
             </button>
           )}
         </div>
@@ -282,16 +283,24 @@ export function Dashboard() {
           <span className="eyebrow">ENQUIRIES</span>
           <h2>{data.length}</h2>
           <p>Requests linked to your account.</p>
-          <Link to="/enquiries" className="text-link">Open enquiries →</Link>
+          <Link to="/enquiries" className="text-link inline-flex items-center gap-1">
+            Open enquiries <ArrowRight size={13} />
+          </Link>
         </div>
         <div className="dashboard-card">
           <span className="eyebrow">PROPERTY &amp; SERVICE BOOKINGS</span>
           <h2>{propertyBookings.length}</h2>
           <p>Your rental and service booking requests.</p>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <Link to="/my-bookings" className="text-link">Manage bookings →</Link>
-            <Link to="/messages" className="text-link">Messages →</Link>
-            <Link to="/notifications" className="text-link">Notifications →</Link>
+            <Link to="/my-bookings" className="text-link inline-flex items-center gap-1">
+              Manage bookings <ArrowRight size={13} />
+            </Link>
+            <Link to="/messages" className="text-link inline-flex items-center gap-1">
+              Messages <ArrowRight size={13} />
+            </Link>
+            <Link to="/notifications" className="text-link inline-flex items-center gap-1">
+              Notifications <ArrowRight size={13} />
+            </Link>
           </div>
         </div>
       </div>
@@ -346,7 +355,7 @@ export function Dashboard() {
     </section>
   );
 }
-export function Enquiries(){const [items,setItems]=useState([]);const [error,setError]=useState('');const [loading,setLoading]=useState(true);useEffect(()=>{api('enquiries/my').then(d=>setItems(unwrapItems(d))).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);return <section className="wrap section"><span className="eyebrow">YOUR REQUESTS</span><h1>Enquiries & work chat</h1><p className="muted">Keep messages connected to the work they belong to.</p>{loading?<p>Loading enquiries…</p>:error?<div className="notice error">{error}</div>:items.length?<div className="enquiry-list">{items.map(i=><article className="enquiry-card" key={i._id||i.id}><div><span className="eyebrow">{i.listingType||'ENQUIRY'} · {i.contactStatus||'pending'}</span><h3>{i.listingTitle||i.title||'Enquiry'}</h3><p>{i.message}</p><small>Created {i.createdAt?new Date(i.createdAt).toLocaleString():'recently'}</small></div></article>)}</div>:<div className="empty-state"><h3>No enquiries yet</h3><p>When you submit a request, it will appear here.</p><Link className="btn" to="/rentals">Explore Rentals</Link></div>}</section>}
+export function Enquiries(){const [items,setItems]=useState([]);const [error,setError]=useState('');const [loading,setLoading]=useState(true);useEffect(()=>{api('enquiries/my').then(d=>setItems(unwrapItems(d))).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);return <section className="wrap section"><span className="eyebrow">YOUR REQUESTS</span><h1>Enquiries & work chat</h1><p className="muted">Keep messages connected to the work they belong to.</p>{loading?<p>Loading enquiries…</p>:error?<div className="notice error">{error}</div>:items.length?<div className="enquiry-list">{items.map(i=><article className="enquiry-card" key={i._id||i.id}><div><span className="eyebrow">{i.listingType||'ENQUIRY'} · {i.contactStatus||'pending'}</span><h2>{i.listingTitle||i.title||'Enquiry'}</h2><p>{i.message}</p><small>Created {i.createdAt?new Date(i.createdAt).toLocaleString():'recently'}</small></div></article>)}</div>:<div className="empty-state"><h2>No enquiries yet</h2><p>When you submit a request, it will appear here.</p><Link className="btn" to="/rentals">Explore Rentals</Link></div>}</section>}
 export function Admin(){
  const [applications,setApplications]=useState([]); const [tickets,setTickets]=useState([]); const [users,setUsers]=useState([]); const [stats,setStats]=useState(null); const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [notice,setNotice]=useState(''); const [busyId,setBusyId]=useState('');
  async function load(){setLoading(true);setError('');const results=await Promise.allSettled([api('admin/provider-applications'),api('support'),api('admin/stats'),api('admin/users',{query:{limit:50}})]);if(results[0].status==='fulfilled')setApplications(unwrapItems(results[0].value));if(results[1].status==='fulfilled')setTickets(unwrapItems(results[1].value));if(results[2].status==='fulfilled')setStats(results[2].value);if(results[3].status==='fulfilled')setUsers(unwrapItems(results[3].value?.users || results[3].value));const failure=results.find(r=>r.status==='rejected');if(failure)setError(failure.reason?.message||'Some admin data could not be loaded.');setLoading(false);}

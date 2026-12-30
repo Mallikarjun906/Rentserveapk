@@ -209,7 +209,7 @@ export function ChatPanel({ thread, onMessageSent }) {
   return (
     <div className="flex flex-col h-full min-h-[460px] max-h-[75vh] bg-white">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-slate-50/70">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#E5E7EB] bg-[#F8FAFC]">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h2 className="text-sm sm:text-base font-extrabold text-slate-900 truncate m-0">
@@ -289,6 +289,12 @@ export function ChatPanel({ thread, onMessageSent }) {
                       <img
                         src={m.attachmentUrl}
                         alt="Chat attachment"
+                        width={320}
+                        height={224}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
                         className="max-h-56 w-auto object-cover"
                       />
                     </a>
@@ -324,19 +330,22 @@ export function ChatPanel({ thread, onMessageSent }) {
 
       {/* Attachment preview */}
       {attachmentPreview && (
-        <div className="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center gap-3">
+        <div className="px-4 py-2 bg-[#F8FAFC] border-t border-[#E5E7EB] flex items-center gap-3">
           <img
             src={attachmentPreview}
             alt="Preview"
-            className="w-12 h-12 rounded-lg object-cover border border-slate-200"
+            width={48}
+            height={48}
+            className="w-12 h-12 rounded-lg object-cover border border-[#E5E7EB]"
           />
-          <span className="text-xs font-medium text-slate-600 truncate flex-1">
+          <span className="text-xs font-medium text-[#4B5563] truncate flex-1">
             {attachmentFile?.name}
           </span>
           <button
             type="button"
+            aria-label="Remove attachment"
             onClick={clearAttachment}
-            className="p-1 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50"
+            className="p-1 rounded-md text-[#4B5563] hover:text-red-600 hover:bg-red-50"
           >
             <X size={16} />
           </button>
@@ -344,7 +353,7 @@ export function ChatPanel({ thread, onMessageSent }) {
       )}
 
       {/* Composer */}
-      <form onSubmit={handleSend} className="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+      <form onSubmit={handleSend} className="p-3 bg-white border-t border-[#E5E7EB] flex items-center gap-2">
         <input
           ref={fileInputRef}
           type="file"
@@ -356,7 +365,8 @@ export function ChatPanel({ thread, onMessageSent }) {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           title="Attach image"
-          className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:border-[#C8102E] hover:text-[#C8102E] transition-colors shrink-0"
+          aria-label="Attach image"
+          className="p-2.5 rounded-xl border border-[#E5E7EB] text-[#4B5563] hover:border-[#C8102E] hover:text-[#C8102E] transition-colors shrink-0"
         >
           <ImagePlus size={18} />
         </button>
@@ -366,12 +376,12 @@ export function ChatPanel({ thread, onMessageSent }) {
           onChange={(e) => handleTextChange(e.target.value)}
           placeholder="Type a message..."
           maxLength={2000}
-          className="flex-1 h-10 px-3.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#C8102E]"
+          className="flex-1 h-10 px-3.5 rounded-xl border border-[#E5E7EB] text-sm text-[#111827] focus:border-[#C8102E]"
         />
         <button
           type="submit"
           disabled={sending || (!text.trim() && !attachmentFile)}
-          className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#C8102E] text-white text-sm font-bold hover:bg-[#9e142a] disabled:opacity-50 transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#C8102E] text-white text-sm font-bold hover:bg-[#9E0B22] disabled:opacity-50 transition-colors shrink-0"
         >
           <Send size={15} />
           {sending ? 'Sending...' : 'Send'}

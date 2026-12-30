@@ -34,6 +34,8 @@ export const COLORS = {
 
   // Semantic Status Tones
   ok: '#00D084',
+  okBright: '#00D084',
+  okText: '#047857',
   okTint: '#E6FAF2',
   liveMint: '#00D084',
   liveMintTint: '#E6FAF2',
@@ -44,12 +46,26 @@ export const COLORS = {
   infoTint: '#E7F0FD',
   warn: '#B45309',
   warnTint: '#FEF3C7',
+  sunText: '#92400E',
+  amberStar: '#D97706',
   dark: '#171717',
+
+  // Interactive & Overlay Tokens
+  surfaceTint: '#FAF8F7',
+  focusedBg: '#FFFAFA',
+  disabledBrand: '#E4B3B5',
+  disabledSun: '#F3E4AD',
+  disabledDark: '#9A9A9A',
+  grabBar: '#CBD5E1',
+  overlayDark: 'rgba(0, 0, 0, 0.45)',
+  overlayModal: 'rgba(0, 0, 0, 0.72)',
+  viewerBg: '#111827',
+  viewerSurface: '#1F2937',
+  viewerBorder: '#374151',
 
   // Map & accents
   mapBg: '#F3F4F6',
   gpsBlue: '#2563EB',
-  overlayDark: 'rgba(0, 0, 0, 0.45)',
 
   // Semantic and naming compatibility aliases
   crimson: '#D71920',
@@ -65,18 +81,27 @@ export const STATUS_TONES: Record<string, { bg: string; text: string }> = {
   Accepted: { bg: COLORS.infoTint, text: COLORS.info },
   'In Progress': { bg: COLORS.infoTint, text: COLORS.info },
   'in_progress': { bg: COLORS.infoTint, text: COLORS.info },
-  Completed: { bg: COLORS.okTint, text: COLORS.ok },
+  Completed: { bg: COLORS.okTint, text: COLORS.okText },
   Cancelled: { bg: COLORS.badTint, text: COLORS.bad },
-  Approved: { bg: COLORS.okTint, text: COLORS.ok },
+  Approved: { bg: COLORS.okTint, text: COLORS.okText },
   Rejected: { bg: COLORS.badTint, text: COLORS.bad },
   'Under review': { bg: COLORS.warnTint, text: COLORS.warn },
   'Needs changes': { bg: COLORS.badTint, text: COLORS.bad },
-  Active: { bg: COLORS.okTint, text: COLORS.ok },
+  Active: { bg: COLORS.okTint, text: COLORS.okText },
   Scheduled: { bg: COLORS.infoTint, text: COLORS.info },
   Confirmed: { bg: COLORS.infoTint, text: COLORS.info },
   Assigned: { bg: COLORS.infoTint, text: COLORS.info },
-  Verified: { bg: COLORS.okTint, text: COLORS.ok },
-  Draft: { bg: '#EAEBED', text: '#555555' },
+  Verified: { bg: COLORS.okTint, text: COLORS.okText },
+  Draft: { bg: COLORS.line, text: COLORS.mute },
+};
+
+export const TYPOGRAPHY = {
+  screenTitle: { fontSize: 24, fontWeight: '900' as const, color: COLORS.ink, letterSpacing: -0.4 },
+  sectionTitle: { fontSize: 18, fontWeight: '800' as const, color: COLORS.ink, letterSpacing: -0.2 },
+  cardTitle: { fontSize: 15, fontWeight: '800' as const, color: COLORS.ink },
+  body: { fontSize: 14, fontWeight: '500' as const, color: COLORS.inkLight, lineHeight: 20 },
+  caption: { fontSize: 12, fontWeight: '600' as const, color: COLORS.mute },
+  eyebrow: { fontSize: 11, fontWeight: '800' as const, color: COLORS.brand, letterSpacing: 0.8 },
 };
 
 export const SPACING = {

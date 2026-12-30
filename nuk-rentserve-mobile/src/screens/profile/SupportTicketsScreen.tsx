@@ -10,9 +10,12 @@ import {
   Linking,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
 } from 'react-native';
 import { AlertTriangle, CheckCircle2, Phone, Clock, MessageSquare } from 'lucide-react-native';
-import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
+import { COLORS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { Header } from '../../components/common/Header';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
@@ -102,14 +105,17 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <Header
         title={t('Help & Dispute Resolution', 'ಸಹಾಯ ಮತ್ತು ದೂರು')}
         subtitle="We respond within 2 working days"
         onBack={onBack}
       />
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {/* Emergency Alert Box */}
         <View style={styles.emergencyBanner}>
           <AlertTriangle size={20} color={COLORS.crimson} />
@@ -161,6 +167,7 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
                     categoryLabel === c && styles.catChipActive,
                   ]}
                   onPress={() => setCategoryLabel(c)}
+                  activeOpacity={0.8}
                 >
                   <Text
                     style={[
@@ -191,10 +198,14 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
 
             <Button
               title={submitting ? 'Submitting...' : 'Submit Report'}
-              onPress={handleSubmit}
+              onPress={() => {
+                Keyboard.dismiss();
+                handleSubmit();
+              }}
               variant="primary"
               size="lg"
               fullWidth
+              loading={submitting}
               disabled={submitting}
               style={styles.submitBtn}
             />
@@ -236,7 +247,7 @@ export const SupportTicketsScreen: React.FC<SupportTicketsScreenProps> = ({
 
         <View style={{ height: 20 }} />
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -252,12 +263,12 @@ const styles = StyleSheet.create({
   emergencyBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: COLORS.badTint,
     borderWidth: 1.5,
-    borderColor: '#FECACA',
+    borderColor: COLORS.disabledBrand,
     borderRadius: RADIUS.lg,
     padding: 14,
-    marginBottom: 16,
+    marginBottom: SPACING.lg,
     gap: 10,
   },
   emergencyCol: {
@@ -396,12 +407,12 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
   },
   statusOpen: {
-    backgroundColor: '#FEF3C7',
-    color: '#D97706',
+    backgroundColor: COLORS.warnTint,
+    color: COLORS.sunText,
   },
   statusResolved: {
-    backgroundColor: '#D1FAE5',
-    color: '#059669',
+    backgroundColor: COLORS.okTint,
+    color: COLORS.okText,
   },
   ticketMsg: {
     fontSize: 12,

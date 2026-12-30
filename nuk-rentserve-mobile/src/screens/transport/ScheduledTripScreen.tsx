@@ -8,6 +8,8 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {
   Car,
@@ -18,6 +20,8 @@ import {
   Info,
   MapPin,
   CheckCircle2,
+  Minus,
+  Plus,
 } from 'lucide-react-native';
 import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
 import { Header } from '../../components/common/Header';
@@ -109,7 +113,10 @@ export const ScheduledTripScreen: React.FC<ScheduledTripScreenProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <Header
         title={isCar ? t('carTripTitle', 'ಕಾರು ಪ್ರಯಾಣ ಬುಕಿಂಗ್') : t('goodsVanTitle', 'ಗೂಡ್ಸ್ ವ್ಯಾನ್ ಬುಕಿಂಗ್')}
         subtitle="Schedule ahead with confirmed package fare"
@@ -141,7 +148,7 @@ export const ScheduledTripScreen: React.FC<ScheduledTripScreenProps> = ({
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {/* Route Inputs Card */}
         <View style={[styles.card, SHADOWS.card]}>
           <Input
@@ -200,6 +207,7 @@ export const ScheduledTripScreen: React.FC<ScheduledTripScreenProps> = ({
                     carTripType === type && styles.typeChipActive,
                   ]}
                   onPress={() => setCarTripType(type)}
+                  activeOpacity={0.8}
                 >
                   <Text
                     style={[
@@ -221,8 +229,9 @@ export const ScheduledTripScreen: React.FC<ScheduledTripScreenProps> = ({
               <TouchableOpacity
                 style={styles.stepBtn}
                 onPress={() => setPassengers(Math.max(1, passengers - 1))}
+                activeOpacity={0.8}
               >
-                <Text style={styles.stepBtnText}>−</Text>
+                <Minus size={18} color={COLORS.ink} strokeWidth={2.4} />
               </TouchableOpacity>
               <View style={styles.stepperValueContainer}>
                 <Users size={16} color={COLORS.brand} />
@@ -231,8 +240,9 @@ export const ScheduledTripScreen: React.FC<ScheduledTripScreenProps> = ({
               <TouchableOpacity
                 style={styles.stepBtn}
                 onPress={() => setPassengers(Math.min(7, passengers + 1))}
+                activeOpacity={0.8}
               >
-                <Text style={styles.stepBtnText}>+</Text>
+                <Plus size={18} color={COLORS.ink} strokeWidth={2.4} />
               </TouchableOpacity>
             </View>
             {passengers > 4 && (
@@ -318,7 +328,7 @@ export const ScheduledTripScreen: React.FC<ScheduledTripScreenProps> = ({
 
         <View style={{ height: 20 }} />
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

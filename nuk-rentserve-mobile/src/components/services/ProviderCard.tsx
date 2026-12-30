@@ -1,9 +1,10 @@
 // Service Provider Card Component
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
@@ -42,6 +43,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
   onBook,
 }) => {
   const { t } = useLocalization();
+  const [photoErr, setPhotoErr] = useState(false);
 
   return (
     <TouchableOpacity
@@ -51,14 +53,23 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
     >
       <View style={styles.topRow}>
         {/* Avatar */}
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{item.name.charAt(0).toUpperCase()}</Text>
-        </View>
+        {item.photo && !photoErr ? (
+          <Image
+            source={{ uri: item.photo }}
+            style={styles.avatarImage}
+            resizeMode="cover"
+            onError={() => setPhotoErr(true)}
+          />
+        ) : (
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{item.name.charAt(0).toUpperCase()}</Text>
+          </View>
+        )}
 
         {/* Info */}
         <View style={styles.infoCol}>
           <View style={styles.nameRow}>
-            <Text style={styles.name}>{item.name}</Text>
+            <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
             <Badge tone="ok" label="Verified" />
           </View>
           <Text style={styles.trade}>{item.trade}</Text>
@@ -75,13 +86,13 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
       <View style={styles.statsRow}>
         {item.rating != null && (item.reviews ?? 0) > 0 ? (
           <View style={styles.statItem}>
-            <Star size={13} color="#F59E0B" fill="#F59E0B" />
+            <Star size={13} color={COLORS.amberStar} fill={COLORS.amberStar} />
             <Text style={styles.ratingText}>{item.rating.toFixed(1)}</Text>
             <Text style={styles.statSub}>({item.reviews} {t('reviews', 'ವಿಮರ್ಶೆಗಳು')})</Text>
           </View>
         ) : (
           <View style={styles.statItem}>
-            <ShieldCheck size={13} color={COLORS.ok} />
+            <ShieldCheck size={13} color={COLORS.okText} />
             <Text style={styles.statSub}>{t('Verified Partner', 'ಪರಿಶೀಲಿತ ಪಾಲುದಾರ')}</Text>
           </View>
         )}
@@ -138,6 +149,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
+  avatarImage: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: COLORS.paper,
+    marginRight: 12,
+  },
   avatarText: {
     fontSize: 18,
     fontWeight: '900',
@@ -150,12 +168,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 2,
   },
   name: {
     fontSize: 15,
     fontWeight: '800',
     color: COLORS.ink,
+    flex: 1,
   },
   trade: {
     fontSize: 12,

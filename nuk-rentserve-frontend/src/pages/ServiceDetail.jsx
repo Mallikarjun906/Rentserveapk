@@ -119,7 +119,7 @@ export default function ServiceDetail() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-14">
         <ErrorBox message={error || 'Service listing not found.'} />
-        <Link to="/services" className="inline-flex items-center gap-2 text-sm font-bold text-[#c51d37] hover:underline">
+        <Link to="/services" className="inline-flex items-center gap-2 text-sm font-bold text-[#C8102E] hover:underline">
           <ArrowLeft size={16} /> Back to services
         </Link>
       </div>
@@ -151,7 +151,7 @@ export default function ServiceDetail() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+    <div className="min-h-screen bg-[#FFFAF5] pb-12">
       {showEnquiry && (
         <EnquiryModal
           listingId={id}
@@ -176,7 +176,17 @@ export default function ServiceDetail() {
           <div className="lg:col-span-8 space-y-6">
             <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
               {image ? (
-                <img src={image} alt={title} className="w-full h-64 sm:h-80 object-cover border-b border-[#E5E7EB]" />
+                <img
+                  src={image}
+                  alt={title}
+                  width={800}
+                  height={320}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                  className="w-full h-64 sm:h-80 object-cover border-b border-[#E5E7EB]"
+                />
               ) : (
                 <div className="h-36 bg-[#111827] flex items-center px-6 sm:px-8 text-white border-b border-[#E5E7EB]">
                   <div className="flex items-center gap-4">
@@ -203,7 +213,7 @@ export default function ServiceDetail() {
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] mb-3">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] mb-3">
                   {title}
                 </h1>
 
@@ -249,7 +259,7 @@ export default function ServiceDetail() {
                       {provider._id && (
                         <Link
                           to={`/providers/${provider._id}`}
-                          className="px-4 py-2 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC]"
+                          className="px-4 py-2 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#111827] hover:bg-[#FFFAF5] transition-colors"
                         >
                           View Provider Profile
                         </Link>
@@ -257,7 +267,7 @@ export default function ServiceDetail() {
                       {provider.phone && (
                         <a
                           href={`tel:${provider.phone}`}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111827] text-white text-xs font-semibold hover:bg-slate-800"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111827] text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
                         >
                           <Phone size={13} />
                           Call
@@ -297,7 +307,7 @@ export default function ServiceDetail() {
                     min={new Date().toISOString().slice(0, 10)}
                     value={scheduledDate}
                     onChange={(e) => setScheduledDate(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] outline-none focus:border-[#C8102E]"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] focus:border-[#C8102E]"
                   />
                 </div>
               </div>
@@ -311,7 +321,7 @@ export default function ServiceDetail() {
                   value={bookingMessage}
                   onChange={(e) => setBookingMessage(e.target.value)}
                   placeholder="Describe the repair or installation needed…"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#111827] outline-none focus:border-[#C8102E]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#111827] focus:border-[#C8102E]"
                 />
               </div>
 

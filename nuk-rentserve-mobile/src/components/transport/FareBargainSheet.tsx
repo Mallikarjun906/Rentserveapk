@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import { COLORS, RADIUS } from '../../constants/theme';
 import { formatINR } from '../../utils/formatters';
 import { Button } from '../common/Button';
@@ -39,12 +40,13 @@ export const FareBargainSheet: React.FC<FareBargainSheetProps> = ({
       {/* Interactive Bargain Counter */}
       <View style={styles.counterRow}>
         <TouchableOpacity
-          style={styles.stepBtn}
+          style={[styles.stepBtn, offeredFare <= 30 && styles.stepBtnDisabled]}
           onPress={() => onAdjust(-5)}
           disabled={offeredFare <= 30}
+          activeOpacity={0.8}
           accessibilityLabel="Decrease fare offer by 5 rupees"
         >
-          <Text style={styles.stepBtnText}>−</Text>
+          <Minus size={20} color={offeredFare <= 30 ? COLORS.muteLight : COLORS.ink} strokeWidth={2.4} />
         </TouchableOpacity>
 
         <View style={styles.offerBox}>
@@ -59,9 +61,10 @@ export const FareBargainSheet: React.FC<FareBargainSheetProps> = ({
         <TouchableOpacity
           style={styles.stepBtn}
           onPress={() => onAdjust(5)}
+          activeOpacity={0.8}
           accessibilityLabel="Increase fare offer by 5 rupees"
         >
-          <Text style={styles.stepBtnText}>+</Text>
+          <Plus size={20} color={COLORS.ink} strokeWidth={2.4} />
         </TouchableOpacity>
       </View>
 
@@ -127,11 +130,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepBtnText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: COLORS.ink,
-    lineHeight: 28,
+  stepBtnDisabled: {
+    opacity: 0.5,
   },
   offerBox: {
     alignItems: 'center',

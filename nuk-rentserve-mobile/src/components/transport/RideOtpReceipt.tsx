@@ -49,7 +49,7 @@ export const RideOtpReceipt: React.FC<RideOtpReceiptProps> = ({
     <View style={styles.container}>
       {/* Checkmark Header */}
       <View style={styles.iconCircle}>
-        <CheckCircle2 size={36} color={COLORS.ok} />
+        <CheckCircle2 size={36} color={COLORS.okText} />
       </View>
       <Text style={styles.title}>
         {t('rideCompleted', 'ಪ್ರಯಾಣ ಪೂರ್ಣಗೊಂಡಿದೆ')}
@@ -106,8 +106,8 @@ export const RideOtpReceipt: React.FC<RideOtpReceiptProps> = ({
           >
             <Star
               size={24}
-              color={star <= rating ? '#F59E0B' : COLORS.muteLight}
-              fill={star <= rating ? '#F59E0B' : 'transparent'}
+              color={star <= rating ? COLORS.amberStar : COLORS.muteLight}
+              fill={star <= rating ? COLORS.amberStar : 'transparent'}
             />
           </TouchableOpacity>
         ))}
@@ -125,6 +125,7 @@ export const RideOtpReceipt: React.FC<RideOtpReceiptProps> = ({
         onChangeText={setComment}
         multiline
         numberOfLines={2}
+        textAlignVertical="top"
       />
 
       <Button
@@ -249,11 +250,12 @@ const styles = StyleSheet.create({
   },
   commentInput: {
     width: '100%',
+    minHeight: 72,
     backgroundColor: COLORS.paper,
     borderWidth: 1,
     borderColor: COLORS.line,
     borderRadius: RADIUS.md,
-    padding: 10,
+    padding: 12,
     fontSize: 13,
     color: COLORS.ink,
     marginBottom: 16,

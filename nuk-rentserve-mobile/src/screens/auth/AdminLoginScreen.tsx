@@ -10,7 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { ShieldCheck, Lock, Eye, EyeOff, LogIn } from 'lucide-react-native';
+import { ShieldCheck, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
 import { Header } from '../../components/common/Header';
@@ -98,7 +98,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
         onBack={onBackToApp}
       />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboard}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -115,7 +115,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
 
           {/* Security Alert Banner */}
           <View style={styles.securityWarning}>
-            <Lock size={18} color="#92400E" style={{ marginRight: 8, marginTop: 1 }} />
+            <Lock size={18} color={COLORS.sunText} style={{ marginRight: 8, marginTop: 1 }} />
             <Text style={styles.warningText}>
               Restricted Area: Authorized personnel only. Every sign-in attempt and action is permanently recorded in the audit log.
             </Text>
@@ -134,11 +134,12 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
           <View style={[styles.card, SHADOWS.card]}>
             <Input
               label="Admin Email or Username"
-              placeholder="e.g. admin@nukrentserve.com"
+              placeholder="admin@ukrentserve.in"
               value={identifier}
               onChangeText={setIdentifier}
               autoCapitalize="none"
               keyboardType="email-address"
+              returnKeyType="next"
             />
 
             <Input
@@ -147,9 +148,12 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
+              returnKeyType="done"
+              onSubmitEditing={handleAdminLogin}
               rightIcon={
                 <TouchableOpacity
                   onPress={() => setShowPassword(!showPassword)}
+                  activeOpacity={0.8}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
                   {showPassword ? (
@@ -168,12 +172,13 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
               size="lg"
               fullWidth
               loading={loading}
-              icon={<ShieldCheck size={18} color={COLORS.white} style={{ marginRight: 8 }} />}
+              icon={<ShieldCheck size={18} color={COLORS.white} />}
               style={styles.submitBtn}
             />
 
-            <TouchableOpacity onPress={onBackToApp} style={styles.backLink}>
-              <Text style={styles.backLinkText}>← Return to Public Application</Text>
+            <TouchableOpacity onPress={onBackToApp} style={styles.backLink} activeOpacity={0.8}>
+              <ArrowLeft size={14} color={COLORS.mute} strokeWidth={2.2} />
+              <Text style={styles.backLinkText}>Return to Public Application</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -185,7 +190,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.paper },
   keyboard: { flex: 1 },
-  scroll: { padding: 18, justifyContent: 'center', flexGrow: 1, paddingBottom: 36 },
+  scroll: { padding: 20, justifyContent: 'center', flexGrow: 1, paddingBottom: 36 },
   header: { alignItems: 'center', marginBottom: 18 },
   badgeRow: { marginBottom: 10 },
   title: { fontSize: 24, fontWeight: '900', color: COLORS.ink, marginTop: 10 },
@@ -193,16 +198,16 @@ const styles = StyleSheet.create({
   securityWarning: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.warnTint,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: COLORS.sun,
     borderRadius: RADIUS.md,
     padding: 12,
     marginBottom: 16,
   },
   warningText: {
     fontSize: 12,
-    color: '#92400E',
+    color: COLORS.sunText,
     fontWeight: '600',
     flex: 1,
     lineHeight: 17,
@@ -219,7 +224,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backLink: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     paddingVertical: 10,
   },
   backLinkText: {

@@ -116,7 +116,7 @@ export default function RentalDetail() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-14">
         <ErrorBox message={error || 'This rental property could not be found.'} />
-        <Link to="/rentals" className="inline-flex items-center gap-2 text-sm font-bold text-[#c51d37] hover:underline">
+        <Link to="/rentals" className="inline-flex items-center gap-2 text-sm font-bold text-[#C8102E] hover:underline">
           <ArrowLeft size={16} /> Back to rentals
         </Link>
       </div>
@@ -139,7 +139,7 @@ export default function RentalDetail() {
   const isVerified = Boolean(item.verified === true || item.approvalStatus === 'approved' || item.status === 'approved');
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-20">
+    <div className="min-h-screen bg-[#FFFAF5] pb-16">
       {showEnquiry && (
         <EnquiryModal
           listingId={id}
@@ -177,13 +177,13 @@ export default function RentalDetail() {
               type="button"
               onClick={() => {
                 if (navigator.share) {
-                  navigator.share({ title: `${title} · UK RentServe`, url: window.location.href });
+                  navigator.share({ title: `${title} · UK RentServe`, url: window.location.href }).catch(() => {});
                 } else {
                   navigator.clipboard?.writeText(window.location.href);
                   showToast('Listing link copied!', 'success');
                 }
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#C8102E] shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#C8102E] shrink-0"
             >
               <Share2 size={14} />
               <span className="hidden sm:inline">Share</span>
@@ -207,11 +207,11 @@ export default function RentalDetail() {
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
               {title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#64748B] mt-2">
+            <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#4B5563] mt-2">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin size={15} className="text-[#C8102E] shrink-0" />
                 {item.address ? `${item.address}, ${location}` : location}
@@ -219,37 +219,65 @@ export default function RentalDetail() {
             </div>
           </div>
 
-          <div className="text-left md:text-right shrink-0">
-            <span className="text-[11px] text-[#64748B] uppercase font-semibold tracking-wider block">
+          <div className="text-left shrink-0">
+            <span className="text-[11px] text-[#4B5563] uppercase font-semibold tracking-wider block">
               Rent
             </span>
             <div className="text-2xl sm:text-3xl font-bold text-[#111827]">
               {rupee(rent)}
-              <span className="text-sm font-medium text-[#64748B] ml-1">/ {period}</span>
+              <span className="text-sm font-medium text-[#4B5563] ml-1">/ {period}</span>
             </div>
           </div>
         </div>
 
         {/* Uploaded Photo Gallery */}
         {uploadedImages.length === 0 ? (
-          <div className="mb-8 h-52 sm:h-60 rounded-xl border border-[#E5E7EB] bg-white flex flex-col items-center justify-center text-[#64748B]">
-            <Building2 size={38} className="text-slate-300 mb-2" strokeWidth={1.5} />
+          <div className="mb-8 h-52 sm:h-60 rounded-xl border border-[#E5E7EB] bg-white flex flex-col items-center justify-center text-[#4B5563]">
+            <Building2 size={38} className="text-slate-300 mb-2" strokeWidth={1.75} />
             <p className="text-sm font-semibold text-[#111827] m-0">Photos not uploaded by owner yet</p>
-            <p className="text-xs text-[#64748B] mt-1">Message or request a visit to inspect this property.</p>
+            <p className="text-xs text-[#4B5563] mt-1">Message or request a visit to inspect this property.</p>
           </div>
         ) : uploadedImages.length === 1 ? (
           <div className="mb-8 h-[280px] sm:h-[400px] rounded-xl overflow-hidden bg-slate-100 border border-[#E5E7EB]">
-            <img src={uploadedImages[0]} alt={title} className="w-full h-full object-cover" />
+            <img
+              src={uploadedImages[0]}
+              alt={title}
+              width={1200}
+              height={400}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8 h-[280px] sm:h-[400px] rounded-xl overflow-hidden bg-slate-100 border border-[#E5E7EB]">
             <div className="md:col-span-2 h-full overflow-hidden">
-              <img src={uploadedImages[0]} alt={title} className="w-full h-full object-cover" />
+              <img
+                src={uploadedImages[0]}
+                alt={title}
+                width={800}
+                height={400}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
             </div>
             <div className="hidden md:grid md:col-span-2 grid-cols-2 gap-3 h-full">
               {uploadedImages.slice(1, 5).map((src, idx) => (
                 <div key={idx} className="h-full overflow-hidden bg-slate-100">
-                  <img src={src} alt={`${title} view ${idx + 2}`} className="w-full h-full object-cover" />
+                  <img
+                    src={src}
+                    alt={`${title} view ${idx + 2}`}
+                    width={400}
+                    height={194}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
                 </div>
               ))}
             </div>
@@ -267,7 +295,7 @@ export default function RentalDetail() {
                 {item.description || 'Contact the property owner directly to inspect rooms, lease terms, and move-in dates.'}
               </p>
 
-              <div className="mt-6 p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="mt-6 pt-5 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-[#FDF2F4] text-[#C8102E] flex items-center justify-center shrink-0">
                     <MapPin size={18} />
@@ -276,7 +304,7 @@ export default function RentalDetail() {
                     <b className="text-sm font-semibold text-[#111827] block">
                       {item.address || location}
                     </b>
-                    <span className="text-xs text-[#64748B]">{location}</span>
+                    <span className="text-xs text-[#4B5563]">{location}</span>
                   </div>
                 </div>
                 <button
@@ -288,7 +316,7 @@ export default function RentalDetail() {
                       'noopener,noreferrer'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white text-xs font-semibold text-[#C8102E] hover:bg-[#FDF2F4] shrink-0 self-start sm:self-center"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white text-xs font-semibold text-[#C8102E] hover:bg-[#FDF2F4] shrink-0 self-start sm:self-center transition-colors"
                 >
                   Open in Maps
                   <ExternalLink size={12} />
@@ -302,11 +330,11 @@ export default function RentalDetail() {
                 Facilities &amp; Amenities
               </h2>
               {facilities.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">
                   {facilities.map((fac) => (
                     <div
                       key={String(fac)}
-                      className="flex items-center gap-2 p-3 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-xs sm:text-sm font-medium text-[#111827]"
+                      className="flex items-center gap-2 py-1 text-xs sm:text-sm font-medium text-[#111827]"
                     >
                       <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
                       <span>{String(fac)}</span>
@@ -396,7 +424,7 @@ export default function RentalDetail() {
                     min={new Date().toISOString().slice(0, 10)}
                     value={moveInDate}
                     onChange={(e) => setMoveInDate(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] outline-none focus:border-[#C8102E]"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm font-medium text-[#111827] focus:border-[#C8102E]"
                   />
                 </div>
               </div>
@@ -411,16 +439,16 @@ export default function RentalDetail() {
                   value={bookingMessage}
                   onChange={(e) => setBookingMessage(e.target.value)}
                   placeholder="Share occupancy details or when you plan to visit/move in."
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#111827] outline-none focus:border-[#C8102E]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#111827] focus:border-[#C8102E]"
                 />
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] text-xs space-y-1.5">
-                <div className="flex justify-between text-[#64748B]">
+              <div className="pt-3 border-t border-[#E5E7EB] text-xs space-y-1.5">
+                <div className="flex justify-between text-[#4B5563]">
                   <span>Base Rent</span>
                   <b className="text-[#111827]">{rupee(rent)}</b>
                 </div>
-                <div className="flex justify-between text-[#64748B]">
+                <div className="flex justify-between text-[#4B5563]">
                   <span>Security Deposit</span>
                   <b className="text-[#111827]">{deposit ? rupee(deposit) : 'Discuss with owner'}</b>
                 </div>

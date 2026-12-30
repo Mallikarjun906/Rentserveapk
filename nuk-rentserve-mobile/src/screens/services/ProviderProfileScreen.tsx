@@ -1,6 +1,6 @@
 // Service Provider Profile & Real Booking Enquiry Screen
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -29,6 +29,7 @@ import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { Input } from '../../components/common/Input';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { useLocalization } from '../../context/LocalizationContext';
 import { serviceApi, ServiceListing } from '../../api/serviceApi';
 import { providerApi } from '../../api/providerApi';
@@ -51,6 +52,7 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const { t } = useLocalization();
   const [service, setService] = useState<ServiceListing | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [chatStarting, setChatStarting] = useState(false);
 
   const [bookModalOpen, setBookModalOpen] = useState(false);
@@ -80,28 +82,30 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     setDocModalOpen(true);
   };
 
-  useEffect(() => {
-    async function loadService() {
-      setLoading(true);
+  const loadService = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      let data: any = null;
       try {
-        let data: any = null;
-        try {
-          data = await providerApi.getProvider(providerId);
-        } catch {
-          // fallback
-        }
-        if (!data) {
-          data = await serviceApi.getService(providerId);
-        }
-        setService(data);
-      } catch (e) {
-        // Handled silently
-      } finally {
-        setLoading(false);
+        data = await providerApi.getProvider(providerId);
+      } catch {
+        // fallback to service listing endpoint
       }
+      if (!data) {
+        data = await serviceApi.getService(providerId);
+      }
+      setService(data);
+    } catch (e: any) {
+      setLoadError(e?.message || 'Could not load provider profile. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    loadService();
   }, [providerId]);
+
+  useEffect(() => {
+    loadService();
+  }, [loadService]);
 
   const handleBook = async () => {
     if (!jobDescription.trim()) {
@@ -190,7 +194,7 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const name = service?.providerId?.name || service?.title || 'Professional Service';
   const categoryName = typeof service?.categoryId === 'object' ? service.categoryId.name : 'General Service';
   const phone = service?.providerId?.phone || '';
-  const priceDisplay = service?.priceRange?.min ? `₹${service.priceRange.min}` : '₹350';
+  const priceDisplay = service?.priceRange?.min ? `₹${service.priceRange.min}` : '';
 
   return (
     <View style={styles.container}>
@@ -200,7 +204,10 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         onBack={onBack}
       />
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {loadError ? (
+          <ErrorBanner message={loadError} onRetry={loadService} loading={loading} />
+        ) : null}
         {/* Profile Header Card */}
         <View style={[styles.card, SHADOWS.card]}>
           <View style={styles.topRow}>
@@ -222,7 +229,9 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           <View style={styles.rateRow}>
             <View>
               <Text style={styles.rateLabel}>Visiting Rate / Starting Price</Text>
-              <Text style={styles.rateText}>{priceDisplay} {service?.payUnit ? `/${service.payUnit}` : '/visit'}</Text>
+              <Text style={styles.rateText}>
+                {priceDisplay ? `${priceDisplay} ${service?.payUnit ? `/${service.payUnit}` : '/visit'}` : 'Quote on request'}
+              </Text>
             </View>
             <Badge tone="emerald" label="VERIFIED TRADE" />
           </View>
@@ -335,6 +344,7 @@ export const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             <Button
               title={submitting ? 'Submitting…' : 'Send Service Request'}
               onPress={handleBook}
+              loading={submitting}
               disabled={submitting}
             />
           </View>

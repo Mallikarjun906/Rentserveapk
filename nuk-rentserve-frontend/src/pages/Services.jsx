@@ -200,11 +200,11 @@ export default function Services() {
   }, [viewMode, services, providers, query, locationFilter, selectedCat, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+    <div className="min-h-screen bg-[#FFFAF5] pb-12">
       {/* Header Banner */}
       <div className="bg-white border-b border-[#E5E7EB] py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748B] mb-2.5">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#4B5563] mb-2.5">
             <Link to="/" className="hover:text-[#C8102E]">Home</Link>
             <ChevronRight size={12} />
             <span className="text-[#111827] font-semibold">Services</span>
@@ -212,10 +212,10 @@ export default function Services() {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
                 Local Services &amp; Technicians
               </h1>
-              <p className="text-xs sm:text-sm text-[#64748B] mt-1 max-w-2xl">
+              <p className="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-2xl">
                 Connect with verified electricians, plumbers, carpenters, painters, cleaning teams, AC and appliance technicians across North Karnataka.
               </p>
             </div>
@@ -231,14 +231,14 @@ export default function Services() {
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-5">
             <div className="sm:col-span-5 relative">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#4B5563]" />
               <input
                 type="text"
                 aria-label="Search service or technician"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search service, technician name, or work type…"
-                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] outline-none focus:border-[#C8102E]"
+                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] focus:border-[#C8102E]"
               />
             </div>
 
@@ -250,7 +250,7 @@ export default function Services() {
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
                 placeholder="City or locality (e.g. Bagalkot, Belagavi, Hubballi)…"
-                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] outline-none focus:border-[#C8102E]"
+                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] focus:border-[#C8102E]"
               />
             </div>
 
@@ -322,12 +322,12 @@ export default function Services() {
               </span>
             )}
             <div className="flex items-center gap-1.5">
-              <ArrowUpDown size={14} className="text-[#64748B]" />
+              <ArrowUpDown size={14} className="text-[#4B5563]" />
               <select
                 aria-label="Sort services"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] text-xs font-semibold rounded-lg px-3 py-2 outline-none focus:border-[#C8102E]"
+                className="bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] text-xs font-semibold rounded-lg px-3 py-2 focus:border-[#C8102E]"
               >
                 <option value="newest">Sort: Recommended</option>
                 <option value="priceAsc">Sort: Lowest Starting Price</option>

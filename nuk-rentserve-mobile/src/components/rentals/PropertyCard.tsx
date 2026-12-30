@@ -1,6 +1,6 @@
 // Rental Property Listing Card Component
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,8 +8,8 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { Heart, MapPin, ArrowRight } from 'lucide-react-native';
-import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
+import { Heart, MapPin, ArrowRight, Home as HomeIcon } from 'lucide-react-native';
+import { COLORS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { formatINR } from '../../utils/formatters';
 import { Badge } from '../common/Badge';
 import { useLocalization } from '../../context/LocalizationContext';
@@ -43,11 +43,12 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   onToggleSaved,
 }) => {
   const { t } = useLocalization();
+  const [imgError, setImgError] = useState(false);
 
   const imageUrl =
     item.images && item.images.length > 0 && item.images[0].url
       ? item.images[0].url
-      : 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80';
+      : null;
 
   return (
     <TouchableOpacity
@@ -57,11 +58,23 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     >
       {/* Property Thumbnail */}
       <View style={styles.imageContainer}>
-        <Image
-          source={{ uri: imageUrl }}
-          style={styles.image}
-          resizeMode="cover"
-        />
+        {imageUrl && !imgError ? (
+          <Image
+            source={{ uri: imageUrl }}
+            style={styles.image}
+            resizeMode="cover"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <View style={styles.imageFallback}>
+            <View style={styles.fallbackIconWrap}>
+              <HomeIcon size={28} color={COLORS.brand} strokeWidth={1.8} />
+            </View>
+            <Text style={styles.fallbackText}>
+              {item.type ? item.type.toUpperCase() : 'PROPERTY'}
+            </Text>
+          </View>
+        )}
 
         {/* Top Badges */}
         <View style={styles.imageOverlayTop}>
@@ -162,6 +175,28 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+  },
+  imageFallback: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: COLORS.brandTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.xs,
+  },
+  fallbackIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fallbackText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.brand,
+    letterSpacing: 0.6,
   },
   imageOverlayTop: {
     position: 'absolute',

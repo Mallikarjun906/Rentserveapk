@@ -226,9 +226,9 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
         {/* Thumbnail / Icon Box */}
         <View style={styles.previewBox}>
           {isImage ? (
-            <Image source={{ uri: file.uri }} style={styles.thumbnail} />
+            <Image source={{ uri: file.uri }} style={styles.thumbnail} resizeMode="cover" />
           ) : isPdf ? (
-            <View style={[styles.typeIconBox, { backgroundColor: '#FEE2E2' }]}>
+            <View style={[styles.typeIconBox, { backgroundColor: COLORS.badTint }]}>
               <FileText size={24} color={COLORS.bad} />
             </View>
           ) : (

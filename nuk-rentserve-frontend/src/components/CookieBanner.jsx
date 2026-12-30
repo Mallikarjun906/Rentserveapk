@@ -97,9 +97,9 @@ export default function CookieBanner() {
           <div style={{ flex: '1 1 500px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
               <ShieldCheck size={18} style={{ color: '#F4B400', flexShrink: 0 }} />
-              <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#fff' }}>
+              <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#fff' }}>
                 Your Privacy Choices · NUK RentServe
-              </h4>
+              </h2>
             </div>
             <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8', lineHeight: 1.6 }}>
               We use strictly essential storage for secure authentication sessions and optional functional preferences
@@ -228,11 +228,11 @@ export default function CookieBanner() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
               <button
                 type="button"
-                className="btn btn-small"
+                className="btn btn-small btn-primary"
                 onClick={() => saveConsent('custom')}
                 style={{
-                  backgroundColor: '#2563EB',
-                  borderColor: '#2563EB',
+                  backgroundColor: 'var(--red)',
+                  borderColor: 'var(--red)',
                   color: '#fff',
                   padding: '6px 14px',
                   fontSize: '12px',

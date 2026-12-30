@@ -177,11 +177,6 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Copy */}
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#374151] mb-4">
-                {/* <span className="w-2 h-2 rounded-full bg-[#F4B400] shrink-0" aria-hidden="true" />
-                <span>North Karnataka · ನಿಮ್ಮ ಊರು, ನಿಮ್ಮ ಸೇವೆ</span> */}
-              </div>
-
               <h1 className="font-heading text-[32px] sm:text-[44px] lg:text-[52px] font-extrabold tracking-[-0.025em] leading-[1.08] mb-5">
                 <HeroTextReveal className="text-[#111827]" delay={0.02}>
                   Your Next Home.
@@ -200,7 +195,7 @@ export default function Home() {
                 <m.div whileTap={{ scale: 0.98 }}>
                   <Link
                     to="/rentals"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#C8102E] hover:bg-[#A50D26] text-white font-semibold text-base shadow-card hover:shadow-card-hover transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#C8102E] hover:bg-[#9E0B22] text-white font-semibold text-base shadow-card hover:shadow-card-hover transition-all"
                   >
                     <span>Explore Rentals</span>
                     <ArrowRight size={18} />
@@ -303,6 +298,8 @@ export default function Home() {
                     <img
                       src={visual.img}
                       alt={cat.label}
+                      width={320}
+                      height={112}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
@@ -347,11 +344,13 @@ export default function Home() {
                     <img
                       src={cat.img}
                       alt={cat.name}
+                      width={320}
+                      height={144}
                       loading="lazy"
                       className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
                     />
                   </div>
-                  <div className="p-4 flex items-start justify-between gap-2">
+                  <div className="p-4 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Icon size={15} className="text-[#C8102E] shrink-0" />
@@ -364,7 +363,7 @@ export default function Home() {
                       </span>
                       <p className="text-xs sm:text-sm text-[#4B5563] truncate mt-1">{cat.desc}</p>
                     </div>
-                    <ArrowRight size={15} className="text-[#4B5563] group-hover:text-[#C8102E] shrink-0 mt-1 transition-colors" />
+                    <ArrowRight size={15} className="text-[#4B5563] group-hover:text-[#C8102E] shrink-0 transition-colors" />
                   </div>
                 </Link>
               );
@@ -505,13 +504,13 @@ export default function Home() {
               subtitle="Clear discovery and direct communication for North Karnataka households and businesses."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-2">
               {HOW_IT_WORKS.map((item) => (
                 <div
                   key={item.step}
-                  className="bg-[#FFFAF5] border border-[#E5E7EB] rounded-xl p-6 shadow-card"
+                  className="border-t-2 border-[#C8102E]/20 pt-5"
                 >
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-2 mb-2.5">
                     <span className="w-2 h-2 rounded-full bg-[#F4B400]" aria-hidden="true" />
                     <span className="text-xs font-bold uppercase tracking-wider text-[#C8102E]">
                       Step {item.step}
@@ -593,7 +592,7 @@ export default function Home() {
               <div>
                 <Link
                   to={listPropertyPath}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C8102E] hover:bg-[#A50D26] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C8102E] hover:bg-[#9E0B22] text-white text-sm font-semibold transition-colors"
                 >
                   <PlusCircle size={16} />
                   List Your Property

@@ -7,16 +7,16 @@ import { NORTH_KARNATAKA_CITIES } from '../data/northKarnatakaData';
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+    <div className="min-h-screen bg-[#FFFAF5] pb-16">
       <section className="bg-white border-b border-[#E5E7EB] py-10 sm:py-14">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#C8102E] mb-2">
             ABOUT UK RENTSERVE · ನಮ್ಮ ಬಗ್ಗೆ
           </span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight mb-3">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111827] tracking-tight mb-3">
             Built for North Karnataka&apos;s <span className="text-[#C8102E]">homes, trades &amp; drivers.</span>
           </h1>
-          <p className="text-sm sm:text-base text-[#64748B] max-w-3xl leading-relaxed">
+          <p className="text-sm sm:text-base text-[#4B5563] max-w-3xl leading-relaxed">
             UK RentServe (NUK RentServe) is a community technology platform headquartered in Bagalkot, Karnataka.
             We connect tenants directly with property owners and student listing partners, match households with
             verified skilled technicians, and empower independent local drivers through our mobile platform.
@@ -31,7 +31,7 @@ export default function About() {
               <Building2 size={20} />
             </div>
             <h2 className="text-base font-bold text-[#111827] mb-2">Direct Owner Rentals</h2>
-            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
               Browse houses, rooms, PGs, hostels, and shops directly from owners with transparent
               rent, deposit terms, and direct in-app chat.
             </p>
@@ -42,7 +42,7 @@ export default function About() {
               <Wrench size={20} />
             </div>
             <h2 className="text-base font-bold text-[#111827] mb-2">Verified Service Trades</h2>
-            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
               Electricians, plumbers, carpenters, painters, cleaning teams, and appliance technicians undergo
               identity document review before going live.
             </p>
@@ -53,7 +53,7 @@ export default function About() {
               <Smartphone size={20} />
             </div>
             <h2 className="text-base font-bold text-[#111827] mb-2">Mobile Transport &amp; Driver Network</h2>
-            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
               Drivers can register and submit documents right here on the web. Customer ride and goods-van booking
               is dedicated exclusively to the UK RentServe mobile application.
             </p>
@@ -73,7 +73,7 @@ export default function About() {
               'Phone numbers and exact live coordinates protected by role-based access rules.',
               "Aligned with India's Digital Personal Data Protection Act (DPDP Act, 2023) including self-service account deletion."
             ].map((item) => (
-              <div key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#64748B]">
+              <div key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#4B5563]">
                 <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                 <span>{item}</span>
               </div>
@@ -109,7 +109,7 @@ export default function About() {
               <span>Support &amp; Office</span>
             </div>
             <h2 className="text-xl font-bold text-white mb-1">Navanagar / Sector 10, Bagalkot – 587102</h2>
-            <p className="text-xs sm:text-sm text-slate-300 inline-flex items-center gap-1.5 m-0">
+            <p className="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 m-0">
               <Mail size={14} className="text-[#F4B400]" />
               <a href="mailto:grievance@nukrentserve.com" className="underline hover:text-white">
                 grievance@nukrentserve.com

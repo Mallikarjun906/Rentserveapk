@@ -11,7 +11,7 @@ export default function Transport() {
   const user = readUser();
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-12 sm:py-16">
+    <div className="min-h-screen bg-[#FFFAF5] py-12 sm:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-7 sm:p-10 text-center">
           <div className="w-14 h-14 rounded-xl bg-[#FDF2F4] text-[#C8102E] flex items-center justify-center mx-auto mb-4">
@@ -22,11 +22,11 @@ export default function Transport() {
             MOBILE APP EXCLUSIVE
           </span>
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight mb-3">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight mb-3">
             UK RentServe Transport Services
           </h1>
 
-          <p className="text-sm sm:text-base text-[#64748B] leading-relaxed mb-6">
+          <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed mb-6">
             To access UK RentServe transport services, please download our mobile application.
           </p>
 
@@ -53,23 +53,23 @@ export default function Transport() {
 
             <Link
               to="/rentals"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] hover:bg-slate-100 text-[#111827] text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#FFFAF5] text-[#111827] text-sm font-semibold transition-colors"
             >
               Browse Rentals &amp; Services
               <ArrowRight size={15} />
             </Link>
           </div>
 
-          <div className="pt-6 border-t border-[#E5E7EB] text-left bg-[#F8FAFC] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border">
+          <div className="pt-6 border-t border-[#E5E7EB] text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-center text-[#C8102E] shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#FDF2F4] flex items-center justify-center text-[#C8102E] shrink-0">
                 <Truck size={18} />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#111827] m-0">
                   Driver Registration &amp; Verification
                 </h2>
-                <p className="text-xs text-[#64748B] mt-1 mb-0">
+                <p className="text-xs text-[#4B5563] mt-1 mb-0">
                   Auto, passenger car, and goods-van drivers can register, upload licence/RC documents, and
                   check admin approval status online.
                 </p>
@@ -79,7 +79,7 @@ export default function Transport() {
             <div className="flex flex-wrap gap-2 shrink-0">
               {user?.role === 'driver' ? (
                 <Link to="/driver/dashboard" className="btn btn-small">
-                  <ShieldCheck size={14} style={{ marginRight: '5px' }} /> Driver Dashboard
+                  <ShieldCheck size={14} /> Driver Dashboard
                 </Link>
               ) : (
                 <>

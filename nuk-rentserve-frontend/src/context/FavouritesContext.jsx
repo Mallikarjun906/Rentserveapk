@@ -24,8 +24,10 @@ export function FavouritesProvider({ children }) {
       const items = unwrapItems(res);
       setSavedItems(items);
       setSavedIds(new Set(items.map((item) => String(item.id || item._id))));
-    } catch {
-      // Silently ignore if user session just ended
+    } catch (err) {
+      if (readToken()) {
+        showToast(err.message || 'Unable to sync saved listings.', 'error');
+      }
     } finally {
       setLoading(false);
     }

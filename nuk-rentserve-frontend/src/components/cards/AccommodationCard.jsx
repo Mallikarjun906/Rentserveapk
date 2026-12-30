@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Building2, Home, BedDouble, Store, Heart, ShieldCheck, ArrowRight, Phone } from 'lucide-react';
 import { useFavourites } from '../../context/FavouritesContext';
@@ -22,6 +23,7 @@ function getPropertyFallbackIcon(type = '') {
 
 export function AccommodationCard({ property }) {
   const { isSaved, toggleFavourite } = useFavourites();
+  const [imgError, setImgError] = useState(false);
   const id = property._id || property.id;
   const saved = isSaved(id);
 
@@ -53,16 +55,19 @@ export function AccommodationCard({ property }) {
             aria-label={`View ${property.title || property.name || typeLabel || 'property'} details`}
             className="block w-full h-full"
           >
-            {rawImage ? (
+            {rawImage && !imgError ? (
               <img
                 src={rawImage}
                 alt={property.title || property.name}
                 loading="lazy"
+                width={400}
+                height={208}
+                onError={() => setImgError(true)}
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
               />
             ) : (
               <div className="w-full h-full bg-[#F8FAFC] flex flex-col items-center justify-center text-[#4B5563] px-4 text-center">
-                <FallbackIcon size={34} className="text-slate-300 mb-2" strokeWidth={1.5} />
+                <FallbackIcon size={34} className="text-slate-300 mb-2" strokeWidth={1.75} />
                 <span className="text-xs font-medium text-[#4B5563]">{typeLabel}</span>
               </div>
             )}
@@ -94,7 +99,7 @@ export function AccommodationCard({ property }) {
         {/* Body */}
         <div className="p-4 pb-3">
           {/* Prominent Pricing + Verification */}
-          <div className="flex items-baseline justify-between gap-2 mb-1.5">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
             <div>
               <span className="text-xl font-bold text-[#111827] tracking-tight">
                 {rupee(rent)}

@@ -205,6 +205,7 @@ export const PhoneEmailModal: React.FC<PhoneEmailModalProps> = ({
           <TouchableOpacity
             onPress={onClose}
             style={styles.closeButton}
+            activeOpacity={0.8}
             accessibilityLabel="Close"
           >
             <X size={22} color={COLORS.ink} />

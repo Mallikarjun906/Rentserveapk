@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Navigation, Search } from 'lucide-react';
 
 const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
@@ -71,9 +72,9 @@ export default function TransportMapPicker({ mode, onModeChange, onSelectLocatio
     }, () => { setMapError('Location permission was denied. You can search or choose a point on the map.'); setLocating(false); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
   return <section className="transport-map-card" aria-label="Choose pickup and destination on map">
-    <div className="transport-map-heading"><div><span className="eyebrow">PICK YOUR ROUTE</span><h3>Where should we meet you?</h3><p>Search a place or tap the map to set your pickup and destination.</p></div><button className="btn btn-outline map-locate-button" type="button" onClick={locateMe} disabled={locating}>{locating ? 'Locating…' : '⌖ Use my location'}</button></div>
+    <div className="transport-map-heading"><div><span className="eyebrow">PICK YOUR ROUTE</span><h3>Where should we meet you?</h3><p>Search a place or tap the map to set your pickup and destination.</p></div><button className="btn btn-outline map-locate-button" type="button" onClick={locateMe} disabled={locating}><Navigation size={14} aria-hidden="true" /><span>{locating ? 'Locating…' : 'Use my location'}</span></button></div>
     <div className="map-route-controls"><button type="button" className={mode === 'pickup' ? 'active' : ''} onClick={() => onModeChange('pickup')}><span className="route-dot pickup-dot"/> Set pickup</button><button type="button" className={mode === 'destination' ? 'active' : ''} onClick={() => onModeChange('destination')}><span className="route-dot destination-dot"/> Set destination</button></div>
-    <form className="transport-map-search" onSubmit={searchPlace}><span aria-hidden="true">⌕</span><input aria-label="Search a place on map" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search city, area, landmark…"/><button type="submit" disabled={searchBusy}>{searchBusy ? 'Searching…' : 'Find place'}</button></form>
+    <form className="transport-map-search" onSubmit={searchPlace}><Search size={15} className="text-[#4B5563] shrink-0" aria-hidden="true" /><input aria-label="Search a place on map" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search city, area, landmark…"/><button type="submit" disabled={searchBusy}>{searchBusy ? 'Searching…' : 'Find place'}</button></form>
     <div ref={mapNode} className="transport-map-canvas" role="application" aria-label="Interactive OpenStreetMap. Click to select the active location." />
     <div className="map-picked-summary"><div><span className="route-dot pickup-dot"/><div><small>Pickup</small><b>{pickupCoordinates ? `${pickupCoordinates.latitude.toFixed(4)}, ${pickupCoordinates.longitude.toFixed(4)}` : 'Choose on map or use your location'}</b></div></div><div><span className="route-dot destination-dot"/><div><small>Destination</small><b>{destinationCoordinates ? `${destinationCoordinates.latitude.toFixed(4)}, ${destinationCoordinates.longitude.toFixed(4)}` : 'Tap “Set destination”, then choose on map'}</b></div></div></div>
     {mapError && <p className="notice error map-error" role="alert">{mapError}</p>}

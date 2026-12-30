@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { api, readUser, unwrapItems } from '../services/api';
 
 const statusLabel = (val) =>
@@ -13,7 +14,6 @@ const statusLabel = (val) =>
 
 export default function StudentDashboard() {
   const user = readUser();
-  const [studentInfo, setStudentInfo] = useState(null);
   const [rentals, setRentals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -77,7 +77,7 @@ export default function StudentDashboard() {
       <div
         className="provider-status-panel"
         style={{
-          borderLeft: isApproved ? '6px solid #16713c' : isRejected ? '6px solid var(--red)' : '6px solid #f0b800'
+          borderLeft: isApproved ? '6px solid #047857' : isRejected ? '6px solid var(--red)' : '6px solid #D97706'
         }}
       >
         <div>
@@ -101,7 +101,7 @@ export default function StudentDashboard() {
       {isRejected && (
         <div style={{ background: '#FDF2F4', border: '1px solid #ffd0d6', padding: '24px', borderRadius: '16px', margin: '20px 0' }}>
           <span className="eyebrow" style={{ color: 'var(--red)' }}>CORRECTION REQUIRED</span>
-          <h3 style={{ margin: '8px 0' }}>Re-upload Student ID Card</h3>
+          <h2 style={{ margin: '8px 0' }}>Re-upload Student ID Card</h2>
           <p className="muted" style={{ fontSize: '14px' }}>
             Ensure your full name, college name, and valid academic year are clearly legible.
           </p>
@@ -135,9 +135,9 @@ export default function StudentDashboard() {
           <p>Verified students pay zero commission on student rentals.</p>
         </article>
         <article className="dashboard-card">
-          <span className="eyebrow">COMMISSION EARNINGS</span>
-          <h2>₹0.00</h2>
-          <p>Direct peer rental referral balance (100% payout to student).</p>
+          <span className="eyebrow">STUDENT LISTINGS</span>
+          <h2>{loading ? '—' : rentals.length}</h2>
+          <p>Rooms and PGs currently published on your student account.</p>
         </article>
       </div>
 
@@ -148,7 +148,10 @@ export default function StudentDashboard() {
           <h2>Verified Rooms & PGs Near Campuses</h2>
           <p className="muted">Direct from local owners with student-friendly deposits.</p>
         </div>
-        <Link to="/rentals?type=PG" className="btn btn-outline">View All PGs →</Link>
+        <Link to="/rentals?type=PG" className="btn btn-outline">
+          <span>View All PGs</span>
+          <ArrowRight size={14} />
+        </Link>
       </div>
 
       {rentals.length ? (
@@ -163,7 +166,8 @@ export default function StudentDashboard() {
               </div>
               <div>
                 <Link to={`/rentals/${r._id || r.id}`} className="btn btn-small">
-                  View Details →
+                  <span>View Details</span>
+                  <ArrowRight size={13} />
                 </Link>
               </div>
             </article>

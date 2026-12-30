@@ -143,7 +143,7 @@ export const authApi = {
       const res: any = await apiClient.post('/auth/phone/send-otp', { phone, purpose, role });
       return res.data || res;
     } catch (err: any) {
-      if (err.response?.status === 404) {
+      if ((err?.statusCode ?? err?.response?.status) === 404) {
         const res: any = await apiClient.post('/auth/send-otp', { phone, purpose, role });
         return res.data || res;
       }
@@ -156,12 +156,12 @@ export const authApi = {
     phone: string,
     otp: string,
     purpose: string = 'customer-registration'
-  ): Promise<{ success: boolean; verified: boolean; verificationToken: string; message: string }> {
+  ): Promise<{ success?: boolean; verified?: boolean; verificationToken: string; phone?: string; message?: string }> {
     try {
       const res: any = await apiClient.post('/auth/phone/verify-otp', { phone, otp, purpose });
       return res.data || res;
     } catch (err: any) {
-      if (err.response?.status === 404) {
+      if ((err?.statusCode ?? err?.response?.status) === 404) {
         const res: any = await apiClient.post('/auth/verify-otp', { phone, otp, purpose });
         return res.data || res;
       }
@@ -182,7 +182,7 @@ export const authApi = {
       const res: any = await apiClient.post('/auth/phone/login-with-otp', params);
       return res.data || res;
     } catch (err: any) {
-      if (err.response?.status === 404) {
+      if ((err?.statusCode ?? err?.response?.status) === 404) {
         const res: any = await apiClient.post('/auth/login-with-otp', params);
         return res.data || res;
       }

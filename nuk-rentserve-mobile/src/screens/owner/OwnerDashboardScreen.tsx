@@ -109,15 +109,21 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
     setLoading(true);
     setLoadError('');
     try {
-      const [propsRes, bookingsRes] = await Promise.all([
+      const [propsRes, bookingsResult] = await Promise.all([
         rentalApi.getMyProperties(),
-        rentalApi.getReceivedBookings().catch(() => []),
+        rentalApi.getReceivedBookings().then(
+          (v) => ({ ok: true as const, data: v }),
+          () => ({ ok: false as const, data: [] })
+        ),
       ]);
-      const bookingsList = Array.isArray(bookingsRes) ? bookingsRes : [];
+      const bookingsList = Array.isArray(bookingsResult.data) ? bookingsResult.data : [];
       setEnquiryCount(bookingsList.length);
       setProperties(
         Array.isArray(propsRes) ? propsRes.map((p: any) => mapPropertyRecord(p, bookingsList)) : []
       );
+      if (!bookingsResult.ok) {
+        setLoadError('Could not refresh tenant visit enquiries.');
+      }
     } catch (err: any) {
       setLoadError(err.message || 'Could not load your property listings.');
     } finally {
@@ -392,6 +398,7 @@ export const OwnerDashboardScreen: React.FC<OwnerDashboardScreenProps> = ({
                 newType === tType && styles.typeChipActive,
               ]}
               onPress={() => setNewType(tType)}
+              activeOpacity={0.8}
             >
               <Text
                 style={[

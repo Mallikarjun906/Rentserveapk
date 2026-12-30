@@ -1,7 +1,9 @@
-import { Users, Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { Users, Check, ArrowRight, ShieldCheck, Car } from 'lucide-react';
 
 export function VehicleCard({ vehicle, selected = false, onSelect }) {
   const { tag, title, kannada, capacity, rateLabel, desc, img } = vehicle;
+  const [imgError, setImgError] = useState(false);
 
   return (
     <button
@@ -16,13 +18,25 @@ export function VehicleCard({ vehicle, selected = false, onSelect }) {
     >
       {selected && (
         <span className="absolute -top-2 right-4 bg-[#C8102E] text-white rounded-md p-1">
-          <Check size={12} strokeWidth={3} />
+          <Check size={12} strokeWidth={2.5} />
         </span>
       )}
 
       <div className="flex items-center gap-4 min-w-0 flex-1">
-        <div className="w-24 h-20 rounded-lg overflow-hidden bg-[#F8FAFC] shrink-0 border border-[#E5E7EB]">
-          <img src={img} alt={title} loading="lazy" className="w-full h-full object-cover" />
+        <div className="w-24 h-20 rounded-lg overflow-hidden bg-[#F8FAFC] shrink-0 border border-[#E5E7EB] flex items-center justify-center">
+          {img && !imgError ? (
+            <img
+              src={img}
+              alt={title}
+              width={96}
+              height={80}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <Car size={24} className="text-[#4B5563]" strokeWidth={1.75} />
+          )}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -38,11 +52,11 @@ export function VehicleCard({ vehicle, selected = false, onSelect }) {
           <h3 className="font-semibold text-[#111827] text-base truncate group-hover:text-[#C8102E] transition-colors">
             {title}
           </h3>
-          <p className="text-xs text-[#64748B] line-clamp-2 mt-0.5 leading-relaxed">{desc}</p>
+          <p className="text-xs text-[#4B5563] line-clamp-2 mt-0.5 leading-relaxed">{desc}</p>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64748B] mt-2">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#4B5563] mt-2">
             <span className="inline-flex items-center gap-1 font-medium">
-              <Users size={12} className="text-[#64748B]" />
+              <Users size={12} className="text-[#4B5563]" />
               {capacity}
             </span>
             <span>·</span>

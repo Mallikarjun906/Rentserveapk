@@ -61,6 +61,9 @@ export default function DownloadApp() {
               <img
                 src="/assets/images/Logo.jpeg"
                 alt="UK RentServe Android App"
+                width={64}
+                height={64}
+                loading="lazy"
                 className="w-16 h-16 rounded-xl mx-auto object-cover mb-3"
               />
               <h2 className="text-base font-bold text-white m-0">NUK RentServe Mobile</h2>
@@ -75,24 +78,24 @@ export default function DownloadApp() {
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-6">
           <Truck size={20} className="text-[#C8102E] mb-3" />
-          <h3 className="font-semibold text-[#111827] text-base mb-1.5">Auto, Cab &amp; Goods Van</h3>
-          <p className="text-xs sm:text-sm text-[#64748B] m-0">
+          <h2 className="font-semibold text-[#111827] text-base mb-1.5">Auto, Cab &amp; Goods Van</h2>
+          <p className="text-xs sm:text-sm text-[#4B5563] m-0">
             Request local rides or scheduled goods vehicles across North Karnataka cities and taluks.
           </p>
         </div>
 
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-6">
           <MapPin size={20} className="text-[#C8102E] mb-3" />
-          <h3 className="font-semibold text-[#111827] text-base mb-1.5">Live GPS &amp; In-App Chat</h3>
-          <p className="text-xs sm:text-sm text-[#64748B] m-0">
+          <h2 className="font-semibold text-[#111827] text-base mb-1.5">Live GPS &amp; In-App Chat</h2>
+          <p className="text-xs sm:text-sm text-[#4B5563] m-0">
             Follow your assigned driver in real time on the map and coordinate pickup details privately.
           </p>
         </div>
 
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-6">
           <ShieldCheck size={20} className="text-emerald-600 mb-3" />
-          <h3 className="font-semibold text-[#111827] text-base mb-1.5">Same Account Across Web &amp; App</h3>
-          <p className="text-xs sm:text-sm text-[#64748B] m-0">
+          <h2 className="font-semibold text-[#111827] text-base mb-1.5">Same Account Across Web &amp; App</h2>
+          <p className="text-xs sm:text-sm text-[#4B5563] m-0">
             Use your existing UK RentServe login credentials across both the website and mobile app.
           </p>
         </div>
@@ -102,7 +105,7 @@ export default function DownloadApp() {
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
-            <div className="text-xs sm:text-sm text-[#64748B]">
+            <div className="text-xs sm:text-sm text-[#4B5563]">
               <b className="text-[#111827]">Are you a transport driver?</b> You can complete driver onboarding, upload your Driving Licence &amp;
               Vehicle RC, track admin approval, and manage your duty status directly on the website.
             </div>

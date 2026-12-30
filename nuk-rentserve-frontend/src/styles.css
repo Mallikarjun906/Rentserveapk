@@ -10,11 +10,13 @@
   --red-soft: #FDF2F4;
   --accent: #F4B400;
   --ink: #111827;
+  --text: #111827;
   --body: #374151;
   --muted: #4B5563;
   --line: #E5E7EB;
   --cream: #FFFAF5;
   --bg: #FFFAF5;
+  --canvas-subtle: #F8FAFC;
   --navy: #111827;
   --blue: #C8102E;
   --blue-light: #FDF2F4;
@@ -206,6 +208,15 @@
     background: var(--red-dark);
     border-color: var(--red-dark);
   }
+  .btn-primary {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--red-dark);
+    border-color: var(--red-dark);
+  }
   .btn-small {
     padding: 7px 13px;
     font-size: 13px;
@@ -304,7 +315,6 @@
     padding: 9px 13px;
     background: #fff;
     color: var(--ink);
-    outline: none;
     font-size: 14px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
@@ -741,7 +751,7 @@
     border-radius: 50%;
   }
   .pickup-dot {
-    background: #c51d37;
+    background: var(--red);
   }
   .destination-dot {
     background: #176a3a;

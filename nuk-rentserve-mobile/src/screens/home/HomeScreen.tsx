@@ -1,7 +1,7 @@
 // UK RentServe - Customer Homepage Redesign (Premium White Glassmorphic Luxe Theme)
 // Bilingual English & Kannada, Direct Auto Booking, Three Pillars Hub, Real MongoDB Data
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,10 @@ import {
   StyleSheet,
   ActivityIndicator,
   TextInput,
-  Image,
   Platform,
   Alert,
+  KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -26,25 +27,20 @@ import {
   Truck,
   ArrowRight,
   ShieldCheck,
-  Clock,
-  Sparkles,
   Bell,
   User,
-  Radio,
   SlidersHorizontal,
+  ChevronDown,
   ChevronRight,
   CheckCircle2,
   Banknote,
-  Flame,
   Zap,
-  PhoneCall,
   RotateCw,
 } from 'lucide-react-native';
-import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
+import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { Logo } from '../../components/common/Logo';
 import { Badge } from '../../components/common/Badge';
-import { Button } from '../../components/common/Button';
-import { Card } from '../../components/common/Card';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { PropertyCard, PropertyCardItem } from '../../components/rentals/PropertyCard';
 import { ProviderCard, ProviderCardItem } from '../../components/services/ProviderCard';
 import { rentalApi } from '../../api/rentalApi';
@@ -127,6 +123,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [liveProperties, setLiveProperties] = useState<PropertyCardItem[]>([]);
   const [liveProviders, setLiveProviders] = useState<ProviderCardItem[]>([]);
   const [loadingData, setLoadingData] = useState(true);
+  const [dataError, setDataError] = useState('');
 
   // Direct Auto Booking Local States
   const [autoRideType, setAutoRideType] = useState<'standard' | 'shared' | 'goods'>('standard');
@@ -134,7 +131,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [localDestination, setLocalDestination] = useState('');
   const [selectedKm, setSelectedKm] = useState(2.5);
   const [showBargainRow, setShowBargainRow] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Sync initial pickup address from GPS location context
   useEffect(() => {
@@ -148,92 +144,114 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, [detectedAddress, cityName, pickupName]);
 
   // Load MongoDB real properties and service providers
-  useEffect(() => {
-    async function loadHomeData() {
-      setLoadingData(true);
-      try {
-        const [propsRes, provsRes, publicProvidersRes] = await Promise.allSettled([
-          rentalApi.getProperties({ limit: 4 }),
-          serviceApi.getServices(),
-          providerApi.getPublicProviders({ limit: 6 }),
-        ]);
-        if (propsRes.status === 'fulfilled' && Array.isArray(propsRes.value)) {
-          setLiveProperties(
-            propsRes.value.slice(0, 3).map((p: any) => ({
-              id: p._id || p.id,
-              _id: p._id || p.id,
-              title: p.title,
-              type: p.type || 'House',
-              rent: p.rent,
-              deposit: p.deposit || 0,
-              location: p.location || p.address || cityName,
-              address: p.address || '',
-              facilities: p.facilities || [],
-              isStudentPartner: p.type === 'PG' || p.type === 'Room',
-              listerName: p.ownerId?.name || 'Owner',
-              images: p.images || [],
-            }))
-          );
-        }
+  const loadHomeData = useCallback(async () => {
+    setLoadingData(true);
+    setDataError('');
+    try {
+      const [propsRes, provsRes, publicProvidersRes] = await Promise.allSettled([
+        rentalApi.getProperties({ limit: 4 }),
+        serviceApi.getServices(),
+        providerApi.getPublicProviders({ limit: 6 }),
+      ]);
 
-        const gathered: ProviderCardItem[] = [];
-        const seen = new Set<string>();
+      const allFailed =
+        propsRes.status === 'rejected' &&
+        provsRes.status === 'rejected' &&
+        publicProvidersRes.status === 'rejected';
 
-        if (provsRes.status === 'fulfilled' && Array.isArray(provsRes.value)) {
-          provsRes.value.forEach((s: any) => {
-            const sid = s._id || s.id;
-            if (sid && !seen.has(sid)) {
-              seen.add(sid);
-              gathered.push({
-                id: sid,
-                name: s.providerId?.name || s.title || 'Professional',
-                trade: s.categoryId?.name || s.category || 'General Service',
-                area: s.location || cityName,
-                rating: typeof s.rating === 'number' ? s.rating : null,
-                ratingCount: s.reviews || 0,
-                reviews: s.reviews || 0,
-                rate: s.priceRange?.min ? `₹${s.priceRange.min}` : s.price || '',
-                rateUnit: s.payUnit ? `/${s.payUnit}` : '/visit',
-                photo: s.images?.[0]?.url || s.providerId?.profileImage?.url,
-                phone: s.providerId?.phone,
-                isAvailable: s.availability !== false,
-              });
-            }
-          });
-        }
-
-        if (publicProvidersRes.status === 'fulfilled' && Array.isArray(publicProvidersRes.value)) {
-          publicProvidersRes.value.forEach((p: any) => {
-            const pid = p.id || p._id;
-            if (pid && !seen.has(pid)) {
-              seen.add(pid);
-              gathered.push({
-                id: pid,
-                name: p.name || 'Professional Provider',
-                trade: p.trade || p.category || 'Service',
-                area: p.area || cityName,
-                rating: typeof p.rating === 'number' ? p.rating : null,
-                ratingCount: p.reviews || 0,
-                reviews: p.reviews || 0,
-                rate: p.rate || p.price || '',
-                rateUnit: p.rateUnit || '/visit',
-                photo: p.photo,
-                phone: p.phone,
-                isAvailable: p.isAvailable !== false,
-              });
-            }
-          });
-        }
-
-        setLiveProviders(gathered.slice(0, 4));
-      } catch (e) {
-        // Handled silently
-      } finally {
-        setLoadingData(false);
+      if (allFailed) {
+        setDataError(
+          t(
+            'Unable to reach the server. Please check your connection and retry.',
+            'ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮರುಪ್ರಯತ್ನಿಸಿ.'
+          )
+        );
       }
+
+      if (propsRes.status === 'fulfilled' && Array.isArray(propsRes.value)) {
+        setLiveProperties(
+          propsRes.value.slice(0, 3).map((p: any) => ({
+            id: p._id || p.id,
+            _id: p._id || p.id,
+            title: p.title,
+            type: p.type || 'House',
+            rent: p.rent,
+            deposit: p.deposit || 0,
+            location: p.location || p.address || cityName,
+            address: p.address || '',
+            facilities: p.facilities || [],
+            isStudentPartner: p.type === 'PG' || p.type === 'Room',
+            listerName: p.ownerId?.name || 'Owner',
+            images: p.images || [],
+          }))
+        );
+      }
+
+      const gathered: ProviderCardItem[] = [];
+      const seen = new Set<string>();
+
+      if (provsRes.status === 'fulfilled' && Array.isArray(provsRes.value)) {
+        provsRes.value.forEach((s: any) => {
+          const sid = s._id || s.id;
+          if (sid && !seen.has(sid)) {
+            seen.add(sid);
+            gathered.push({
+              id: sid,
+              name: s.providerId?.name || s.title || 'Professional',
+              trade: s.categoryId?.name || s.category || 'General Service',
+              area: s.location || cityName,
+              rating: typeof s.rating === 'number' ? s.rating : null,
+              ratingCount: s.reviews || 0,
+              reviews: s.reviews || 0,
+              rate: s.priceRange?.min ? `₹${s.priceRange.min}` : s.price || '',
+              rateUnit: s.payUnit ? `/${s.payUnit}` : '/visit',
+              photo: s.images?.[0]?.url || s.providerId?.profileImage?.url,
+              phone: s.providerId?.phone,
+              isAvailable: s.availability !== false,
+            });
+          }
+        });
+      }
+
+      if (publicProvidersRes.status === 'fulfilled' && Array.isArray(publicProvidersRes.value)) {
+        publicProvidersRes.value.forEach((p: any) => {
+          const pid = p.id || p._id;
+          if (pid && !seen.has(pid)) {
+            seen.add(pid);
+            gathered.push({
+              id: pid,
+              name: p.name || 'Professional Provider',
+              trade: p.trade || p.category || 'Service',
+              area: p.area || cityName,
+              rating: typeof p.rating === 'number' ? p.rating : null,
+              ratingCount: p.reviews || 0,
+              reviews: p.reviews || 0,
+              rate: p.rate || p.price || '',
+              rateUnit: p.rateUnit || '/visit',
+              photo: p.photo,
+              phone: p.phone,
+              isAvailable: p.isAvailable !== false,
+            });
+          }
+        });
+      }
+
+      setLiveProviders(gathered.slice(0, 4));
+    } catch {
+      setDataError(
+        t(
+          'Unable to load listings right now. Please try again.',
+          'ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
+        )
+      );
+    } finally {
+      setLoadingData(false);
     }
+  }, [cityName, t]);
+
+  useEffect(() => {
     loadHomeData();
-  }, [cityName]);
+  }, [loadHomeData]);
 
   const toggleLanguage = () => {
     setLanguage(language === 'en' ? 'kn' : 'en');
@@ -250,8 +268,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   // Direct Auto start booking flow
   const handleDirectAutoBook = async () => {
+    Keyboard.dismiss();
     const finalPickup = localPickup.trim() || detectedAddress || `${cityName}, Karnataka`;
-    const finalDest = localDestination.trim() || 'Bagalkot Bus Stand';
+    const finalDest = localDestination.trim() || `${cityName} Bus Stand`;
     setPickupName(finalPickup);
     setDestName(finalDest);
     setEstimatedKm(selectedKm);
@@ -272,10 +291,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const currentEstFare = Math.round(Math.max(CONFIG.AUTO_FARE.baseFare, baseCalculatedFare * typeMultiplier));
   const finalDisplayFare = offeredFare > 0 ? offeredFare : currentEstFare;
 
+  const topBarTop = Math.max(insets.top, 10);
+
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       {/* Top Glass Bar with Safe-Area Clearance */}
-      <View style={[styles.topBar, { paddingTop: Math.max(insets.top, 10) }]}>
+      <View style={[styles.topBar, { paddingTop: topBarTop }]}>
         <View style={styles.topBarLeft}>
           <Logo size={36} />
           {/* Dual-Segment GPS Quick-Pill */}
@@ -289,7 +313,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <Text style={styles.gpsPillText} numberOfLines={1}>
               {cityName}
             </Text>
-            <ChevronRight size={13} color={COLORS.mute} style={{ transform: [{ rotate: '90deg' }] }} />
+            <ChevronDown size={13} color={COLORS.mute} />
           </TouchableOpacity>
         </View>
 
@@ -350,7 +374,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* City Dropdown Selector Overlay */}
       {cityPickerOpen && (
-        <View style={[styles.cityDropdown, SHADOWS.luxe]}>
+        <View style={[styles.cityDropdown, SHADOWS.luxe, { top: topBarTop + 52 }]}>
           <View style={styles.cityDropdownHeader}>
             <View>
               <Text style={styles.cityDropTitle}>
@@ -362,6 +386,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </View>
             <TouchableOpacity
               onPress={() => setCityPickerOpen(false)}
+              activeOpacity={0.8}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={styles.closeBtn}
             >
@@ -386,21 +411,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 {language === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಜಿಪಿಎಸ್ ಸ್ಥಳ ಪತ್ತೆಮಾಡಿ' : 'Detect My Exact GPS Location'}
               </Text>
               <Text style={styles.useGpsSub} numberOfLines={1}>
-                {detectedAddress || 'Automatic Android GPS detection'}
+                {detectedAddress || 'Automatic device GPS detection'}
               </Text>
             </View>
             <ChevronRight size={16} color={COLORS.brand} />
           </TouchableOpacity>
 
           {locationError ? (
-            <View style={{ backgroundColor: '#FEF2F2', padding: 10, borderRadius: 8, marginTop: 10, marginBottom: 6, borderWidth: 1, borderColor: '#FCA5A5' }}>
-              <Text style={{ fontSize: 12, color: '#B91C1C', fontWeight: '600' }}>{locationError}</Text>
+            <View style={styles.locErrorBox}>
+              <Text style={styles.locErrorText}>{locationError}</Text>
             </View>
           ) : null}
 
           {locationMode === 'gps' && gpsAccuracy ? (
-            <View style={{ backgroundColor: '#F0FDF4', padding: 8, borderRadius: 8, marginTop: 10, marginBottom: 6, borderWidth: 1, borderColor: '#86EFAC' }}>
-              <Text style={{ fontSize: 11, color: '#166534', fontWeight: '600' }}>GPS Active: {cityName} ({gpsAccuracy})</Text>
+            <View style={styles.locSuccessBox}>
+              <Text style={styles.locSuccessText}>GPS Active: {cityName} ({gpsAccuracy})</Text>
             </View>
           ) : null}
 
@@ -413,6 +438,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <TouchableOpacity
                 key={c}
                 style={[styles.cityItem, cityName === c && styles.cityItemActive]}
+                activeOpacity={0.8}
                 onPress={() => {
                   setCityName(c);
                   setCityPickerOpen(false);
@@ -435,7 +461,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
+        {dataError ? (
+          <ErrorBanner message={dataError} onRetry={loadHomeData} loading={loadingData} />
+        ) : null}
         {/* Active Ride Banner (When Ride In Progress) */}
         {phase !== 'idle' && (
           <TouchableOpacity
@@ -593,6 +623,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }}
                   placeholder={language === 'kn' ? 'ಪಿಕಪ್ ಸ್ಥಳ ನಮೂದಿಸಿ' : 'Current pickup point'}
                   placeholderTextColor={COLORS.muteLight}
+                  returnKeyType="next"
                 />
               </View>
               <TouchableOpacity
@@ -626,6 +657,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       : 'e.g. Bus Stand, Station, Market...'
                   }
                   placeholderTextColor={COLORS.muteLight}
+                  returnKeyType="done"
+                  onSubmitEditing={handleDirectAutoBook}
                 />
               </View>
               {localDestination !== '' && (
@@ -634,6 +667,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     setLocalDestination('');
                     setDestName('');
                   }}
+                  activeOpacity={0.8}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                   <X size={14} color={COLORS.mute} />
@@ -792,18 +826,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </View>
 
         {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* LIVE COMMUTE RADAR TICKER                                           */}
+        {/* DIRECT DISPATCH INFO BAR                                            */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
         <View style={[styles.radarTicker, SHADOWS.soft]}>
           <View style={styles.radarLeft}>
             <View style={styles.mintDotPulse} />
             <Text style={styles.radarText}>
               {language === 'kn'
-                ? `3 ಆಟೋಗಳು ${cityName} ನಲ್ಲಿ ಸಕ್ರಿಯವಾಗಿವೆ · ಸರಾಸರಿ ಆಗಮನ 3 ನಿಮಿಷ`
-                : `3 Autos live in ${cityName} · Avg arrival 3 mins`}
+                ? `${cityName} ನಲ್ಲಿ ನೇರ ಆಟೋ ಬುಕಿಂಗ್ · ತಕ್ಷಣದ ಚಾಲಕ ಸಂಪರ್ಕ`
+                : `Direct auto dispatch in ${cityName} · Instant driver alert`}
             </Text>
           </View>
-          <Badge tone="liveMint" label="RADAR ON" />
+          <Badge tone="liveMint" label="DIRECT" />
         </View>
 
         {/* ═══════════════════════════════════════════════════════════════════ */}
@@ -829,8 +863,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onPress={onNavigateRentals}
             style={[styles.actionCard, SHADOWS.card]}
           >
-            <View style={[styles.cardIconBox, { backgroundColor: '#FEF3C7' }]}>
-              <HomeIcon size={24} color="#D97706" strokeWidth={2.2} />
+            <View style={[styles.cardIconBox, { backgroundColor: COLORS.warnTint }]}>
+              <HomeIcon size={24} color={COLORS.amberStar} strokeWidth={2.2} />
             </View>
             <Text style={styles.actionTitle}>
               {language === 'kn' ? 'ಬಾಡಿಗೆ ಮನೆ/ಪಿಜಿ' : 'Rentals & PGs'}
@@ -844,8 +878,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onPress={onNavigateServices}
             style={[styles.actionCard, SHADOWS.card]}
           >
-            <View style={[styles.cardIconBox, { backgroundColor: '#E0E7FF' }]}>
-              <Wrench size={24} color="#4F46E5" strokeWidth={2.2} />
+            <View style={[styles.cardIconBox, { backgroundColor: COLORS.infoTint }]}>
+              <Wrench size={24} color={COLORS.info} strokeWidth={2.2} />
             </View>
             <Text style={styles.actionTitle}>
               {language === 'kn' ? 'ದೈನಂದಿನ ಸೇವೆ' : 'Home Services'}
@@ -859,8 +893,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onPress={onNavigateCarTrips}
             style={[styles.actionCard, SHADOWS.card]}
           >
-            <View style={[styles.cardIconBox, { backgroundColor: '#D1FAE5' }]}>
-              <Truck size={24} color="#059669" strokeWidth={2.2} />
+            <View style={[styles.cardIconBox, { backgroundColor: COLORS.okTint }]}>
+              <Truck size={24} color={COLORS.okText} strokeWidth={2.2} />
             </View>
             <Text style={styles.actionTitle}>
               {language === 'kn' ? 'ಕಾರು & ವ್ಯಾನ್' : 'Outstation & Van'}
@@ -872,64 +906,62 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TRANSPORT FREIGHT HUB SHORTCUTS                                     */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
-        <View style={styles.transportSection}>
-          <View style={styles.sectionHeaderInner}>
-            <View>
-              <Text style={styles.innerSectionTitle}>
-                {language === 'kn' ? 'ಸಾರಿಗೆ ಮತ್ತು ಸರಕು ವಾಹನಗಳು' : 'Karnataka Transport Fleet'}
-              </Text>
-              <Text style={styles.innerSectionSub}>
-                {language === 'kn' ? 'ಆಟೋ, ಕಾರುಗಳು ಮತ್ತು ಸರಕು ಸಾಗಣೆ ವಾಹನಗಳು' : 'Direct driver settlement with zero platform commissions'}
-              </Text>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>
+              {language === 'kn' ? 'ಸಾರಿಗೆ ಮತ್ತು ಸರಕು ವಾಹನಗಳು' : 'Karnataka Transport Fleet'}
+            </Text>
+            <Text style={styles.sectionSubtitle}>
+              {language === 'kn' ? 'ಆಟೋ, ಕಾರುಗಳು ಮತ್ತು ಸರಕು ಸಾಗಣೆ ವಾಹನಗಳು' : 'Direct driver settlement with zero platform commissions'}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.transportGrid}>
+          <TouchableOpacity
+            style={[styles.transportPillCard, SHADOWS.soft]}
+            onPress={onNavigateAuto}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.fleetIconBadge, { backgroundColor: COLORS.badTint }]}>
+              <Car size={18} color={COLORS.brand} />
             </View>
-          </View>
+            <View style={styles.transportPillText}>
+              <Text style={styles.pillTitle}>Auto Instant</Text>
+              <Text style={styles.pillSub}>Live Meter GPS</Text>
+            </View>
+            <ArrowRight size={14} color={COLORS.brand} />
+          </TouchableOpacity>
 
-          <View style={styles.transportGrid}>
-            <TouchableOpacity
-              style={[styles.transportPillCard, SHADOWS.soft]}
-              onPress={onNavigateAuto}
-              activeOpacity={0.85}
-            >
-              <View style={[styles.fleetIconBadge, { backgroundColor: '#FEE2E2' }]}>
-                <Car size={18} color={COLORS.brand} />
-              </View>
-              <View style={styles.transportPillText}>
-                <Text style={styles.pillTitle}>Auto Instant</Text>
-                <Text style={styles.pillSub}>Live Meter GPS</Text>
-              </View>
-              <ArrowRight size={13} color={COLORS.brand} />
-            </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.transportPillCard, SHADOWS.soft]}
+            onPress={onNavigateCarTrips}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.fleetIconBadge, { backgroundColor: COLORS.okTint }]}>
+              <Car size={18} color={COLORS.okText} />
+            </View>
+            <View style={styles.transportPillText}>
+              <Text style={styles.pillTitle}>Car Outstation</Text>
+              <Text style={styles.pillSub}>Sedan / SUV</Text>
+            </View>
+            <ArrowRight size={14} color={COLORS.okText} />
+          </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.transportPillCard, SHADOWS.soft]}
-              onPress={onNavigateCarTrips}
-              activeOpacity={0.85}
-            >
-              <View style={[styles.fleetIconBadge, { backgroundColor: '#D1FAE5' }]}>
-                <Car size={18} color="#059669" />
-              </View>
-              <View style={styles.transportPillText}>
-                <Text style={styles.pillTitle}>Car Outstation</Text>
-                <Text style={styles.pillSub}>Sedan / SUV</Text>
-              </View>
-              <ArrowRight size={13} color="#059669" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.transportPillCard, SHADOWS.soft]}
-              onPress={onNavigateGoodsVan}
-              activeOpacity={0.85}
-            >
-              <View style={[styles.fleetIconBadge, { backgroundColor: '#FEF3C7' }]}>
-                <Truck size={18} color="#D97706" />
-              </View>
-              <View style={styles.transportPillText}>
-                <Text style={styles.pillTitle}>Goods Van</Text>
-                <Text style={styles.pillSub}>Tata Ace / Bolero</Text>
-              </View>
-              <ArrowRight size={13} color="#D97706" />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={[styles.transportPillCard, SHADOWS.soft]}
+            onPress={onNavigateGoodsVan}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.fleetIconBadge, { backgroundColor: COLORS.warnTint }]}>
+              <Truck size={18} color={COLORS.amberStar} />
+            </View>
+            <View style={styles.transportPillText}>
+              <Text style={styles.pillTitle}>Goods Van</Text>
+              <Text style={styles.pillSub}>Tata Ace / Bolero</Text>
+            </View>
+            <ArrowRight size={14} color={COLORS.amberStar} />
+          </TouchableOpacity>
         </View>
 
         {/* ═══════════════════════════════════════════════════════════════════ */}
@@ -944,7 +976,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {language === 'kn' ? 'ಪರಿಶೀಲಿಸಿದ ಮನೆಗಳು, ರೂಮ್‌ಗಳು ಮತ್ತು ಪಿಜಿಗಳು' : 'Verified houses, student rooms & commercial spaces'}
             </Text>
           </View>
-          <TouchableOpacity onPress={onNavigateRentals} style={styles.viewAllRow}>
+          <TouchableOpacity onPress={onNavigateRentals} style={styles.viewAllRow} activeOpacity={0.8}>
             <Text style={styles.viewAllText}>{language === 'kn' ? 'ಎಲ್ಲವನ್ನೂ ನೋಡಿ' : 'View All'}</Text>
             <ArrowRight size={13} color={COLORS.brand} />
           </TouchableOpacity>
@@ -995,7 +1027,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 : 'Electricians, plumbers, mechanics & home technicians'}
             </Text>
           </View>
-          <TouchableOpacity onPress={onNavigateServices} style={styles.viewAllRow}>
+          <TouchableOpacity onPress={onNavigateServices} style={styles.viewAllRow} activeOpacity={0.8}>
             <Text style={styles.viewAllText}>{language === 'kn' ? 'ಎಲ್ಲವನ್ನೂ ನೋಡಿ' : 'View All'}</Text>
             <ArrowRight size={13} color={COLORS.brand} />
           </TouchableOpacity>
@@ -1068,7 +1100,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         <View style={{ height: 36 }} />
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -1113,12 +1145,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     color: COLORS.ink,
-    maxWidth: 95,
-  },
-  chevronIcon: {
-    fontSize: 12,
-    color: COLORS.mute,
-    marginTop: -2,
+    maxWidth: 135,
   },
   topBarRight: {
     flexDirection: 'row',
@@ -1131,7 +1158,7 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: COLORS.brandTint,
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: COLORS.disabledBrand,
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: RADIUS.full,
@@ -1218,7 +1245,35 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: COLORS.disabledBrand,
+  },
+  locErrorBox: {
+    backgroundColor: COLORS.badTint,
+    padding: 10,
+    borderRadius: RADIUS.sm,
+    marginTop: 4,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: COLORS.disabledBrand,
+  },
+  locErrorText: {
+    fontSize: 12,
+    color: COLORS.badDeep,
+    fontWeight: '600',
+  },
+  locSuccessBox: {
+    backgroundColor: COLORS.okTint,
+    padding: 8,
+    borderRadius: RADIUS.sm,
+    marginTop: 4,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: COLORS.okText,
+  },
+  locSuccessText: {
+    fontSize: 11,
+    color: COLORS.okText,
+    fontWeight: '600',
   },
   gpsIconCircle: {
     width: 32,
@@ -1345,7 +1400,7 @@ const styles = StyleSheet.create({
   karnatakaTag: {
     backgroundColor: COLORS.sunTint,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: COLORS.sun,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.xs,
@@ -1353,7 +1408,7 @@ const styles = StyleSheet.create({
   karnatakaTagText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#92400E',
+    color: COLORS.sunText,
     letterSpacing: 0.5,
   },
   searchPill: {
@@ -1439,8 +1494,6 @@ const styles = StyleSheet.create({
   locationInputGroup: {
     backgroundColor: COLORS.paper,
     borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.line,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 12,
@@ -1596,8 +1649,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
     padding: 10,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.line,
   },
   bargainRuleText: {
     fontSize: 11,
@@ -1697,12 +1748,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.ink,
+    ...TYPOGRAPHY.sectionTitle,
   },
   sectionSubtitle: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.mute,
     marginTop: 2,
   },
@@ -1755,40 +1804,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // Fleet Hub Sub-section
-  transportSection: {
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: RADIUS.xl,
-    padding: 14,
-    marginBottom: 16,
-  },
-  sectionHeaderInner: {
-    marginBottom: 10,
-  },
-  innerSectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.ink,
-  },
-  innerSectionSub: {
-    fontSize: 11,
-    color: COLORS.mute,
-    marginTop: 1,
-  },
   transportGrid: {
-    gap: 8,
+    gap: SPACING.sm,
+    marginBottom: SPACING.lg,
   },
   transportPillCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: COLORS.paper,
+    backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.line,
     borderRadius: RADIUS.lg,
-    padding: 10,
+    padding: 12,
   },
   fleetIconBadge: {
     width: 36,

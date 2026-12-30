@@ -1,6 +1,6 @@
 // Property Detail Screen with Real Visit Request & Lister Card
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   Linking,
   ActivityIndicator,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import {
   Heart,
@@ -29,6 +30,7 @@ import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { Input } from '../../components/common/Input';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { formatINR } from '../../utils/formatters';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -48,8 +50,12 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
 }) => {
   const { t } = useLocalization();
   const { isSaved, toggleSaved } = useAuth();
+  const { width: windowWidth } = useWindowDimensions();
+  const carouselWidth = Math.max(windowWidth - 32, 260);
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
   const [chatStarting, setChatStarting] = useState(false);
 
   const [visitModalOpen, setVisitModalOpen] = useState(false);
@@ -60,20 +66,22 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
   const [visitSent, setVisitSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    async function loadProp() {
-      setLoading(true);
-      try {
-        const data = await rentalApi.getProperty(propertyId);
-        setProperty(data);
-      } catch (e) {
-        // Handled silently
-      } finally {
-        setLoading(false);
-      }
+  const loadProp = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const data = await rentalApi.getProperty(propertyId);
+      setProperty(data);
+    } catch (e: any) {
+      setLoadError(e?.message || 'Could not load property details. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    loadProp();
   }, [propertyId]);
+
+  useEffect(() => {
+    loadProp();
+  }, [loadProp]);
 
   const handleRequestVisit = async () => {
     if (!preferredDate) {
@@ -180,16 +188,35 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
         }
       />
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {loadError ? (
+          <ErrorBanner message={loadError} onRetry={loadProp} loading={loading} />
+        ) : null}
+
         {/* Photos Carousel */}
         {property.images && property.images.length > 0 ? (
           <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={styles.photoScroll}>
-            {property.images.map((img, idx) => (
-              <Image key={idx} source={{ uri: img.url }} style={styles.heroImg} />
-            ))}
+            {property.images.map((img, idx) =>
+              failedImages[idx] || !img.url ? (
+                <View
+                  key={idx}
+                  style={[styles.heroImgFallback, { width: carouselWidth }]}
+                >
+                  <Home size={40} color={COLORS.muteLight} />
+                </View>
+              ) : (
+                <Image
+                  key={idx}
+                  source={{ uri: img.url }}
+                  style={[styles.heroImg, { width: carouselWidth }]}
+                  resizeMode="cover"
+                  onError={() => setFailedImages((prev) => ({ ...prev, [idx]: true }))}
+                />
+              )
+            )}
           </ScrollView>
         ) : (
-          <View style={[styles.heroImg, { backgroundColor: COLORS.paper, justifyContent: 'center', alignItems: 'center' }]}>
+          <View style={[styles.heroImgFallback, { width: carouselWidth }]}>
             <Home size={40} color={COLORS.muteLight} />
           </View>
         )}
@@ -319,6 +346,7 @@ export const PropertyDetailScreen: React.FC<PropertyDetailScreenProps> = ({
             <Button
               title={submitting ? 'Sending Request…' : 'Send Visit Request'}
               onPress={handleRequestVisit}
+              loading={submitting}
               disabled={submitting}
             />
           </View>
@@ -335,7 +363,17 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   photoScroll: { borderRadius: RADIUS.lg, overflow: 'hidden', marginBottom: 16 },
-  heroImg: { width: 340, height: 220, borderRadius: RADIUS.lg, marginRight: 8, resizeMode: 'cover' },
+  heroImg: { height: 220, borderRadius: RADIUS.lg },
+  heroImgFallback: {
+    height: 220,
+    borderRadius: RADIUS.lg,
+    marginBottom: 16,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 16, marginBottom: 16 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rentText: { fontSize: 22, fontWeight: '800', color: COLORS.brand },

@@ -32,6 +32,8 @@ export default function Layout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [cityModalOpen, setCityModalOpen] = useState(false);
+  const [logoError, setLogoError] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchScope, setSearchScope] = useState('rentals');
   const [unreadMessages, setUnreadMessages] = useState(0);
@@ -79,8 +81,18 @@ export default function Layout({ children }) {
         setUserMenuOpen(false);
       }
     };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setUserMenuOpen(false);
+        setMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   const logout = async () => {
@@ -163,14 +175,18 @@ export default function Layout({ children }) {
                 className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
               >
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden bg-[#C8102E] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                  <img
-                    src="/assets/images/Logo.jpeg"
-                    alt="UK RentServe logo"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
+                  {!logoError ? (
+                    <img
+                      src="/assets/images/Logo.jpeg"
+                      alt="UK RentServe logo"
+                      width={40}
+                      height={40}
+                      className="w-full h-full object-cover"
+                      onError={() => setLogoError(true)}
+                    />
+                  ) : (
+                    <span className="text-xs font-extrabold text-white tracking-tight">UK</span>
+                  )}
                 </div>
                 <div className="flex flex-col">
                   <span className="font-heading text-base sm:text-xl font-extrabold tracking-tight text-[#111827] leading-none">
@@ -201,13 +217,13 @@ export default function Layout({ children }) {
             {!isProvider && !isDriver && !isAdmin && (
               <form
                 onSubmit={handleHeaderSearch}
-                className="hidden lg:flex items-center flex-1 max-w-md h-10 rounded-full border border-[#E5E7EB] bg-[#F8F9FB] focus-within:bg-white focus-within:border-[#C8102E] focus-within:ring-2 focus-within:ring-[#C8102E]/10 transition-all overflow-hidden"
+                className="hidden lg:flex items-center flex-1 max-w-md h-10 rounded-full border border-[#E5E7EB] bg-[#F8FAFC] focus-within:bg-white focus-within:border-[#C8102E] focus-within:ring-2 focus-within:ring-[#C8102E]/10 transition-all overflow-hidden"
               >
                 <select
                   aria-label="Search category"
                   value={searchScope}
                   onChange={(e) => setSearchScope(e.target.value)}
-                  className="h-full pl-3.5 pr-2 py-0 bg-transparent border-r border-[#E5E7EB] text-xs font-bold text-[#111827] outline-none cursor-pointer leading-10"
+                  className="h-full pl-3.5 pr-2 py-0 bg-transparent border-r border-[#E5E7EB] text-xs font-bold text-[#111827] cursor-pointer leading-10"
                 >
                   <option value="rentals">Rentals</option>
                   <option value="services">Services</option>
@@ -217,12 +233,12 @@ export default function Layout({ children }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search homes, PGs, plumbers, electricians…"
-                  className="flex-1 px-3 bg-transparent text-xs text-[#111827] placeholder:text-[#4B5563] outline-none font-medium min-w-0"
+                  className="flex-1 px-3 bg-transparent text-xs text-[#111827] placeholder:text-[#4B5563] font-medium min-w-0"
                 />
                 <button
                   type="submit"
                   aria-label="Search"
-                  className="h-8 w-8 mr-1 rounded-full bg-[#C8102E] hover:bg-[#A50D26] text-white flex items-center justify-center shrink-0 transition-colors"
+                  className="h-8 w-8 mr-1 rounded-full bg-[#C8102E] hover:bg-[#9E0B22] text-white flex items-center justify-center shrink-0 transition-colors"
                 >
                   <Search size={14} />
                 </button>
@@ -264,11 +280,11 @@ export default function Layout({ children }) {
                   <Link
                     to="/messages"
                     aria-label="Messages"
-                    className="relative w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 hover:text-[#c51d37] transition-colors"
+                    className="relative w-9 h-9 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#FFFAF5] flex items-center justify-center text-[#4B5563] hover:text-[#C8102E] transition-colors"
                   >
                     <MessageSquare size={16} />
                     {unreadMessages > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#c51d37] text-white text-[10px] font-extrabold flex items-center justify-center">
+                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C8102E] text-white text-[10px] font-extrabold flex items-center justify-center">
                         {unreadMessages > 9 ? '9+' : unreadMessages}
                       </span>
                     )}
@@ -277,27 +293,36 @@ export default function Layout({ children }) {
                   <Link
                     to="/notifications"
                     aria-label="Notifications"
-                    className="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 hover:text-[#c51d37] transition-colors"
+                    className="w-9 h-9 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#FFFAF5] flex items-center justify-center text-[#4B5563] hover:text-[#C8102E] transition-colors"
                   >
                     <Bell size={16} />
                   </Link>
 
                   <button
                     type="button"
+                    aria-expanded={userMenuOpen}
+                    aria-haspopup="menu"
                     onClick={() => setUserMenuOpen((v) => !v)}
-                    className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-slate-200 bg-white hover:border-[#c51d37]/50 transition-all"
+                    className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-[#E5E7EB] bg-white hover:border-[#C8102E]/50 transition-all"
                   >
-                    <div className="w-7 h-7 rounded-full bg-[#c51d37] text-white flex items-center justify-center text-xs font-extrabold overflow-hidden">
-                      {user.profileImage?.url ? (
-                        <img src={user.profileImage.url} alt={user.name} className="w-full h-full object-cover" />
+                    <div className="w-7 h-7 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-xs font-extrabold overflow-hidden">
+                      {user.profileImage?.url && !avatarError ? (
+                        <img
+                          src={user.profileImage.url}
+                          alt={user.name}
+                          width={28}
+                          height={28}
+                          className="w-full h-full object-cover"
+                          onError={() => setAvatarError(true)}
+                        />
                       ) : (
                         (user.name?.[0] || 'U').toUpperCase()
                       )}
                     </div>
-                    <span className="text-xs font-bold text-slate-800 max-w-[90px] truncate">
+                    <span className="text-xs font-bold text-[#111827] max-w-[90px] truncate">
                       {user.name?.split(' ')[0] || 'Account'}
                     </span>
-                    <ChevronDown size={13} className="text-slate-400" />
+                    <ChevronDown size={13} className="text-[#4B5563]" />
                   </button>
 
                   <AnimatePresence>
@@ -418,7 +443,7 @@ export default function Layout({ children }) {
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-full bg-[#C8102E] hover:bg-[#A50D26] text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-full bg-[#C8102E] hover:bg-[#9E0B22] text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap"
                   >
                     Get started
                   </Link>
@@ -431,7 +456,7 @@ export default function Layout({ children }) {
               <button
                 type="button"
                 onClick={() => setCityModalOpen(true)}
-                className="sm:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFAF5] text-[11px] font-bold text-[#111827] max-w-[92px]"
+                className="sm:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFAF5] hover:border-[#C8102E]/40 active:scale-[0.98] transition-all text-[11px] font-bold text-[#111827] max-w-[92px]"
               >
                 <MapPin size={12} className="text-[#C8102E] shrink-0" />
                 <span className="truncate">{city}</span>
@@ -441,12 +466,13 @@ export default function Layout({ children }) {
                 <>
                   <Link
                     to="/messages"
+                    aria-label="Messages"
                     onClick={() => setMenuOpen(false)}
-                    className="relative w-9 h-9 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-600"
+                    className="relative w-9 h-9 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#FFFAF5] active:scale-95 transition-all flex items-center justify-center text-[#4B5563] hover:text-[#C8102E]"
                   >
                     <MessageSquare size={16} />
                     {unreadMessages > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#c51d37] text-white text-[10px] font-extrabold flex items-center justify-center">
+                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C8102E] text-white text-[10px] font-extrabold flex items-center justify-center">
                         {unreadMessages > 9 ? '9+' : unreadMessages}
                       </span>
                     )}
@@ -454,7 +480,7 @@ export default function Layout({ children }) {
                   <Link
                     to="/notifications"
                     aria-label="Notifications"
-                    className="w-9 h-9 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-600"
+                    className="w-9 h-9 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#FFFAF5] active:scale-95 transition-all flex items-center justify-center text-[#4B5563] hover:text-[#C8102E]"
                   >
                     <Bell size={16} />
                   </Link>
@@ -466,7 +492,7 @@ export default function Layout({ children }) {
                 aria-expanded={menuOpen}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 onClick={() => setMenuOpen((v) => !v)}
-                className="w-9 h-9 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700"
+                className="w-9 h-9 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#FFFAF5] active:scale-95 transition-all flex items-center justify-center text-[#374151]"
               >
                 {menuOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
@@ -482,7 +508,7 @@ export default function Layout({ children }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden border-t border-slate-100 bg-white px-4 py-4 shadow-xl space-y-2"
+              className="md:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 shadow-xl space-y-2"
             >
             {primaryLinks.map(({ to, label, icon: Icon, end }) => (
               <NavLink
@@ -491,8 +517,8 @@ export default function Layout({ children }) {
                 end={end}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold ${
-                    isActive ? 'bg-[#fff0f2] text-[#c51d37]' : 'text-slate-700 hover:bg-slate-50'
+                  `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                    isActive ? 'bg-[#FDF2F4] text-[#C8102E]' : 'text-[#374151] hover:bg-[#FFFAF5]'
                   }`
                 }
               >
@@ -501,31 +527,31 @@ export default function Layout({ children }) {
               </NavLink>
             ))}
 
-            <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+            <div className="pt-2 border-t border-[#E5E7EB] flex flex-col gap-2">
               {user ? (
                 <>
                   <Link
                     to={brandLink}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-800 bg-slate-50"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#111827] bg-[#F8FAFC] hover:bg-[#FDF2F4]"
                   >
-                    <LayoutDashboard size={17} className="text-[#c51d37]" />
+                    <LayoutDashboard size={17} className="text-[#C8102E]" />
                     <span>My Dashboard ({user.name?.split(' ')[0]})</span>
                   </Link>
                   {['customer', 'owner', 'admin'].includes(role || 'customer') && (
                     <Link
                       to="/my-bookings"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#374151] hover:bg-[#FFFAF5]"
                     >
-                      <Calendar size={17} className="text-[#c51d37]" />
+                      <Calendar size={17} className="text-[#C8102E]" />
                       <span>My Bookings</span>
                     </Link>
                   )}
                   <button
                     type="button"
                     onClick={logout}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#c51d37] text-left"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-[#C8102E] hover:bg-[#FDF2F4] text-left"
                   >
                     <LogOut size={17} />
                     <span>Sign Out</span>
@@ -536,14 +562,14 @@ export default function Layout({ children }) {
                   <Link
                     to="/login"
                     onClick={() => setMenuOpen(false)}
-                    className="text-center py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800"
+                    className="text-center py-2.5 rounded-xl border border-[#E5E7EB] text-sm font-bold text-[#111827] hover:bg-[#FFFAF5]"
                   >
                     Log in
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMenuOpen(false)}
-                    className="text-center py-2.5 rounded-xl bg-[#c51d37] text-white text-sm font-bold"
+                    className="text-center py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#9E0B22] text-white text-sm font-bold transition-colors"
                   >
                     Join Now
                   </Link>
@@ -559,20 +585,25 @@ export default function Layout({ children }) {
         {children}
       </main>
 
-      <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-16">
+      <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 md:pb-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
             <div className="sm:col-span-2 lg:col-span-2">
               <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
-                <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#c51d37] flex items-center justify-center">
-                  <img
-                    src="/assets/images/Logo.jpeg"
-                    alt="UK RentServe"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
+                <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#C8102E] flex items-center justify-center">
+                  {!logoError ? (
+                    <img
+                      src="/assets/images/Logo.jpeg"
+                      alt="UK RentServe"
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                      onError={() => setLogoError(true)}
+                    />
+                  ) : (
+                    <span className="text-xs font-extrabold text-white tracking-tight">UK</span>
+                  )}
                 </div>
                 <div>
                   <span className="text-xl font-extrabold text-white tracking-tight block leading-none">
@@ -608,9 +639,9 @@ export default function Layout({ children }) {
             </div>
 
             <div>
-              <h4 className="text-xs font-extrabold text-white uppercase tracking-wider mb-4">
+              <h2 className="text-xs font-extrabold text-white uppercase tracking-wider mb-4">
                 Marketplace
-              </h4>
+              </h2>
               <ul className="space-y-2.5 text-xs text-slate-400">
                 <li><Link to="/rentals" className="hover:text-white transition-colors">Rentals, PGs &amp; Shops</Link></li>
                 <li><Link to="/services" className="hover:text-white transition-colors">Local Trades &amp; Services</Link></li>
@@ -621,9 +652,9 @@ export default function Layout({ children }) {
             </div>
 
             <div>
-              <h4 className="text-xs font-extrabold text-white uppercase tracking-wider mb-4">
+              <h2 className="text-xs font-extrabold text-white uppercase tracking-wider mb-4">
                 Join &amp; Sign In
-              </h4>
+              </h2>
               <ul className="space-y-2.5 text-xs text-slate-400">
                 <li><Link to="/register/customer" className="hover:text-white transition-colors">Customer Registration</Link></li>
                 <li><Link to="/register/owner" className="hover:text-white transition-colors">Property Owner Onboarding</Link></li>
@@ -636,9 +667,9 @@ export default function Layout({ children }) {
             </div>
 
             <div>
-              <h4 className="text-xs font-extrabold text-white uppercase tracking-wider mb-4">
+              <h2 className="text-xs font-extrabold text-white uppercase tracking-wider mb-4">
                 Legal &amp; DPDP
-              </h4>
+              </h2>
               <ul className="space-y-2.5 text-xs text-slate-400">
                 <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                 <li><Link to="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>

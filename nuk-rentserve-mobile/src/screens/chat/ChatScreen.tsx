@@ -212,6 +212,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             ref={scrollViewRef}
             contentContainerStyle={styles.messagesScroll}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
             {messages.length === 0 ? (
               <View style={styles.emptyChatBox}>

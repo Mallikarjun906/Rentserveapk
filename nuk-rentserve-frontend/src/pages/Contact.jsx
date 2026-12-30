@@ -64,14 +64,14 @@ export default function Contact() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+    <div className="min-h-screen bg-[#FFFAF5] pb-16">
       <section className="bg-white border-b border-[#E5E7EB] py-10 sm:py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <span className="eyebrow">WE&apos;RE HERE TO HELP</span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] mt-1.5 mb-2 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111827] mt-1.5 mb-2 tracking-tight">
             Support &amp; Help Center
           </h1>
-          <p className="text-sm sm:text-base text-[#64748B] max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-[#4B5563] max-w-2xl leading-relaxed">
             Questions about a rental listing, service booking, mobile app download, or provider/driver verification? Reach out to the UK RentServe support desk.
           </p>
         </div>
@@ -142,7 +142,7 @@ export default function Contact() {
                 {readToken() ? 'Submit a Support Ticket' : 'Contact Support'}
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 mb-6">
+            <p className="text-xs sm:text-sm text-[#4B5563] mb-6">
               {readToken()
                 ? 'Your ticket is saved directly to your UK RentServe account for administrator review.'
                 : 'Sign in for tracked support tickets, or prepare an email below.'}
@@ -168,7 +168,7 @@ export default function Contact() {
                       type="email"
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      placeholder="you@example.com"
+                      placeholder="you@ukrentserve.in"
                     />
                   </label>
                 </div>

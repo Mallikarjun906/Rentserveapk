@@ -39,7 +39,7 @@ export default function CookiePolicy() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left border-collapse text-sm border border-[#E5E7EB] rounded-lg overflow-hidden">
                 <thead>
-                  <tr className="bg-[#F8F9FB] border-b border-[#E5E7EB] text-[#111827]">
+                  <tr className="bg-[#F8FAFC] border-b border-[#E5E7EB] text-[#111827]">
                     <th className="p-3 font-bold">Storage Key</th>
                     <th className="p-3 font-bold">Category</th>
                     <th className="p-3 font-bold">Retention</th>

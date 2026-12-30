@@ -185,7 +185,8 @@ const sendOtp = asyncHandler(async (req, res) => {
   const smsResult = await sendSmsOtp({
     phone: phoneNumber,
     otp,
-    purpose: rawPurpose
+    purpose: rawPurpose,
+    validMinutes: expiryMinutes
   });
 
   if (!smsResult || !smsResult.success) {

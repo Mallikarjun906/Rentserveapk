@@ -201,7 +201,7 @@ export const StudentRegisterScreen: React.FC<StudentRegisterScreenProps> = ({
       />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboard}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -212,7 +212,7 @@ export const StudentRegisterScreen: React.FC<StudentRegisterScreenProps> = ({
 
           {/* Program Highlights Banner */}
           <View style={styles.programBanner}>
-            <GraduationCap size={20} color={COLORS.ok} style={{ marginRight: 8, marginTop: 1 }} />
+            <GraduationCap size={20} color={COLORS.okText} style={{ marginRight: 8, marginTop: 1 }} />
             <Text style={styles.programText}>
               {t(
                 'Student Partner Perk: List owner rooms & PGs with owner permission. 100% of agreed commissions are paid directly to you. UK RentServe collects 0%.',
@@ -229,25 +229,29 @@ export const StudentRegisterScreen: React.FC<StudentRegisterScreenProps> = ({
             <Input
               label={t('Full Student Name (as on College ID)', 'ಪೂರ್ಣ ಹೆಸರು')}
               placeholder="e.g. Ananya Patil"
+              returnKeyType="next"
               value={fullName}
               onChangeText={setFullName}
             />
 
             <Input
               label={t('Mobile Number', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ')}
-              placeholder="10-digit mobile"
+              placeholder="10-digit mobile number"
               value={phone}
               onChangeText={setPhone}
               keyboardType="phone-pad"
+              returnKeyType="next"
+              maxLength={10}
               prefix="+91"
             />
 
             <Input
               label={t('Student / Personal Email', 'ಇಮೇಲ್ ವಿಳಾಸ')}
-              placeholder="student@example.com"
+              placeholder="student@ukrentserve.in"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
+              returnKeyType="next"
               autoCapitalize="none"
             />
 

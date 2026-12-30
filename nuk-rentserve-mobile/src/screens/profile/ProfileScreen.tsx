@@ -202,6 +202,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     onLogout();
   };
 
+  const [avatarError, setAvatarError] = useState(false);
+
   return (
     <View style={styles.container}>
       <Header
@@ -218,8 +220,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               onPress={promptPhotoChoice}
               activeOpacity={0.8}
             >
-              {avatarUrl ? (
-                <Image source={{ uri: avatarUrl }} style={styles.avatarImg} />
+              {avatarUrl && !avatarError ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={styles.avatarImg}
+                  resizeMode="cover"
+                  onError={() => setAvatarError(true)}
+                />
               ) : (
                 <View style={styles.avatar}>
                   <Text style={styles.avatarText}>{userName.charAt(0).toUpperCase()}</Text>
@@ -274,8 +281,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               Your documents were rejected: {rejectionReason || 'Please review guidelines and resubmit valid credentials.'}
             </Text>
             <Button
-              title="Resubmit in Driver/Provider Workspace"
-              onPress={userRole === 'driver' ? onNavigateDriverOnboarding : () => {}}
+              title={userRole === 'driver' ? 'Resubmit in Driver Workspace' : 'Contact Support to Resubmit'}
+              onPress={userRole === 'driver' ? onNavigateDriverOnboarding : onNavigateSupport}
               variant="primary"
               size="sm"
               style={{ marginTop: 10 }}
@@ -537,93 +544,102 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </View>
         )}
 
-        {/* Preferences & Support */}
+        {/* Preferences & Support (Grouped inside a single container to reduce card clutter) */}
         <Text style={styles.sectionTitle}>
           {t('Preferences & Support', 'ಆದ್ಯತೆಗಳು ಮತ್ತು ಬೆಂಬಲ')}
         </Text>
 
-        {/* Language Toggle Row */}
-        <View style={[styles.menuItem, SHADOWS.card]}>
-          <View style={styles.menuLeft}>
-            <View style={[styles.menuIconCircle, { backgroundColor: '#F3F4F6' }]}>
-              <Globe size={20} color={COLORS.ink} />
+        <View style={[styles.groupedCard, SHADOWS.card]}>
+          {/* Language Toggle Row */}
+          <View style={styles.groupedRow}>
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIconCircle, { backgroundColor: COLORS.paper }]}>
+                <Globe size={20} color={COLORS.ink} />
+              </View>
+              <View style={styles.menuTextCol}>
+                <Text style={styles.menuTitle}>{t('Language', 'ಭಾಷೆ')}</Text>
+                <Text style={styles.menuSub}>
+                  {language === 'kn' ? 'ಕನ್ನಡ (Kannada)' : 'English'}
+                </Text>
+              </View>
             </View>
-            <View style={styles.menuTextCol}>
-              <Text style={styles.menuTitle}>{t('Language', 'ಭಾಷೆ')}</Text>
-              <Text style={styles.menuSub}>
-                {language === 'kn' ? 'ಕನ್ನಡ (Kannada)' : 'English'}
+            <TouchableOpacity
+              style={styles.langPill}
+              onPress={() => setLanguage(language === 'en' ? 'kn' : 'en')}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.langPillText}>
+                {language === 'en' ? 'ಕನ್ನಡಕ್ಕೆ ಬದಲಿಸಿ' : 'Switch to English'}
               </Text>
-            </View>
+            </TouchableOpacity>
           </View>
+
+          <View style={styles.rowDivider} />
+
+          {/* Saved Listings */}
           <TouchableOpacity
-            style={styles.langPill}
-            onPress={() => setLanguage(language === 'en' ? 'kn' : 'en')}
+            style={styles.groupedRow}
+            onPress={onNavigateSaved}
+            activeOpacity={0.8}
           >
-            <Text style={styles.langPillText}>
-              {language === 'en' ? 'ಕನ್ನಡಕ್ಕೆ ಬದಲಿಸಿ' : 'Switch to English'}
-            </Text>
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIconCircle, { backgroundColor: COLORS.brandTint }]}>
+                <Heart size={20} color={COLORS.brand} />
+              </View>
+              <View style={styles.menuTextCol}>
+                <Text style={styles.menuTitle}>
+                  {t('Saved Properties', 'ಉಳಿಸಿದ ಆಸ್ತಿಗಳು')}
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={18} color={COLORS.mute} />
+          </TouchableOpacity>
+
+          <View style={styles.rowDivider} />
+
+          {/* Support Tickets */}
+          <TouchableOpacity
+            style={styles.groupedRow}
+            onPress={onNavigateSupport}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIconCircle, { backgroundColor: COLORS.infoTint }]}>
+                <HelpCircle size={20} color={COLORS.info} />
+              </View>
+              <View style={styles.menuTextCol}>
+                <Text style={styles.menuTitle}>
+                  {t('Help & Support', 'ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ')}
+                </Text>
+                <Text style={styles.menuSub}>
+                  Karnataka support & dispute resolution desk
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={18} color={COLORS.mute} />
+          </TouchableOpacity>
+
+          <View style={styles.rowDivider} />
+
+          {/* Terms & Conditions */}
+          <TouchableOpacity
+            style={styles.groupedRow}
+            onPress={() => onNavigateTerms(role)}
+            activeOpacity={0.8}
+          >
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIconCircle, { backgroundColor: COLORS.paper }]}>
+                <FileText size={20} color={COLORS.ink} />
+              </View>
+              <View style={styles.menuTextCol}>
+                <Text style={styles.menuTitle}>
+                  {t('Terms & Legal', 'ನಿಯಮಗಳು ಮತ್ತು ಕಾನೂನು')}
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={18} color={COLORS.mute} />
           </TouchableOpacity>
         </View>
-
-        {/* Saved Listings */}
-        <TouchableOpacity
-          style={[styles.menuItem, SHADOWS.card]}
-          onPress={onNavigateSaved}
-          activeOpacity={0.85}
-        >
-          <View style={styles.menuLeft}>
-            <View style={[styles.menuIconCircle, { backgroundColor: '#FEE2E2' }]}>
-              <Heart size={20} color={COLORS.brand} />
-            </View>
-            <View style={styles.menuTextCol}>
-              <Text style={styles.menuTitle}>
-                {t('Saved Properties', 'ಉಳಿಸಿದ ಆಸ್ತಿಗಳು')}
-              </Text>
-            </View>
-          </View>
-          <ChevronRight size={18} color={COLORS.mute} />
-        </TouchableOpacity>
-
-        {/* Support Tickets */}
-        <TouchableOpacity
-          style={[styles.menuItem, SHADOWS.card]}
-          onPress={onNavigateSupport}
-          activeOpacity={0.85}
-        >
-          <View style={styles.menuLeft}>
-            <View style={[styles.menuIconCircle, { backgroundColor: '#E0E7FF' }]}>
-              <HelpCircle size={20} color="#4F46E5" />
-            </View>
-            <View style={styles.menuTextCol}>
-              <Text style={styles.menuTitle}>
-                {t('Help & Support', 'ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ')}
-              </Text>
-              <Text style={styles.menuSub}>
-                Bagalkot desk · +91 98450 12345
-              </Text>
-            </View>
-          </View>
-          <ChevronRight size={18} color={COLORS.mute} />
-        </TouchableOpacity>
-
-        {/* Terms & Conditions */}
-        <TouchableOpacity
-          style={[styles.menuItem, SHADOWS.card]}
-          onPress={() => onNavigateTerms(role)}
-          activeOpacity={0.85}
-        >
-          <View style={styles.menuLeft}>
-            <View style={[styles.menuIconCircle, { backgroundColor: '#F3F4F6' }]}>
-              <FileText size={20} color={COLORS.ink} />
-            </View>
-            <View style={styles.menuTextCol}>
-              <Text style={styles.menuTitle}>
-                {t('Terms & Legal', 'ನಿಯಮಗಳು ಮತ್ತು ಕಾನೂನು')}
-              </Text>
-            </View>
-          </View>
-          <ChevronRight size={18} color={COLORS.mute} />
-        </TouchableOpacity>
 
         {/* Logout Button */}
         <Button
@@ -740,7 +756,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.sun,
     marginBottom: 16,
   },
-  pendingTitle: { fontSize: 13, fontWeight: '800', color: '#D97706' },
+  pendingTitle: { fontSize: 13, fontWeight: '800', color: COLORS.sunText },
   pendingText: { fontSize: 12, color: COLORS.ink, marginTop: 4, lineHeight: 18 },
   docPreviewCard: {
     backgroundColor: COLORS.white,
@@ -834,6 +850,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.line,
     marginBottom: 10,
+  },
+  groupedCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.xl,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  groupedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+  },
+  rowDivider: {
+    height: 1,
+    backgroundColor: COLORS.line,
+    marginLeft: 64,
   },
   menuLeft: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 10 },
   menuIconCircle: {

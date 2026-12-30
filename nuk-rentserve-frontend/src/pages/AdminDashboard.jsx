@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { api, getApiBase, logoutSession, readToken, readUser, unwrapItems } from '../services/api';
 
@@ -25,6 +25,7 @@ export default function AdminDashboard() {
   const [suspendModal, setSuspendModal] = useState(null);
   const [suspendReason, setSuspendReason] = useState('');
   const [documentModal, setDocumentModal] = useState(null);
+  const previousFocusRef = useRef(null);
 
   // Authentication & Role Check
   if (!user || user.role !== 'admin') {
@@ -75,6 +76,31 @@ export default function AdminDashboard() {
     loadAllData();
   }, [appTypeFilter, appStatusFilter]);
 
+  useEffect(() => {
+    const anyModalOpen = Boolean(documentModal || rejectionModal || suspendModal);
+    if (!anyModalOpen) return undefined;
+    if (!previousFocusRef.current) {
+      previousFocusRef.current = document.activeElement;
+    }
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      if (documentModal) closeDocumentViewer();
+      else if (rejectionModal) setRejectionModal(null);
+      else if (suspendModal) setSuspendModal(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [documentModal, rejectionModal, suspendModal]);
+
+  useEffect(() => {
+    if (!documentModal && !rejectionModal && !suspendModal && previousFocusRef.current) {
+      previousFocusRef.current.focus?.();
+      previousFocusRef.current = null;
+    }
+  }, [documentModal, rejectionModal, suspendModal]);
+
   // Decide application (Approve, Reject, Request Info)
   async function decide(id, decision, reason = '') {
     setBusyId(id);
@@ -117,8 +143,10 @@ export default function AdminDashboard() {
 
   // User active state toggle
   async function toggleUserActive(targetUser) {
+    const id = targetUser._id || targetUser.id;
+    setBusyId(id);
     try {
-      await api(`admin/users/${targetUser._id || targetUser.id}/status`, {
+      await api(`admin/users/${id}/status`, {
         method: 'PATCH',
         body: { isActive: targetUser.isActive === false }
       });
@@ -126,13 +154,17 @@ export default function AdminDashboard() {
       await loadAllData();
     } catch (e) {
       setNotice(e.message);
+    } finally {
+      setBusyId('');
     }
   }
 
   // User suspension toggle
   async function handleSuspend(targetUser, action, reason = '') {
+    const id = targetUser._id || targetUser.id;
+    setBusyId(id);
     try {
-      await api(`admin/users/${targetUser._id || targetUser.id}/suspend`, {
+      await api(`admin/users/${id}/suspend`, {
         method: 'PATCH',
         body: { action, reason }
       });
@@ -142,31 +174,40 @@ export default function AdminDashboard() {
       await loadAllData();
     } catch (e) {
       setNotice(e.message);
+    } finally {
+      setBusyId('');
     }
   }
 
   async function updatePropertyModeration(propertyId, updates) {
+    setBusyId(propertyId);
     try {
       await api(`admin/properties/${propertyId}/status`, { method: 'PATCH', body: updates });
       setNotice('Property listing status updated.');
       await loadAllData();
     } catch (e) {
       setNotice(e.message);
+    } finally {
+      setBusyId('');
     }
   }
 
   async function updateServiceModeration(serviceId, updates) {
+    setBusyId(serviceId);
     try {
       await api(`admin/services/${serviceId}/status`, { method: 'PATCH', body: updates });
       setNotice('Service listing status updated.');
       await loadAllData();
     } catch (e) {
       setNotice(e.message);
+    } finally {
+      setBusyId('');
     }
   }
 
   // Update Support Ticket Status
   async function updateTicketStatus(ticketId, status) {
+    setBusyId(ticketId);
     try {
       await api(`support/${ticketId}/status`, {
         method: 'PATCH',
@@ -176,6 +217,8 @@ export default function AdminDashboard() {
       await loadAllData();
     } catch (e) {
       setNotice(e.message);
+    } finally {
+      setBusyId('');
     }
   }
 
@@ -263,6 +306,8 @@ export default function AdminDashboard() {
           <button
             key={key}
             type="button"
+            role="tab"
+            aria-selected={activeTab === key}
             className={activeTab === key ? 'btn btn-small' : 'btn btn-small btn-outline'}
             onClick={() => setActiveTab(key)}
             style={{ whiteSpace: 'nowrap' }}
@@ -276,7 +321,7 @@ export default function AdminDashboard() {
       {activeTab === 'overview' && (
         <div>
           <div className="dashboard-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-            <article className="dashboard-card" style={{ borderLeft: '4px solid #16713c' }}>
+            <article className="dashboard-card" style={{ borderLeft: '4px solid #047857' }}>
               <span className="eyebrow">TOTAL GENUINE USERS</span>
               <h2>{stats?.totalUsers ?? users.length}</h2>
               <small>Customers, Providers, Drivers, Students</small>
@@ -290,22 +335,22 @@ export default function AdminDashboard() {
                 {stats?.pendingProviders || 0} providers · {stats?.pendingDrivers || 0} drivers · {stats?.pendingStudents || 0} students
               </small>
             </article>
-            <article className="dashboard-card" style={{ borderLeft: '4px solid #2454a6' }}>
+            <article className="dashboard-card" style={{ borderLeft: '4px solid #1D4ED8' }}>
               <span className="eyebrow">ACTIVE VERIFIED PROVIDERS</span>
               <h2>{stats?.approvedProviders ?? 0}</h2>
               <small>Approved trade specialists</small>
             </article>
-            <article className="dashboard-card" style={{ borderLeft: '4px solid #e89800' }}>
+            <article className="dashboard-card" style={{ borderLeft: '4px solid #D97706' }}>
               <span className="eyebrow">ACTIVE VERIFIED DRIVERS</span>
               <h2>{stats?.approvedDrivers ?? 0}</h2>
               <small>Approved auto & car operators</small>
             </article>
-            <article className="dashboard-card" style={{ borderLeft: '4px solid #8e44ad' }}>
+            <article className="dashboard-card" style={{ borderLeft: '4px solid #6D28D9' }}>
               <span className="eyebrow">VERIFIED STUDENTS</span>
               <h2>{stats?.approvedStudents ?? 0}</h2>
               <small>College verified partners</small>
             </article>
-            <article className="dashboard-card" style={{ borderLeft: '4px solid #7f8c8d' }}>
+            <article className="dashboard-card" style={{ borderLeft: '4px solid #4B5563' }}>
               <span className="eyebrow">SUSPENDED ACCOUNTS</span>
               <h2>{stats?.suspendedAccounts ?? 0}</h2>
               <small>Accounts blocked by security</small>
@@ -314,7 +359,7 @@ export default function AdminDashboard() {
 
           <div style={{ marginTop: '28px', padding: '24px', background: '#fff', borderRadius: '16px', border: '1px solid var(--line)' }}>
             <span className="eyebrow">QUICK ACTION DESK</span>
-            <h3 style={{ margin: '8px 0 16px' }}>Pending Approvals Summary</h3>
+            <h2 style={{ margin: '8px 0 16px' }}>Pending Approvals Summary</h2>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <button
                 className="btn btn-small"
@@ -414,28 +459,28 @@ export default function AdminDashboard() {
                       )}
                     </div>
 
-                    <h3 style={{ margin: '4px 0' }}>{app.fullName || app.name}</h3>
+                    <h2 style={{ margin: '4px 0', fontSize: '18px' }}>{app.fullName || app.name}</h2>
                     <p style={{ margin: '4px 0', fontSize: '14px' }}>
                       <b>Contact:</b> {app.email} · {app.phone} · <b>Location:</b> {app.city}, {app.taluk || app.district}
                     </p>
 
                     {/* Role Specific Fields */}
                     {app.applicationType === 'driver' && (
-                      <div style={{ background: '#fcfaf9', padding: '10px 14px', borderRadius: '8px', margin: '8px 0', fontSize: '13px' }}>
+                      <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
                         <b>Vehicle:</b> {app.vehicleType?.toUpperCase()} ({app.vehicleRegistrationNumber || 'Reg pending'}) · <b>DL Number:</b> {app.drivingLicenceNumber || 'Not specified'}
-                      </div>
+                      </p>
                     )}
 
                     {app.applicationType === 'student' && (
-                      <div style={{ background: '#fcfaf9', padding: '10px 14px', borderRadius: '8px', margin: '8px 0', fontSize: '13px' }}>
+                      <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
                         <b>College:</b> {app.collegeName} · <b>Student ID:</b> {app.studentIdNumber}
-                      </div>
+                      </p>
                     )}
 
                     {app.applicationType === 'provider' && (
-                      <div style={{ background: '#fcfaf9', padding: '10px 14px', borderRadius: '8px', margin: '8px 0', fontSize: '13px' }}>
+                      <div style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
                         <b>Category:</b> {app.category} · <b>Experience:</b> {app.experience} · <b>Price:</b> {app.price}
-                        {app.description && <p style={{ margin: '4px 0 0', color: 'var(--muted)' }}>{app.description}</p>}
+                        {app.description && <p style={{ margin: '4px 0 0' }}>{app.description}</p>}
                       </div>
                     )}
 
@@ -499,13 +544,13 @@ export default function AdminDashboard() {
                     )}
                   </div>
 
-                  {/* Actions Column */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: '140px' }}>
+                  {/* Actions Row */}
+                  <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                     <button
                       className="btn btn-small"
                       disabled={busyId === (app.id || app._id) || app.status === 'approved'}
                       onClick={() => decide(app.id || app._id, 'approve', 'Approved after administrator document review.')}
-                      style={{ background: '#16713c', borderColor: '#16713c' }}
+                      style={{ background: '#047857', borderColor: '#047857' }}
                     >
                       {busyId === (app.id || app._id) ? 'Saving…' : 'Approve'}
                     </button>
@@ -535,7 +580,7 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <div className="empty-state">
-              <h3>No applications matching filter</h3>
+              <h2>No applications matching filter</h2>
               <p>Applications submitted by Providers, Drivers, and Students will appear here for verification.</p>
             </div>
           )}
@@ -599,7 +644,7 @@ export default function AdminDashboard() {
                       </span>
                     )}
                   </div>
-                  <h3 style={{ margin: '4px 0' }}>{u.name}</h3>
+                  <h2 style={{ margin: '4px 0', fontSize: '18px' }}>{u.name}</h2>
                   <p style={{ margin: 0, fontSize: '13px', color: 'var(--muted)' }}>
                     {u.email} {u.phone ? `· ${u.phone}` : ''} · {u.location || 'Bagalkot'}
                   </p>
@@ -614,25 +659,26 @@ export default function AdminDashboard() {
                   {/* Active / Inactive Toggle */}
                   <button
                     className="btn btn-small btn-outline"
-                    disabled={u.role === 'admin'}
+                    disabled={u.role === 'admin' || busyId === (u._id || u.id)}
                     onClick={() => toggleUserActive(u)}
                   >
-                    {u.isActive === false ? 'Reactivate' : 'Deactivate'}
+                    {busyId === (u._id || u.id) ? 'Saving…' : u.isActive === false ? 'Reactivate' : 'Deactivate'}
                   </button>
 
                   {/* Suspend / Unsuspend */}
                   {u.approvalStatus === 'suspended' ? (
                     <button
                       className="btn btn-small"
+                      disabled={busyId === (u._id || u.id)}
                       onClick={() => handleSuspend(u, 'unsuspend')}
-                      style={{ background: '#16713c', borderColor: '#16713c' }}
+                      style={{ background: '#047857', borderColor: '#047857' }}
                     >
-                      Unsuspend
+                      {busyId === (u._id || u.id) ? 'Saving…' : 'Unsuspend'}
                     </button>
                   ) : (
                     <button
                       className="btn btn-small btn-outline"
-                      disabled={u.role === 'admin'}
+                      disabled={u.role === 'admin' || busyId === (u._id || u.id)}
                       onClick={() => {
                         setSuspendModal(u);
                         setSuspendReason('Violation of platform safety policies or fraudulent document submission.');
@@ -733,6 +779,8 @@ export default function AdminDashboard() {
                   </div>
                   <div className="provider-actions">
                     <select
+                      aria-label={`Support status for ${t.subject}`}
+                      disabled={busyId === t._id}
                       value={t.status}
                       onChange={e => updateTicketStatus(t._id, e.target.value)}
                       style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--line)', background: '#fff' }}
@@ -781,6 +829,8 @@ export default function AdminDashboard() {
                   </div>
                   <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                     <select
+                      aria-label={`Moderation status for ${p.title}`}
+                      disabled={busyId === p._id}
                       value={p.status}
                       onChange={(e) => updatePropertyModeration(p._id, { status: e.target.value })}
                       style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--line)', background: '#fff' }}
@@ -792,10 +842,11 @@ export default function AdminDashboard() {
                     </select>
                     <button
                       type="button"
+                      disabled={busyId === p._id}
                       className="btn btn-small btn-outline"
                       onClick={() => updatePropertyModeration(p._id, { availability: !p.availability })}
                     >
-                      {p.availability ? 'Hide Availability' : 'Mark Available'}
+                      {busyId === p._id ? 'Saving…' : p.availability ? 'Hide Availability' : 'Mark Available'}
                     </button>
                   </div>
                 </article>
@@ -836,6 +887,8 @@ export default function AdminDashboard() {
                   </div>
                   <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                     <select
+                      aria-label={`Moderation status for ${s.title}`}
+                      disabled={busyId === s._id}
                       value={s.status}
                       onChange={(e) => updateServiceModeration(s._id, { status: e.target.value })}
                       style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--line)', background: '#fff' }}
@@ -847,10 +900,11 @@ export default function AdminDashboard() {
                     </select>
                     <button
                       type="button"
+                      disabled={busyId === s._id}
                       className="btn btn-small btn-outline"
                       onClick={() => updateServiceModeration(s._id, { availability: !s.availability })}
                     >
-                      {s.availability ? 'Pause Listing' : 'Activate Listing'}
+                      {busyId === s._id ? 'Saving…' : s.availability ? 'Pause Listing' : 'Activate Listing'}
                     </button>
                   </div>
                 </article>
@@ -866,12 +920,19 @@ export default function AdminDashboard() {
 
       {/* MODAL: DOCUMENT VIEWER */}
       {documentModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: '20px' }}>
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '16px', maxWidth: '700px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-document-modal-title"
+          onClick={closeDocumentViewer}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: '20px' }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', padding: '24px', borderRadius: '16px', maxWidth: '700px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0 }}>{documentModal.title}</h3>
+              <h2 id="admin-document-modal-title" style={{ margin: 0, fontSize: '18px' }}>{documentModal.title}</h2>
               <button
                 type="button"
+                autoFocus
                 className="btn btn-small btn-outline"
                 onClick={closeDocumentViewer}
               >
@@ -900,14 +961,21 @@ export default function AdminDashboard() {
 
       {/* MODAL: REJECTION REASON */}
       {rejectionModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: '20px' }}>
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '16px', maxWidth: '500px', width: '100%' }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-rejection-modal-title"
+          onClick={() => setRejectionModal(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: '20px' }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', padding: '24px', borderRadius: '16px', maxWidth: '500px', width: '100%' }}>
             <span className="eyebrow" style={{ color: 'var(--red)' }}>APPLICATION DECISION</span>
-            <h3 style={{ margin: '8px 0' }}>Reject or Request Fix: {rejectionModal.fullName}</h3>
+            <h2 id="admin-rejection-modal-title" style={{ margin: '8px 0', fontSize: '18px' }}>Reject or Request Fix: {rejectionModal.fullName}</h2>
             <p className="muted" style={{ fontSize: '13px' }}>
               Please specify the rejection or resubmission reason. The user will be notified in their portal to upload corrected documents.
             </p>
             <textarea
+              autoFocus
               rows={4}
               value={rejectionReason}
               onChange={e => setRejectionReason(e.target.value)}
@@ -915,12 +983,14 @@ export default function AdminDashboard() {
               style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--line)', margin: '12px 0' }}
             />
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button className="btn btn-outline" onClick={() => setRejectionModal(null)}>Cancel</button>
+              <button type="button" className="btn btn-outline" onClick={() => setRejectionModal(null)}>Cancel</button>
               <button
+                type="button"
                 className="btn"
+                disabled={busyId === (rejectionModal.id || rejectionModal._id)}
                 onClick={() => decide(rejectionModal.id || rejectionModal._id, 'reject', rejectionReason)}
               >
-                Submit Rejection
+                {busyId === (rejectionModal.id || rejectionModal._id) ? 'Submitting…' : 'Submit Rejection'}
               </button>
             </div>
           </div>
@@ -929,14 +999,21 @@ export default function AdminDashboard() {
 
       {/* MODAL: SUSPENSION REASON */}
       {suspendModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: '20px' }}>
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '16px', maxWidth: '500px', width: '100%' }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-suspend-modal-title"
+          onClick={() => setSuspendModal(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: '20px' }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', padding: '24px', borderRadius: '16px', maxWidth: '500px', width: '100%' }}>
             <span className="eyebrow" style={{ color: 'var(--red)' }}>ACCOUNT SUSPENSION</span>
-            <h3 style={{ margin: '8px 0' }}>Suspend Account: {suspendModal.name}</h3>
+            <h2 id="admin-suspend-modal-title" style={{ margin: '8px 0', fontSize: '18px' }}>Suspend Account: {suspendModal.name}</h2>
             <p className="muted" style={{ fontSize: '13px' }}>
               Suspended accounts are immediately blocked from logging in or booking on NUK RentServe.
             </p>
             <textarea
+              autoFocus
               rows={3}
               value={suspendReason}
               onChange={e => setSuspendReason(e.target.value)}
@@ -944,13 +1021,15 @@ export default function AdminDashboard() {
               style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--line)', margin: '12px 0' }}
             />
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button className="btn btn-outline" onClick={() => setSuspendModal(null)}>Cancel</button>
+              <button type="button" className="btn btn-outline" onClick={() => setSuspendModal(null)}>Cancel</button>
               <button
+                type="button"
                 className="btn"
+                disabled={busyId === (suspendModal._id || suspendModal.id)}
                 style={{ background: 'var(--red)', borderColor: 'var(--red)' }}
                 onClick={() => handleSuspend(suspendModal, 'suspend', suspendReason)}
               >
-                Confirm Account Suspension
+                {busyId === (suspendModal._id || suspendModal.id) ? 'Suspending…' : 'Confirm Account Suspension'}
               </button>
             </div>
           </div>

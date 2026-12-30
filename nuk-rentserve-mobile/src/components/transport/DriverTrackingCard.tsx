@@ -8,7 +8,7 @@ import {
   StyleSheet,
   Linking,
 } from 'react-native';
-import { MapPin, Star, Phone, MessageSquare, X } from 'lucide-react-native';
+import { MapPin, Star, Phone, MessageSquare, X, ShieldCheck } from 'lucide-react-native';
 import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
 import { Badge } from '../common/Badge';
 import { useLocalization } from '../../context/LocalizationContext';
@@ -29,7 +29,7 @@ export const DriverTrackingCard: React.FC<DriverTrackingCardProps> = ({
   driverPhone,
   vehicleModel,
   vehicleReg,
-  rating = 4.8,
+  rating,
   statusText,
   onChat,
   onCancel,
@@ -48,7 +48,7 @@ export const DriverTrackingCard: React.FC<DriverTrackingCardProps> = ({
       <View style={styles.statusRow}>
         <Badge tone="ok" dot label={statusText} />
         <View style={styles.etaRow}>
-          <MapPin size={11} color={COLORS.ok} />
+          <MapPin size={11} color={COLORS.okText} />
           <Text style={styles.etaText}>Live GPS Active</Text>
         </View>
       </View>
@@ -65,8 +65,17 @@ export const DriverTrackingCard: React.FC<DriverTrackingCardProps> = ({
             {vehicleModel} · <Text style={styles.reg}>{vehicleReg}</Text>
           </Text>
           <View style={styles.ratingRow}>
-            <Star size={12} color="#F59E0B" fill="#F59E0B" />
-            <Text style={styles.rating}>{rating.toFixed(1)} rating</Text>
+            {typeof rating === 'number' && rating > 0 ? (
+              <>
+                <Star size={12} color={COLORS.amberStar} fill={COLORS.amberStar} />
+                <Text style={styles.rating}>{rating.toFixed(1)} rating</Text>
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={12} color={COLORS.okText} />
+                <Text style={styles.rating}>{t('Verified Driver', 'ಪರಿಶೀಲಿತ ಚಾಲಕರು')}</Text>
+              </>
+            )}
           </View>
         </View>
 
@@ -128,7 +137,7 @@ const styles = StyleSheet.create({
   etaText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.ok,
+    color: COLORS.okText,
   },
   driverRow: {
     flexDirection: 'row',
@@ -211,8 +220,8 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   cancelBtn: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
+    backgroundColor: COLORS.badTint,
+    borderColor: COLORS.disabledBrand,
   },
   cancelBtnText: {
     fontSize: 12,

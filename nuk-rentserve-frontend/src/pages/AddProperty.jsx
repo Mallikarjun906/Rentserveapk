@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Check, Plus } from 'lucide-react';
 import { api, readUser } from '../services/api';
 import { useLocationCity } from '../context/LocationContext';
 import { useToast } from '../context/ToastContext';
@@ -34,12 +35,12 @@ export default function AddProperty() {
   if (!user || !['owner', 'student', 'admin'].includes(user.role)) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
-        <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm">
+        <div className="bg-white border border-[#E5E7EB] rounded-xl p-8 shadow-sm">
           <span className="eyebrow">PROPERTY OWNER ACCESS</span>
-          <h1 className="text-2xl font-extrabold text-slate-900 mt-2 mb-2">
+          <h1 className="text-2xl font-extrabold text-[#111827] mt-2 mb-2">
             Owner or Student Partner Account Required
           </h1>
-          <p className="text-sm text-slate-500 mb-6">
+          <p className="text-sm text-[#4B5563] mb-6">
             Register or sign in as a Property Owner or Student Rental Partner to publish houses, rooms, PGs, and commercial shops.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -89,12 +90,12 @@ export default function AddProperty() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm">
+      <div className="bg-white border border-[#E5E7EB] rounded-xl p-6 sm:p-8 shadow-sm">
         <span className="eyebrow">ZERO BROKERAGE LISTING</span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 mb-2">
           List a Rental Property
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mb-6">
+        <p className="text-xs sm:text-sm text-[#4B5563] mb-6">
           Publish houses, apartments, rooms, PGs, shops, or commercial properties across North Karnataka.
         </p>
 
@@ -205,14 +206,14 @@ export default function AddProperty() {
                     key={fac}
                     type="button"
                     onClick={() => toggleFacility(fac)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                       active
                         ? 'bg-[#C8102E] text-white border-[#C8102E]'
-                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                        : 'bg-[#FFFAF5] text-[#111827] border-[#E5E7EB] hover:border-[#C8102E]'
                     }`}
                   >
-                    {active ? '✓ ' : '+ '}
-                    {fac}
+                    {active ? <Check size={12} strokeWidth={2.5} /> : <Plus size={12} strokeWidth={2.5} />}
+                    <span>{fac}</span>
                   </button>
                 );
               })}

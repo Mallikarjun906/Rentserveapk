@@ -52,6 +52,7 @@ import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { Input } from '../../components/common/Input';
 import { EmptyState } from '../../components/common/EmptyState';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { formatINR } from '../../utils/formatters';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -135,6 +136,7 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
   const [supportSubject, setSupportSubject] = useState('');
   const [supportMessage, setSupportMessage] = useState('');
   const [submittingSupport, setSubmittingSupport] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   // Sync initial tab if it changes externally
   useEffect(() => {
@@ -146,7 +148,10 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
 
   // Master Data Fetch
   const loadData = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
+    if (!silent) {
+      setLoading(true);
+      setLoadError('');
+    }
 
     try {
       const [profRes, reqRes, accRes, servRes, enqRes, convRes, meRes] = await Promise.allSettled([
@@ -158,6 +163,15 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
         chatApi.getConversations(),
         authApi.getMe(),
       ]);
+
+      const allFailed =
+        profRes.status === 'rejected' &&
+        reqRes.status === 'rejected' &&
+        accRes.status === 'rejected' &&
+        servRes.status === 'rejected';
+      if (allFailed && !silent) {
+        setLoadError('Unable to reach server. Please check your connection and retry.');
+      }
 
       if (profRes.status === 'fulfilled') {
         setProfile(profRes.value);
@@ -184,8 +198,10 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
       if (meRes.status === 'fulfilled' && typeof meRes.value?.isOnline === 'boolean') {
         setIsOnline(meRes.value.isOnline);
       }
-    } catch {
-      // Handled silently
+    } catch (err: any) {
+      if (!silent) {
+        setLoadError(err?.message || 'Could not load provider workspace.');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -553,6 +569,10 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.brand} />}
       >
+        {loadError ? (
+          <ErrorBanner message={loadError} onRetry={() => loadData()} loading={loading} />
+        ) : null}
+
         {/* TAB 1: DASHBOARD OVERVIEW */}
         {activeTab === 'dashboard' && (
           <View>
@@ -660,9 +680,11 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
               <View style={[styles.kpiCard, SHADOWS.card]}>
                 <View style={styles.kpiCardHeader}>
                   <Text style={styles.kpiLabel}>Quality Rating</Text>
-                  <Star size={15} color="#D97706" />
+                  <Star size={15} color={COLORS.amberStar} />
                 </View>
-                <Text style={styles.kpiNumber}>4.9</Text>
+                <Text style={styles.kpiNumber}>
+                  {typeof profile?.rating === 'number' && profile.rating > 0 ? profile.rating.toFixed(1) : 'New'}
+                </Text>
                 <Text style={styles.kpiSub}>Local Professional</Text>
               </View>
             </View>
@@ -1285,7 +1307,7 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
         onClose={() => setServicesModalOpen(false)}
         title="My Services & Rates"
       >
-        <ScrollView style={{ maxHeight: 420 }}>
+        <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
           <Text style={styles.modalSectionTitle}>Active Services Offered:</Text>
           {services.length === 0 ? (
             <Text style={styles.modalEmptyText}>
@@ -1355,6 +1377,7 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
               title={savingService ? 'Adding Service…' : 'Add Service Offering'}
               variant="primary"
               onPress={handleAddService}
+              loading={savingService}
               disabled={savingService}
             />
           </View>
@@ -1370,7 +1393,7 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
         }}
         title="Customer Enquiries"
       >
-        <ScrollView style={{ maxHeight: 420 }}>
+        <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
           {selectedEnquiry ? (
             <View style={{ gap: 12 }}>
               <Text style={styles.modalSectionTitle}>Reply to Customer Enquiry:</Text>
@@ -1398,6 +1421,7 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
                   title={replying ? 'Sending…' : 'Send Reply'}
                   variant="primary"
                   onPress={handleReplyEnquiry}
+                  loading={replying}
                   disabled={replying}
                   style={{ flex: 1 }}
                 />
@@ -1445,19 +1469,15 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
         onClose={() => setSupportModalOpen(false)}
         title="Help & Support Desk"
       >
-        <ScrollView style={{ maxHeight: 420 }}>
-          <Text style={styles.modalSectionTitle}>Direct NUK Helpline:</Text>
-          <TouchableOpacity
-            style={styles.helplineCallBox}
-            onPress={() => Linking.openURL('tel:9876543210')}
-            activeOpacity={0.8}
-          >
-            <Phone size={18} color={COLORS.brand} />
-            <View style={{ marginLeft: 10 }}>
-              <Text style={styles.helplineTitle}>Call NUK Partner Support</Text>
-              <Text style={styles.helplinePhone}>+91 98765 43210 (Bagalkot Desk)</Text>
+        <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
+          <Text style={styles.modalSectionTitle}>Direct NUK Partner Support:</Text>
+          <View style={styles.helplineCallBox}>
+            <HelpCircle size={18} color={COLORS.brand} />
+            <View style={{ marginLeft: 10, flex: 1 }}>
+              <Text style={styles.helplineTitle}>Karnataka Partner Support Desk</Text>
+              <Text style={styles.helplinePhone}>Submit your query below · Replies within 24 hours</Text>
             </View>
-          </TouchableOpacity>
+          </View>
 
           <View style={styles.divider} />
 
@@ -1480,6 +1500,7 @@ export const ProviderDashboardScreen: React.FC<ProviderDashboardScreenProps> = (
               title={submittingSupport ? 'Submitting…' : 'Submit Support Request'}
               variant="primary"
               onPress={handleCreateSupportTicket}
+              loading={submittingSupport}
               disabled={submittingSupport}
             />
           </View>

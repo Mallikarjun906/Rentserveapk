@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Edit3, Trash2, Power, MessageSquare, Eye, Settings, CheckCircle2, X } from 'lucide-react';
+import { Edit3, Trash2, Power, MessageSquare, Eye, Settings, CheckCircle2, X, ArrowRight, Inbox } from 'lucide-react';
 import { api, readUser, unwrapItems } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import TransportChat from '../components/TransportChat.jsx';
@@ -53,6 +53,7 @@ export default function ProviderDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionId, setActionId] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -121,6 +122,7 @@ export default function ProviderDashboard() {
 
   async function saveProfileChanges(e) {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await api('providers/me', {
         method: 'PATCH',
@@ -139,6 +141,8 @@ export default function ProviderDashboard() {
       setRefreshKey((n) => n + 1);
     } catch (err) {
       showToast(err.message || 'Failed to update profile.', 'error');
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -159,6 +163,7 @@ export default function ProviderDashboard() {
   async function saveServiceChanges(e) {
     e.preventDefault();
     if (!editingService) return;
+    setSubmitting(true);
     try {
       await api(`services/${editingService._id || editingService.id}`, {
         method: 'PATCH',
@@ -180,11 +185,14 @@ export default function ProviderDashboard() {
       setRefreshKey((n) => n + 1);
     } catch (err) {
       showToast(err.message || 'Could not update service.', 'error');
+    } finally {
+      setSubmitting(false);
     }
   }
 
   async function toggleServiceAvailability(srv) {
     const id = srv._id || srv.id;
+    setActionId(id);
     try {
       await api(`services/${id}`, {
         method: 'PATCH',
@@ -197,17 +205,22 @@ export default function ProviderDashboard() {
       setRefreshKey((n) => n + 1);
     } catch (err) {
       showToast(err.message || 'Could not update availability.', 'error');
+    } finally {
+      setActionId('');
     }
   }
 
   async function deleteService(id) {
     if (!window.confirm('Permanently delete this service listing?')) return;
+    setActionId(id);
     try {
       await api(`services/${id}`, { method: 'DELETE' });
       showToast('Service listing deleted.', 'success');
       setRefreshKey((n) => n + 1);
     } catch (err) {
       showToast(err.message || 'Could not delete service.', 'error');
+    } finally {
+      setActionId('');
     }
   }
 
@@ -298,11 +311,11 @@ export default function ProviderDashboard() {
             onClick={toggleOnlineAvailability}
             className="btn btn-small btn-outline"
             style={{
-              borderColor: isOnline ? '#16a34a' : '#94a3b8',
-              color: isOnline ? '#15803d' : '#475569',
+              borderColor: isOnline ? '#047857' : '#94a3b8',
+              color: isOnline ? '#047857' : '#4B5563',
             }}
           >
-            <Power size={13} style={{ marginRight: '5px' }} />
+            <Power size={13} />
             {isOnline ? 'Status: Available' : 'Status: Offline'}
           </button>
           <button
@@ -310,10 +323,10 @@ export default function ProviderDashboard() {
             className="btn btn-small btn-outline"
             onClick={() => setEditingProfile((v) => !v)}
           >
-            <Settings size={13} style={{ marginRight: '5px' }} /> Edit Bio & Skills
+            <Settings size={13} /> Edit Bio &amp; Skills
           </button>
           <Link className="btn btn-small btn-outline" to="/messages">
-            <MessageSquare size={13} style={{ marginRight: '5px' }} /> Messages
+            <MessageSquare size={13} /> Messages
           </Link>
           <Link className="btn btn-small btn-outline" to="/my-bookings">
             Service Bookings
@@ -347,7 +360,7 @@ export default function ProviderDashboard() {
           style={{ maxWidth: '680px', marginBottom: '24px' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0 }}>Edit Provider Profile</h3>
+            <h2 style={{ margin: 0, fontSize: '18px' }}>Edit Provider Profile</h2>
             <button type="button" onClick={() => setEditingProfile(false)} className="btn btn-small btn-outline">
               <X size={13} /> Close
             </button>
@@ -388,8 +401,8 @@ export default function ProviderDashboard() {
               />
             </label>
           </div>
-          <button type="submit" className="btn">
-            Save Profile
+          <button type="submit" disabled={submitting} className="btn">
+            {submitting ? 'Saving Profile…' : 'Save Profile'}
           </button>
         </form>
       )}
@@ -401,7 +414,7 @@ export default function ProviderDashboard() {
           style={{ maxWidth: '680px', marginBottom: '24px' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0 }}>Edit Service: {editingService.title}</h3>
+            <h2 style={{ margin: 0, fontSize: '18px' }}>Edit Service: {editingService.title}</h2>
             <button type="button" onClick={() => setEditingService(null)} className="btn btn-small btn-outline">
               <X size={13} /> Cancel
             </button>
@@ -489,8 +502,8 @@ export default function ProviderDashboard() {
               placeholder="e.g. 9:00 AM - 7:00 PM"
             />
           </label>
-          <button type="submit" className="btn">
-            Save Service Changes
+          <button type="submit" disabled={submitting} className="btn">
+            {submitting ? 'Saving Changes…' : 'Save Service Changes'}
           </button>
         </form>
       )}
@@ -558,26 +571,28 @@ export default function ProviderDashboard() {
                     </div>
                     <div className="provider-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       <Link to={`/services/${sid}`} className="btn btn-small btn-outline">
-                        <Eye size={13} style={{ marginRight: '4px' }} /> View
+                        <Eye size={13} /> View
                       </Link>
-                      <button type="button" className="btn btn-small btn-outline" onClick={() => startEditService(srv)}>
-                        <Edit3 size={13} style={{ marginRight: '4px' }} /> Edit
+                      <button type="button" disabled={actionId === sid} className="btn btn-small btn-outline" onClick={() => startEditService(srv)}>
+                        <Edit3 size={13} /> Edit
                       </button>
                       <button
                         type="button"
+                        disabled={actionId === sid}
                         className="btn btn-small btn-outline"
                         onClick={() => toggleServiceAvailability(srv)}
                       >
-                        <CheckCircle2 size={13} style={{ marginRight: '4px' }} />
-                        {srv.availability ? 'Pause' : 'Activate'}
+                        <CheckCircle2 size={13} />
+                        {actionId === sid ? 'Saving…' : srv.availability ? 'Pause' : 'Activate'}
                       </button>
                       <button
                         type="button"
+                        disabled={actionId === sid}
                         className="btn btn-small btn-outline"
                         style={{ borderColor: '#dc2626', color: '#dc2626' }}
                         onClick={() => deleteService(sid)}
                       >
-                        <Trash2 size={13} style={{ marginRight: '4px' }} /> Delete
+                        <Trash2 size={13} /> Delete
                       </button>
                     </div>
                   </article>
@@ -624,13 +639,15 @@ export default function ProviderDashboard() {
                           openCustomerChat(item.customerId._id, item.listingId?._id || item.listingId, item.listingTitle)
                         }
                       >
-                        <MessageSquare size={13} style={{ marginRight: '4px' }} /> Chat
+                        <MessageSquare size={13} /> Chat
                       </button>
                     )}
                     <select
                       aria-label="Enquiry status"
+                      disabled={actionId === item._id}
                       value={item.contactStatus || 'pending'}
                       onChange={async (e) => {
+                        setActionId(item._id);
                         try {
                           await api(`enquiries/${item._id}/status`, {
                             method: 'PATCH',
@@ -639,6 +656,8 @@ export default function ProviderDashboard() {
                           setRefreshKey((n) => n + 1);
                         } catch (err) {
                           setNotice(err.message);
+                        } finally {
+                          setActionId('');
                         }
                       }}
                     >
@@ -679,8 +698,10 @@ export default function ProviderDashboard() {
                 <article className="enquiry-card" key={item._id}>
                   <div>
                     <span className="eyebrow">{item.vehicleType} · pending</span>
-                    <h3>
-                      {item.pickup} → {item.destination}
+                    <h3 className="inline-flex flex-wrap items-center gap-1.5">
+                      <span>{item.pickup}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                      <span>{item.destination}</span>
                     </h3>
                     <p>
                       {new Date(item.scheduledAt).toLocaleString()} · {item.details || 'No additional details'}
@@ -707,7 +728,7 @@ export default function ProviderDashboard() {
             </div>
           ) : (
             <div className="empty-state">
-              <span>↗</span>
+              <Inbox size={22} className="mx-auto mb-2 text-[#C8102E]" aria-hidden="true" />
               <h3>No matching requests</h3>
               <p>When customers submit transport requests matching your approved category, they will appear here.</p>
             </div>
@@ -728,8 +749,10 @@ export default function ProviderDashboard() {
                     <span className="eyebrow">
                       {item.vehicleType} · {item.status}
                     </span>
-                    <h3>
-                      {item.pickup} → {item.destination}
+                    <h3 className="inline-flex flex-wrap items-center gap-1.5">
+                      <span>{item.pickup}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                      <span>{item.destination}</span>
                     </h3>
                     <p>{new Date(item.scheduledAt).toLocaleString()}</p>
                     <small>Customer: {item.customerId?.name || 'Customer'}</small>
@@ -752,7 +775,8 @@ export default function ProviderDashboard() {
           <p>Contact support for application reviews, account access or customer request issues.</p>
         </div>
         <Link className="btn" to="/provider/contact-support">
-          Contact Support →
+          <span>Contact Support</span>
+          <ArrowRight size={15} />
         </Link>
       </div>
     </section>

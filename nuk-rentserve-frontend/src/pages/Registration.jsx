@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check } from 'lucide-react';
 import { api, saveSession } from '../services/api';
 import { AuthShell, GoogleSignIn, PasswordInput } from './Auth';
 import PhoneEmailButton from '../components/PhoneEmailButton.jsx';
@@ -139,7 +140,7 @@ export function RegisterHub() {
             </div>
             <div style={{ marginTop: '20px' }}>
               <Link to={r.to} className="btn btn-full">
-                Register as {r.title} →
+                Register as {r.title} <ArrowRight size={15} />
               </Link>
             </div>
           </article>
@@ -272,7 +273,7 @@ export function CustomerRegister() {
             <input
               required
               type="email"
-              placeholder="e.g. ramesh@example.com"
+              placeholder="e.g. ramesh@ukrentserve.in"
               value={form.email}
               onChange={e => update('email', e.target.value)}
             />
@@ -324,13 +325,19 @@ export function CustomerRegister() {
             onChange={e => update('terms', e.target.checked)}
             style={{ width: 'auto', marginTop: '3px' }}
           />
-          <span>I accept the <a href="#terms" onClick={e => { e.preventDefault(); alert('Terms of Service: By registering, you agree to fair use of rental discovery, transport requests and local services across Karnataka.'); }} style={{ color: 'var(--red)', textDecoration: 'underline' }}>Terms and Conditions</a> of NUK RentServe.</span>
+          <span>
+            I accept the{' '}
+            <Link to="/terms" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--red)', textDecoration: 'underline' }}>
+              Terms and Conditions
+            </Link>{' '}
+            of NUK RentServe.
+          </span>
         </label>
 
         {error && <div className="notice error" role="alert">{error}</div>}
 
-        <button className="btn btn-full" disabled={busy || !phoneVerified} style={!phoneVerified ? { opacity: 0.65, cursor: 'not-allowed' } : {}}>
-          {!phoneVerified ? 'Verify Mobile OTP to Continue' : busy ? 'Creating customer account…' : 'Register as Customer'}
+        <button className="btn btn-full" disabled={busy}>
+          {busy ? 'Creating customer account…' : 'Register as Customer'}
         </button>
 
         <p className="form-note">
@@ -348,7 +355,7 @@ export function CustomerRegister() {
 export function ProviderRegister() {
   const [form, setForm] = useState({
     fullName: '',
-    dob: '1995-01-01',
+    dob: '',
     email: '',
     phone: '',
     password: '',
@@ -357,8 +364,8 @@ export function ProviderRegister() {
     taluk: 'Bagalkot',
     district: 'Bagalkot',
     category: 'Electrician',
-    experience: '3 years',
-    price: '₹350 / visit',
+    experience: '',
+    price: '',
     description: '',
     consent: false,
     terms: false
@@ -448,11 +455,11 @@ export function ProviderRegister() {
                 fontSize: '18px'
               }}
             >
-              ✓
+              <Check size={18} strokeWidth={2.5} />
             </span>
-            <h3 style={{ margin: 0, color: '#166534', fontSize: '18px' }}>
+            <h2 style={{ margin: 0, color: '#166534', fontSize: '18px' }}>
               Registration Received Successfully
-            </h3>
+            </h2>
           </div>
           <p style={{ margin: '8px 0 0', color: '#15803d', fontSize: '14px', lineHeight: 1.6 }}>
             Your registration is under review. Please wait for admin approval. Our team will verify your submitted documents and trade details before your listings go live.
@@ -526,12 +533,23 @@ export function ProviderRegister() {
             <input
               required
               type="email"
-              placeholder="e.g. suresh@example.com"
+              placeholder="e.g. suresh@ukrentserve.in"
               value={form.email}
               onChange={e => update('email', e.target.value)}
             />
           </label>
         </div>
+
+        <label>
+          Date of Birth
+          <input
+            required
+            type="date"
+            max={new Date().toISOString().slice(0, 10)}
+            value={form.dob}
+            onChange={e => update('dob', e.target.value)}
+          />
+        </label>
 
         <div className="form-two">
           <label>
@@ -629,7 +647,7 @@ export function ProviderRegister() {
           />
         </label>
 
-        <div style={{ marginTop: '14px', padding: '16px', background: '#faf8f7', borderRadius: '12px', border: '1px solid var(--line)' }}>
+        <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--line)' }}>
           <span className="eyebrow" style={{ display: 'block', marginBottom: '8px' }}>DOCUMENT SUBMISSION</span>
           <FileUploadPreview
             label="1. Profile Photograph"
@@ -638,7 +656,7 @@ export function ProviderRegister() {
             onChange={setProfileImage}
           />
           <FileUploadPreview
-            label="2. Government ID / Aadhaar Document (Optional for initial demo, reviewed confidentially)"
+            label="2. Government ID / Aadhaar Document (Optional, reviewed confidentially)"
             file={aadhaarDoc}
             onChange={setAadhaarDoc}
           />
@@ -815,7 +833,7 @@ export function DriverRegister() {
             <input
               required
               type="email"
-              placeholder="e.g. basavaraj@example.com"
+              placeholder="e.g. basavaraj@ukrentserve.in"
               value={form.email}
               onChange={e => update('email', e.target.value)}
             />
@@ -883,7 +901,7 @@ export function DriverRegister() {
           />
         </label>
 
-        <div style={{ marginTop: '14px', padding: '16px', background: '#faf8f7', borderRadius: '12px', border: '1px solid var(--line)' }}>
+        <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--line)' }}>
           <span className="eyebrow" style={{ display: 'block', marginBottom: '8px' }}>MANDATORY DOCUMENTS</span>
           <FileUploadPreview
             label="1. Profile Photograph"
@@ -898,7 +916,7 @@ export function DriverRegister() {
             onChange={setDlDoc}
           />
           <FileUploadPreview
-            label="3. Vehicle RC Document (Optional for initial demo)"
+            label="3. Vehicle RC Document (Optional)"
             file={rcDoc}
             onChange={setRcDoc}
           />
@@ -1095,7 +1113,7 @@ export function StudentRegister() {
           />
         </label>
 
-        <div style={{ marginTop: '14px', padding: '16px', background: '#faf8f7', borderRadius: '12px', border: '1px solid var(--line)' }}>
+        <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--line)' }}>
           <span className="eyebrow" style={{ display: 'block', marginBottom: '8px' }}>COLLEGE ID UPLOAD</span>
           <FileUploadPreview
             label="College Student ID Card (Photo or PDF)"
@@ -1259,7 +1277,7 @@ export function OwnerRegister() {
             <input
               required
               type="email"
-              placeholder="e.g. anand@example.com"
+              placeholder="e.g. anand@ukrentserve.in"
               value={form.email}
               onChange={e => update('email', e.target.value)}
             />

@@ -46,7 +46,7 @@ export const Button: React.FC<ButtonProps> = ({
     switch (variant) {
       case 'yellow':
         return {
-          backgroundColor: disabled ? '#F3E4AD' : COLORS.sun,
+          backgroundColor: disabled ? COLORS.disabledSun : COLORS.sun,
           borderColor: 'transparent',
         };
       case 'outline':
@@ -62,7 +62,7 @@ export const Button: React.FC<ButtonProps> = ({
         };
       case 'dark':
         return {
-          backgroundColor: disabled ? '#9A9A9A' : COLORS.ink,
+          backgroundColor: disabled ? COLORS.disabledDark : COLORS.ink,
           borderColor: 'transparent',
         };
       case 'danger':
@@ -80,7 +80,7 @@ export const Button: React.FC<ButtonProps> = ({
       case 'primary':
       default:
         return {
-          backgroundColor: disabled ? '#E4B3B5' : COLORS.brand,
+          backgroundColor: disabled ? COLORS.disabledBrand : COLORS.brand,
           borderColor: 'transparent',
         };
     }

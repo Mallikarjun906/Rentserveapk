@@ -23,6 +23,7 @@ function validateEnv() {
 
     // Warn rather than aborting startup if an optional or alternative auth provider is omitted
     const hasSmsProvider = Boolean(
+      String(process.env.CONNECTOTP_SECRET_KEY || "").trim() ||
       (String(process.env.TEXTBEE_API_KEY || "").trim() &&
         String(process.env.TEXTBEE_DEVICE_ID || "").trim()) ||
       String(process.env.PHONE_EMAIL_API_KEY || "").trim() ||
@@ -33,7 +34,7 @@ function validateEnv() {
       )
     );
     if (!hasSmsProvider) {
-      console.warn("[STARTUP] No SMS OTP provider configured (TEXTBEE_API_KEY + TEXTBEE_DEVICE_ID, PHONE_EMAIL_API_KEY, or TWILIO_*). Mobile OTP send endpoints will fail closed.");
+      console.warn("[STARTUP] No SMS OTP provider configured (CONNECTOTP_SECRET_KEY, TEXTBEE_API_KEY + TEXTBEE_DEVICE_ID, PHONE_EMAIL_API_KEY, or TWILIO_*). Mobile OTP send endpoints will fail closed.");
     }
     if (!String(process.env.GOOGLE_CLIENT_ID || "").trim()) {
       console.warn("[STARTUP] GOOGLE_CLIENT_ID is not set; Google OAuth sign-in requests will be disabled.");

@@ -1,4 +1,5 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { readUser } from '../services/api';
 
 const roleHome = {
@@ -53,13 +54,14 @@ export default function RequireAuth({ children, roles }) {
     return (
       <section className="wrap section" style={{ maxWidth: '600px', margin: '40px auto', textAlign: 'center' }}>
         <div className="notice error" style={{ padding: '24px', borderRadius: '16px' }}>
-          <h3 style={{ margin: '0 0 8px' }}>Access Restricted (Role: {user.role?.toUpperCase()})</h3>
+          <h1 style={{ fontSize: '20px', margin: '0 0 8px' }}>Access Restricted (Role: {user.role?.toUpperCase()})</h1>
           <p style={{ margin: '0 0 16px' }}>
             Your account ({user.email}) does not have permission to view this section.
           </p>
-          <a href={home} className="btn btn-small">
-            Go to Your {user.role?.toUpperCase()} Dashboard →
-          </a>
+          <Link to={home} className="btn btn-small">
+            <span>Go to Your {user.role?.toUpperCase()} Dashboard</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </div>
       </section>
     );

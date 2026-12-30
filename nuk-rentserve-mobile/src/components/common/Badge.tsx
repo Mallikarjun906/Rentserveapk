@@ -35,7 +35,7 @@ export const Badge: React.FC<BadgeProps> = ({
       case 'ok':
       case 'emerald':
       case 'liveMint':
-        return { bg: COLORS.okTint, text: COLORS.ok };
+        return { bg: COLORS.okTint, text: COLORS.okText };
       case 'warn':
         return { bg: COLORS.warnTint, text: COLORS.warn };
       case 'bad':
@@ -45,12 +45,12 @@ export const Badge: React.FC<BadgeProps> = ({
       case 'brand':
         return { bg: COLORS.brand, text: COLORS.white };
       case 'sun':
-        return { bg: COLORS.sunTint, text: '#8F6600' };
+        return { bg: COLORS.sunTint, text: COLORS.sunText };
       case 'crimson':
         return { bg: COLORS.brandTint, text: COLORS.brand };
       case 'mute':
       default:
-        return { bg: '#EAEBED', text: '#555555' };
+        return { bg: COLORS.line, text: COLORS.mute };
     }
   };
 

@@ -10,6 +10,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import * as Location from 'expo-location';
 import {
@@ -386,7 +388,10 @@ export const AutoBookingScreen: React.FC<AutoBookingScreenProps> = ({
   const currentMapCenter = pickupCoords?.latitude ? pickupCoords : fallbackCoords;
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <Header
         title={t('bookAuto', 'ಆಟೋ ಬುಕಿಂಗ್')}
         subtitle="Instant ride with fair bargaining"
@@ -600,9 +605,11 @@ export const AutoBookingScreen: React.FC<AutoBookingScreenProps> = ({
                 <Text style={styles.routeText} numberOfLines={2}>
                   {pickupName || 'Current Location'} → <Text style={styles.bold}>{destName}</Text>
                 </Text>
-                <Text style={styles.routeKmNote}>Distance: {destCoords ? `${destName}` : ''}</Text>
+                <Text style={styles.routeKmNote}>
+                  Estimated Distance: {estimatedKm > 0 ? `${estimatedKm.toFixed(1)} km` : 'Calculating…'}
+                </Text>
               </View>
-              <TouchableOpacity onPress={() => setPhase('idle')} style={styles.changeBtn}>
+              <TouchableOpacity onPress={() => setPhase('idle')} style={styles.changeBtn} activeOpacity={0.8}>
                 <Text style={styles.changeRouteText}>{t('Change', 'ಬದಲಿಸಿ')}</Text>
               </TouchableOpacity>
             </View>
@@ -703,7 +710,7 @@ export const AutoBookingScreen: React.FC<AutoBookingScreenProps> = ({
           />
         </View>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

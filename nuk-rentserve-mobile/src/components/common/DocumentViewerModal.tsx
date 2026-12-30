@@ -15,9 +15,21 @@ import {
   TextInput,
   Alert,
   Dimensions,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { FileText, Image as ImageIcon, AlertTriangle, Lock, Check, X } from 'lucide-react-native';
+import {
+  FileText,
+  Image as ImageIcon,
+  AlertTriangle,
+  Lock,
+  Check,
+  X,
+  Minus,
+  Plus,
+  ArrowLeft,
+  ArrowRight,
+} from 'lucide-react-native';
 import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
 import { Badge } from './Badge';
 import { Button } from './Button';
@@ -191,10 +203,11 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
           <TouchableOpacity
             style={styles.backBtn}
             onPress={onClose}
+            activeOpacity={0.8}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <X size={15} color={COLORS.ink} />
+              <X size={15} color={COLORS.white} />
               <Text style={styles.backBtnText}>Close</Text>
             </View>
           </TouchableOpacity>
@@ -209,7 +222,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 label={isPdf ? 'Multi-page PDF Document' : 'Official Photo / ID'}
               />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 6 }}>
-                <Lock size={12} color={COLORS.ok} />
+                <Lock size={12} color={COLORS.okBright} />
                 <Text style={styles.secureText}>In-Screen Authenticated Preview</Text>
               </View>
             </View>
@@ -220,13 +233,15 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             <TouchableOpacity
               style={styles.zoomBtn}
               onPress={handleZoomOut}
+              activeOpacity={0.8}
               accessibilityLabel="Zoom out"
             >
-              <Text style={styles.zoomBtnText}>−</Text>
+              <Minus size={15} color={COLORS.white} strokeWidth={2.4} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.zoomLevelPill}
               onPress={handleResetZoom}
+              activeOpacity={0.8}
               accessibilityLabel="Reset zoom to 100%"
             >
               <Text style={styles.zoomLevelText}>{Math.round(zoomLevel * 100)}%</Text>
@@ -234,9 +249,10 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             <TouchableOpacity
               style={styles.zoomBtn}
               onPress={handleZoomIn}
+              activeOpacity={0.8}
               accessibilityLabel="Zoom in"
             >
-              <Text style={styles.zoomBtnText}>+</Text>
+              <Plus size={15} color={COLORS.white} strokeWidth={2.4} />
             </TouchableOpacity>
           </View>
         </View>
@@ -257,6 +273,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                     activeIdx === idx && styles.docTabPillActive,
                     { flexDirection: 'row', alignItems: 'center' },
                   ]}
+                  activeOpacity={0.8}
                   onPress={() => {
                     setActiveIdx(idx);
                     if (onSelectIndex) onSelectIndex(idx);
@@ -409,16 +426,18 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
         {/* Floating Zoom & Page Controls Bar */}
         <View style={[styles.floatingBar, SHADOWS.card]}>
           <View style={styles.floatingControls}>
-            <TouchableOpacity style={styles.controlPill} onPress={handleZoomOut}>
-              <Text style={styles.controlPillText}>− Zoom Out</Text>
+            <TouchableOpacity style={styles.controlPill} activeOpacity={0.8} onPress={handleZoomOut}>
+              <Minus size={13} color={COLORS.white} strokeWidth={2.4} />
+              <Text style={styles.controlPillText}>Zoom Out</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.controlPill} onPress={handleResetZoom}>
+            <TouchableOpacity style={styles.controlPill} activeOpacity={0.8} onPress={handleResetZoom}>
               <Text style={styles.controlPillText}>100% Fit</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.controlPill} onPress={handleZoomIn}>
-              <Text style={styles.controlPillText}>+ Zoom In</Text>
+            <TouchableOpacity style={styles.controlPill} activeOpacity={0.8} onPress={handleZoomIn}>
+              <Plus size={13} color={COLORS.white} strokeWidth={2.4} />
+              <Text style={styles.controlPillText}>Zoom In</Text>
             </TouchableOpacity>
           </View>
 
@@ -427,13 +446,15 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
               <TouchableOpacity
                 disabled={activeIdx === 0}
                 style={[styles.pagerBtn, activeIdx === 0 && styles.pagerBtnDisabled]}
+                activeOpacity={0.8}
                 onPress={() => {
                   const next = Math.max(0, activeIdx - 1);
                   setActiveIdx(next);
                   if (onSelectIndex) onSelectIndex(next);
                 }}
               >
-                <Text style={styles.pagerBtnText}>← Prev Document</Text>
+                <ArrowLeft size={13} color={COLORS.white} strokeWidth={2.2} />
+                <Text style={styles.pagerBtnText}>Prev Document</Text>
               </TouchableOpacity>
 
               <Text style={styles.pagerLabel}>
@@ -446,13 +467,15 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                   styles.pagerBtn,
                   activeIdx >= activeList.length - 1 && styles.pagerBtnDisabled,
                 ]}
+                activeOpacity={0.8}
                 onPress={() => {
                   const next = Math.min(activeList.length - 1, activeIdx + 1);
                   setActiveIdx(next);
                   if (onSelectIndex) onSelectIndex(next);
                 }}
               >
-                <Text style={styles.pagerBtnText}>Next Document →</Text>
+                <Text style={styles.pagerBtnText}>Next Document</Text>
+                <ArrowRight size={13} color={COLORS.white} strokeWidth={2.2} />
               </TouchableOpacity>
             </View>
           )}
@@ -471,18 +494,20 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
               <View style={styles.actionButtons}>
                 <TouchableOpacity
-                  style={[styles.decisionBtn, styles.rejectBtn, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }]}
+                  style={[styles.decisionBtn, styles.rejectBtn]}
                   onPress={() => setRejectModalOpen(true)}
                   disabled={actionLoading}
+                  activeOpacity={0.8}
                 >
-                  <X size={15} color={COLORS.bad} />
+                  <X size={15} color={COLORS.white} />
                   <Text style={styles.rejectBtnText}>Reject Document</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.decisionBtn, styles.approveBtn, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }]}
+                  style={[styles.decisionBtn, styles.approveBtn]}
                   onPress={() => onApprove && onApprove(currentDoc.docType)}
                   disabled={actionLoading}
+                  activeOpacity={0.8}
                 >
                   <Check size={15} color={COLORS.white} />
                   <Text style={styles.approveBtnText}>Approve Document</Text>
@@ -499,7 +524,10 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
           animationType="fade"
           onRequestClose={() => setRejectModalOpen(false)}
         >
-          <View style={styles.modalBackdrop}>
+          <KeyboardAvoidingView
+            style={styles.modalBackdrop}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          >
             <View style={[styles.rejectCard, SHADOWS.pop]}>
               <Text style={styles.rejectCardTitle}>Specify Rejection Reason</Text>
               <Text style={styles.rejectCardSub}>
@@ -511,6 +539,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 style={styles.reasonInput}
                 multiline
                 numberOfLines={4}
+                textAlignVertical="top"
                 value={rejectionReason}
                 onChangeText={setRejectionReason}
                 placeholder="e.g. Document image is blurry / expired licence. Please upload a clear colour scan."
@@ -534,7 +563,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 />
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
       </SafeAreaView>
     </Modal>
@@ -544,7 +573,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#1E1E24',
+    backgroundColor: COLORS.viewerBg,
   },
   header: {
     flexDirection: 'row',
@@ -552,9 +581,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#2A2A32',
+    backgroundColor: COLORS.viewerSurface,
     borderBottomWidth: 1,
-    borderColor: '#3D3D48',
+    borderColor: COLORS.viewerBorder,
   },
   backBtn: {
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
@@ -563,7 +592,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
   },
   backBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontWeight: '700',
     fontSize: 13,
   },
@@ -574,7 +603,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: COLORS.white,
   },
   metaRow: {
     flexDirection: 'row',
@@ -727,13 +756,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   controlPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: RADIUS.full,
   },
   controlPillText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -743,6 +775,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pagerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     paddingVertical: 6,
     paddingHorizontal: 10,
@@ -752,7 +787,7 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   pagerBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -762,7 +797,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   reviewBar: {
-    backgroundColor: '#2A2A34',
+    backgroundColor: COLORS.viewerSurface,
     borderTopWidth: 2,
     borderColor: COLORS.brand,
     padding: 14,
@@ -794,23 +829,27 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   decisionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: RADIUS.md,
   },
   rejectBtn: {
-    backgroundColor: '#EF4444',
+    backgroundColor: COLORS.bad,
   },
   rejectBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontWeight: '800',
     fontSize: 13,
   },
   approveBtn: {
-    backgroundColor: '#10B981',
+    backgroundColor: COLORS.okText,
   },
   approveBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontWeight: '800',
     fontSize: 13,
   },

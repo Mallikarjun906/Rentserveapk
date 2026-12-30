@@ -41,7 +41,9 @@ export default function Notifications() {
     try {
       await api(`notifications/${id}/read`, { method: 'PATCH' });
       setItems((prev) => prev.map((n) => (n._id === id ? { ...n, isRead: true } : n)));
-    } catch {}
+    } catch (err) {
+      showToast(err.message || 'Could not update notification status.', 'error');
+    }
   };
 
   return (
@@ -49,11 +51,11 @@ export default function Notifications() {
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <span className="eyebrow">UPDATES</span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] flex items-center gap-2 mt-1">
             <Bell size={24} className="text-[#C8102E]" />
             Notifications
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-[#4B5563] mt-1">
             Real-time alerts for bookings, transport dispatches, and account updates.
           </p>
         </div>
@@ -62,7 +64,7 @@ export default function Notifications() {
           <button
             type="button"
             onClick={markAllRead}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#C8102E] hover:bg-[#FDF2F4]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs font-bold text-[#C8102E] hover:bg-[#FDF2F4]"
           >
             <CheckCheck size={14} />
             Mark all read
@@ -83,21 +85,21 @@ export default function Notifications() {
               onClick={() => !n.isRead && markOneRead(n._id)}
               className={`w-full text-left p-4 rounded-2xl border transition-colors flex items-start gap-3.5 ${
                 n.isRead
-                  ? 'bg-white border-slate-200/80 opacity-85'
+                  ? 'bg-white border-[#E5E7EB] opacity-85'
                   : 'bg-[#FDF2F4]/50 border-rose-200 shadow-2xs'
               }`}
             >
-              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 text-[#C8102E]">
+              <div className="w-9 h-9 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center shrink-0 text-[#C8102E]">
                 <Info size={16} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-900 truncate">{n.title || 'Notification'}</h3>
-                  <span className="text-[11px] text-slate-400 shrink-0">
+                  <h2 className="text-sm font-bold text-[#111827] truncate">{n.title || 'Notification'}</h2>
+                  <span className="text-[11px] text-[#4B5563] shrink-0">
                     {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#4B5563] mt-1 leading-relaxed">
                   {n.message || n.description || ''}
                 </p>
               </div>

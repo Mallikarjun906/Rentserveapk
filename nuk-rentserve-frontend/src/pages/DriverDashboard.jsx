@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { api, readUser, unwrapItems } from '../services/api';
 import { getSocket } from '../services/socket';
 import TransportChat from '../components/TransportChat.jsx';
@@ -273,8 +274,14 @@ export default function DriverDashboard() {
           {availableRequests.map((req) => (
             <article className="enquiry-card" key={req._id}>
               <div>
-                <span className="eyebrow">{req.vehicleType?.toUpperCase()} · ₹{req.fare || 50} estimated</span>
-                <h3>{req.pickup} → {req.destination}</h3>
+                <span className="eyebrow">
+                  {req.vehicleType?.toUpperCase()} · {req.fare != null ? `₹${req.fare} estimated` : 'Fare TBD'}
+                </span>
+                <h3 className="inline-flex flex-wrap items-center gap-1.5">
+                  <span>{req.pickup}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                  <span>{req.destination}</span>
+                </h3>
                 <p>Scheduled: {new Date(req.scheduledAt).toLocaleString()}</p>
                 <small>Passenger: {req.customerId?.name || 'Customer'} {req.customerId?.phone ? `(${req.customerId.phone})` : ''}</small>
                 {req.details && <p className="muted" style={{ fontSize: '13px', marginTop: '4px' }}>Notes: {req.details}</p>}
@@ -318,11 +325,17 @@ export default function DriverDashboard() {
           {assignedTrips.map((trip) => (
             <article className="enquiry-card accepted-trip-card" key={trip._id} style={{ display: 'grid', gap: '16px' }}>
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                   <span className="eyebrow">{trip.vehicleType} · STATUS: {trip.status}</span>
-                  <span style={{ fontWeight: 800, color: 'var(--red)' }}>₹{trip.fare || 60}</span>
+                  <span style={{ fontWeight: 800, color: 'var(--red)' }}>
+                    {trip.fare != null ? `₹${trip.fare}` : 'Fare TBD'}
+                  </span>
                 </div>
-                <h3>{trip.pickup} → {trip.destination}</h3>
+                <h3 className="inline-flex flex-wrap items-center gap-1.5">
+                  <span>{trip.pickup}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                  <span>{trip.destination}</span>
+                </h3>
                 <p>Pickup time: {new Date(trip.scheduledAt).toLocaleString()}</p>
                 <small>Customer: {trip.customerId?.name || 'Customer'} · Phone: {trip.customerId?.phone || 'Provided upon pickup'}</small>
               </div>

@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Smartphone, KeyRound, Mail, X, Check } from 'lucide-react';
+import { Smartphone, KeyRound, Mail, X, Check, Clock, ArrowRight, ArrowLeft } from 'lucide-react';
 import { api, readUser, saveSession } from '../services/api';
-import PhoneEmailButton from '../components/PhoneEmailButton.jsx';
 import PhoneOtpVerification from '../components/PhoneOtpVerification.jsx';
 
 // Shared Password Input with Visibility Toggle Eye
@@ -524,7 +523,7 @@ export function Login() {
             <input
               autoComplete="username"
               required
-              placeholder="e.g. 9876543210 or name@example.com"
+              placeholder="e.g. 9876543210 or name@ukrentserve.in"
               value={form.identifier}
               onChange={(e) => setForm({ ...form, identifier: e.target.value })}
             />
@@ -555,10 +554,18 @@ export function Login() {
       <div style={{ marginTop: '24px', paddingTop: '18px', borderTop: '1px solid var(--line)', fontSize: '13px' }}>
         <p className="muted" style={{ marginBottom: '8px' }}><b>Looking for other role portals?</b></p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-          <Link to="/provider/login" style={{ color: 'var(--red)', fontWeight: 700 }}>Provider Login →</Link>
-          <Link to="/driver/login" style={{ color: 'var(--red)', fontWeight: 700 }}>Driver Login →</Link>
-          <Link to="/student/login" style={{ color: 'var(--red)', fontWeight: 700 }}>Student Login →</Link>
-          <Link to="/admin/login" style={{ color: 'var(--muted)', fontWeight: 700 }}>Admin Portal →</Link>
+          <Link to="/provider/login" className="inline-flex items-center gap-1" style={{ color: 'var(--red)', fontWeight: 700 }}>
+            Provider Login <ArrowRight size={13} />
+          </Link>
+          <Link to="/driver/login" className="inline-flex items-center gap-1" style={{ color: 'var(--red)', fontWeight: 700 }}>
+            Driver Login <ArrowRight size={13} />
+          </Link>
+          <Link to="/student/login" className="inline-flex items-center gap-1" style={{ color: 'var(--red)', fontWeight: 700 }}>
+            Student Login <ArrowRight size={13} />
+          </Link>
+          <Link to="/admin/login" className="inline-flex items-center gap-1" style={{ color: 'var(--muted)', fontWeight: 700 }}>
+            Admin Portal <ArrowRight size={13} />
+          </Link>
         </div>
       </div>
     </AuthShell>
@@ -624,7 +631,7 @@ export function ProviderLogin() {
           <input
             autoComplete="username"
             required
-            placeholder="e.g. provider@example.com"
+            placeholder="e.g. provider@ukrentserve.in"
             value={form.identifier}
             onChange={(e) => setForm({ ...form, identifier: e.target.value })}
           />
@@ -653,7 +660,7 @@ export function ProviderLogin() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '18px' }}>⏳</span>
+              <Clock size={18} />
               <strong style={{ fontSize: '14px' }}>Application Under Review</strong>
             </div>
             <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5 }}>
@@ -685,8 +692,8 @@ export function ProviderLogin() {
               {rejectionReason || 'Your provider registration was rejected by administrator.'}
             </p>
             <div style={{ marginTop: '10px' }}>
-              <Link to="/register/provider" style={{ color: '#b91c1c', fontWeight: 700, fontSize: '13px' }}>
-                Resubmit trade documents & details →
+              <Link to="/register/provider" className="inline-flex items-center gap-1" style={{ color: '#b91c1c', fontWeight: 700, fontSize: '13px' }}>
+                Resubmit trade documents & details <ArrowRight size={13} />
               </Link>
             </div>
           </div>
@@ -701,7 +708,9 @@ export function ProviderLogin() {
           Need to register your trade? <Link to="/register/provider"><b>Apply as Service Provider</b></Link>
         </p>
         <div style={{ marginTop: '16px', fontSize: '13px' }}>
-          <Link to="/login" style={{ color: 'var(--muted)' }}>← Customer Sign In</Link>
+          <Link to="/login" className="inline-flex items-center gap-1" style={{ color: 'var(--muted)' }}>
+            <ArrowLeft size={13} /> Customer Sign In
+          </Link>
         </div>
       </form>
     </AuthShell>
@@ -752,7 +761,7 @@ export function DriverLogin() {
           <input
             autoComplete="username"
             required
-            placeholder="e.g. driver@example.com"
+            placeholder="e.g. driver@ukrentserve.in"
             value={form.identifier}
             onChange={(e) => setForm({ ...form, identifier: e.target.value })}
           />
@@ -775,7 +784,9 @@ export function DriverLogin() {
           Register auto, car or goods vehicle? <Link to="/register/driver"><b>Register as Driver</b></Link>
         </p>
         <div style={{ marginTop: '16px', fontSize: '13px' }}>
-          <Link to="/login" style={{ color: 'var(--muted)' }}>← Customer Sign In</Link>
+          <Link to="/login" className="inline-flex items-center gap-1" style={{ color: 'var(--muted)' }}>
+            <ArrowLeft size={13} /> Customer Sign In
+          </Link>
         </div>
       </form>
     </AuthShell>
@@ -849,7 +860,9 @@ export function StudentLogin() {
           College student in Karnataka? <Link to="/register/student"><b>Register as Student</b></Link>
         </p>
         <div style={{ marginTop: '16px', fontSize: '13px' }}>
-          <Link to="/login" style={{ color: 'var(--muted)' }}>← Customer Sign In</Link>
+          <Link to="/login" className="inline-flex items-center gap-1" style={{ color: 'var(--muted)' }}>
+            <ArrowLeft size={13} /> Customer Sign In
+          </Link>
         </div>
       </form>
     </AuthShell>
@@ -914,14 +927,16 @@ export function AdminLogin() {
           />
         </label>
         {error && <div className="notice error" role="alert">{error}</div>}
-        <button className="btn btn-full" disabled={busy} style={{ background: '#1c191a', borderColor: '#1c191a' }}>
+        <button className="btn btn-full" disabled={busy} style={{ background: '#111827', borderColor: '#111827' }}>
           {busy ? 'Authenticating admin…' : 'Access Administrator Console'}
         </button>
         <p className="form-note" style={{ color: 'var(--muted)', fontSize: '12px' }}>
           Security notice: All administrative access attempts are recorded in system audit logs with timestamp and IP address.
         </p>
         <div style={{ marginTop: '16px', fontSize: '13px' }}>
-          <Link to="/login" style={{ color: 'var(--muted)' }}>← Customer Sign In</Link>
+          <Link to="/login" className="inline-flex items-center gap-1" style={{ color: 'var(--muted)' }}>
+            <ArrowLeft size={13} /> Customer Sign In
+          </Link>
         </div>
       </form>
     </AuthShell>
@@ -941,8 +956,8 @@ export function ForgotPassword() {
   const [busy, setBusy] = useState(false);
   const nav = useNavigate();
 
-  // 1. Phone.Email OTP Verification Handler
-  async function handleOtpVerified({ verificationToken, phoneNumber }) {
+  // 1. Mobile OTP Verification Handler
+  async function handleOtpVerified({ verificationToken, phoneNumber, phone }) {
     if (!verificationToken) return;
     setBusy(true);
     setError('');
@@ -954,7 +969,7 @@ export function ForgotPassword() {
       });
       if (data?.resetToken) {
         setResetToken(data.resetToken);
-        setVerifiedPhone(phoneNumber || '');
+        setVerifiedPhone(phoneNumber || phone || '');
         setStep('reset');
         setMessage('Mobile number verified. Please set your new secure password.');
       } else {
@@ -1037,7 +1052,7 @@ export function ForgotPassword() {
             ? 'Enter and confirm your new secure password.'
             : step === 'success'
             ? 'Your account password has been updated.'
-            : 'Verify your registered mobile number using Phone.Email OTP to securely set a new password.'}
+            : 'Verify your registered mobile number with OTP to securely set a new password.'}
         </p>
 
         {/* Method Switcher when in initial step */}
@@ -1101,13 +1116,13 @@ export function ForgotPassword() {
         {method === 'otp' && step === 'verify' && (
           <div className="otp-reset-block">
             <p style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '14px' }}>
-              Click below to verify your registered mobile number via Phone.Email. Once verified, you will be authorized to choose a new password.
+              Verify your registered mobile number via SMS OTP. Once verified, you will be authorized to choose a new password.
             </p>
-            <PhoneEmailButton
+            <PhoneOtpVerification
               purpose="password-reset"
-              onSuccess={handleOtpVerified}
+              onVerified={handleOtpVerified}
               onError={setError}
-              buttonLabel="Verify Mobile for Password Reset"
+              buttonLabel="Send OTP"
             />
             {busy && <p className="muted tiny" style={{ marginTop: '8px' }}>Validating reset authorization…</p>}
           </div>
@@ -1166,7 +1181,7 @@ export function ForgotPassword() {
             >
               <Check size={22} strokeWidth={2.5} />
             </div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '18px' }}>Password Successfully Updated</h3>
+            <h2 style={{ margin: '0 0 8px', fontSize: '18px' }}>Password Successfully Updated</h2>
             <p style={{ color: 'var(--muted)', fontSize: '14px', marginBottom: '20px' }}>
               You can now sign in using your new password. All prior sessions have been securely terminated.
             </p>
@@ -1185,7 +1200,7 @@ export function ForgotPassword() {
               <input
                 type="email"
                 required
-                placeholder="e.g. user@example.com"
+                placeholder="e.g. name@ukrentserve.in"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -1197,8 +1212,12 @@ export function ForgotPassword() {
         )}
 
         <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-          <Link to="/login" style={{ color: 'var(--muted)' }}>← Customer Sign In</Link>
-          <Link to="/provider/login" style={{ color: 'var(--red)', fontWeight: 600 }}>Provider Sign In →</Link>
+          <Link to="/login" className="inline-flex items-center gap-1" style={{ color: 'var(--muted)' }}>
+            <ArrowLeft size={13} /> Customer Sign In
+          </Link>
+          <Link to="/provider/login" className="inline-flex items-center gap-1" style={{ color: 'var(--red)', fontWeight: 600 }}>
+            Provider Sign In <ArrowRight size={13} />
+          </Link>
         </div>
       </div>
     </section>

@@ -94,14 +94,20 @@ export const DriverMyProfileScreen: React.FC<DriverMyProfileScreenProps> = ({
     };
   }, []);
 
+  const [avatarError, setAvatarError] = useState(false);
+
   const handleToggleOnline = async (val: boolean) => {
     setOnlineUpdating(true);
     setIsOnline(val);
     try {
       await authApi.updateMe({ isOnline: val });
-    } catch {
-      // Revert if error
+    } catch (err: any) {
+      // Revert if error and inform user
       setIsOnline(!val);
+      Alert.alert(
+        t('Update Failed', 'ನವೀಕರಣ ವಿಫಲವಾಗಿದೆ'),
+        err?.message || t('Could not update availability status.', 'ಲಭ್ಯತೆ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.')
+      );
     } finally {
       setOnlineUpdating(false);
     }
@@ -198,8 +204,13 @@ export const DriverMyProfileScreen: React.FC<DriverMyProfileScreenProps> = ({
             <View style={[styles.card, SHADOWS.card]}>
               <View style={styles.avatarRow}>
                 <View style={styles.avatarBox}>
-                  {user?.profileImage?.url ? (
-                    <Image source={{ uri: user.profileImage.url }} style={styles.avatarImg} />
+                  {user?.profileImage?.url && !avatarError ? (
+                    <Image
+                      source={{ uri: user.profileImage.url }}
+                      style={styles.avatarImg}
+                      resizeMode="cover"
+                      onError={() => setAvatarError(true)}
+                    />
                   ) : (
                     <User size={36} color={COLORS.brand} />
                   )}
@@ -289,12 +300,12 @@ export const DriverMyProfileScreen: React.FC<DriverMyProfileScreenProps> = ({
 
               <View style={styles.credRow}>
                 <View style={styles.credIconBox}>
-                  <Award size={20} color={COLORS.ok} />
+                  <Award size={20} color={COLORS.okText} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.credLabel}>Driving Licence (DL)</Text>
                   <Text style={styles.credValue}>
-                    {myApp?.drivingLicenceNumber || user?.phone ? `DL-${user?.phone}` : 'Verification Pending'}
+                    {myApp?.drivingLicenceNumber || (user?.phone ? `DL-${user.phone}` : 'Verification Pending')}
                   </Text>
                 </View>
               </View>
@@ -318,7 +329,7 @@ export const DriverMyProfileScreen: React.FC<DriverMyProfileScreenProps> = ({
                 <View style={{ flex: 1 }}>
                   <Text style={styles.credLabel}>Emergency Helpline</Text>
                   <Text style={styles.credValue}>
-                    112 (National Emergency) · +91 98450 12345 (NUK Helpdesk)
+                    112 (National Emergency) · In-App Support Desk
                   </Text>
                 </View>
               </View>
@@ -336,7 +347,7 @@ export const DriverMyProfileScreen: React.FC<DriverMyProfileScreenProps> = ({
                 activeOpacity={0.7}
               >
                 <View style={styles.docLeft}>
-                  <ShieldCheck size={20} color={COLORS.ok} style={{ marginRight: 10 }} />
+                  <ShieldCheck size={20} color={COLORS.okText} style={{ marginRight: 10 }} />
                   <View>
                     <Text style={styles.docTitle}>Driving Licence (DL)</Text>
                     <Text style={styles.docSub}>Official Commercial Licence</Text>
@@ -391,7 +402,7 @@ export const DriverMyProfileScreen: React.FC<DriverMyProfileScreenProps> = ({
           value={editPhone}
           onChangeText={setEditPhone}
           keyboardType="phone-pad"
-          placeholder="9845012345"
+          placeholder="10-digit mobile number"
         />
         <Input
           label={t('City / Town', 'ನಗರ')}

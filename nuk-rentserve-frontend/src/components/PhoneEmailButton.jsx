@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import { api } from '../services/api';
 
 /**
@@ -142,7 +143,7 @@ export default function PhoneEmailButton({
               fontWeight: 'bold'
             }}
           >
-            ✓
+            <Check size={15} strokeWidth={2.5} />
           </span>
           <div>
             <div style={{ fontWeight: 700, fontSize: '14px', color: '#166534' }}>
@@ -193,7 +194,7 @@ export default function PhoneEmailButton({
           }}
         >
           Mobile Verification (Phone.Email OTP){' '}
-          <span style={{ color: 'var(--red, #c51d37)' }}>*</span>
+          <span style={{ color: 'var(--red, #C8102E)' }}>*</span>
         </label>
 
         <div
@@ -227,7 +228,7 @@ export default function PhoneEmailButton({
                   width: '16px',
                   height: '16px',
                   border: '2px solid #ccc',
-                  borderTopColor: 'var(--red, #c51d37)',
+                  borderTopColor: 'var(--red, #C8102E)',
                   borderRadius: '50%',
                   animation: 'spin 0.8s linear infinite'
                 }}

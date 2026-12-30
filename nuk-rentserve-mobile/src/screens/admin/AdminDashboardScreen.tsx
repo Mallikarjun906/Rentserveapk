@@ -11,6 +11,7 @@ import {
   Alert,
   ActivityIndicator,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {
   FileText,
@@ -39,6 +40,7 @@ import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
 import { Header } from '../../components/common/Header';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { adminApi, AdminStats, ApplicationRecord, AuditLogItem } from '../../api/adminApi';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -106,6 +108,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
   const [applications, setApplications] = useState<ApplicationRecord[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
+  const [loadError, setLoadError] = useState('');
 
   // Rejection modal state
   const [selectedApp, setSelectedApp] = useState<ApplicationRecord | null>(null);
@@ -200,6 +203,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
   const loadData = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const [s, apps, u, logs] = await Promise.all([
         adminApi.getStats(),
@@ -212,7 +216,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
       if (Array.isArray(u)) setUsers(u);
       if (Array.isArray(logs)) setAuditLogs(logs);
     } catch (err: any) {
-      console.warn('Failed loading admin data:', err.message);
+      setLoadError(err?.message || 'Failed to load admin desk data. Please check your connection.');
     } finally {
       setLoading(false);
     }
@@ -517,7 +521,8 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
         </ScrollView>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {loadError ? <ErrorBanner message={loadError} onRetry={loadData} loading={loading} /> : null}
         {loading ? <ActivityIndicator size="large" color={COLORS.brand} style={{ marginVertical: 30 }} /> : null}
 
         {/* 1. OVERVIEW SECTION - 14 GENUINE DATA-DRIVEN KPIS */}
@@ -548,9 +553,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               <View style={[styles.metricCard, SHADOWS.card]}>
                 <View style={styles.metricHeaderRow}>
                   <Text style={styles.metricLabel}>Providers</Text>
-                  <Wrench size={14} color={COLORS.ok} />
+                  <Wrench size={14} color={COLORS.okText} />
                 </View>
-                <Text style={[styles.metricVal, { color: COLORS.ok }]}>
+                <Text style={[styles.metricVal, { color: COLORS.okText }]}>
                   {stats.approvedProviders ?? stats.registeredProviders ?? 0}
                 </Text>
               </View>
@@ -559,9 +564,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               <View style={[styles.metricCard, SHADOWS.card]}>
                 <View style={styles.metricHeaderRow}>
                   <Text style={styles.metricLabel}>Drivers</Text>
-                  <Car size={14} color={COLORS.ok} />
+                  <Car size={14} color={COLORS.okText} />
                 </View>
-                <Text style={[styles.metricVal, { color: COLORS.ok }]}>
+                <Text style={[styles.metricVal, { color: COLORS.okText }]}>
                   {stats.approvedDrivers ?? stats.registeredDrivers ?? 0}
                 </Text>
               </View>
@@ -617,27 +622,27 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               <View style={[styles.metricCard, SHADOWS.card]}>
                 <View style={styles.metricHeaderRow}>
                   <Text style={styles.metricLabel}>Pending Bookings</Text>
-                  <Clock size={14} color={COLORS.sun} />
+                  <Clock size={14} color={COLORS.sunText} />
                 </View>
-                <Text style={[styles.metricVal, { color: COLORS.sun }]}>{stats.pendingBookings ?? 0}</Text>
+                <Text style={[styles.metricVal, { color: COLORS.sunText }]}>{stats.pendingBookings ?? 0}</Text>
               </View>
 
               {/* 11. Completed Commission-Free Bookings */}
               <View style={[styles.metricCard, SHADOWS.card]}>
                 <View style={styles.metricHeaderRow}>
                   <Text style={styles.metricLabel}>Completed Jobs</Text>
-                  <CheckCircle2 size={14} color={COLORS.ok} />
+                  <CheckCircle2 size={14} color={COLORS.okText} />
                 </View>
-                <Text style={[styles.metricVal, { color: COLORS.ok }]}>{stats.completedBookings ?? 0}</Text>
+                <Text style={[styles.metricVal, { color: COLORS.okText }]}>{stats.completedBookings ?? 0}</Text>
               </View>
 
               {/* 12. Verification Queue */}
               <View style={[styles.metricCard, SHADOWS.card]}>
                 <View style={styles.metricHeaderRow}>
                   <Text style={styles.metricLabel}>Pending Queue</Text>
-                  <AlertTriangle size={14} color={COLORS.sun} />
+                  <AlertTriangle size={14} color={COLORS.sunText} />
                 </View>
-                <Text style={[styles.metricVal, { color: COLORS.sun }]}>
+                <Text style={[styles.metricVal, { color: COLORS.sunText }]}>
                   {stats.pendingProviders + stats.pendingDrivers + stats.pendingStudents}
                 </Text>
               </View>
@@ -779,12 +784,13 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                 <View style={styles.actionsRow}>
                   <TouchableOpacity
                     style={[styles.actionBtn, u.approvalStatus === 'suspended' ? styles.approveBtn : styles.rejectBtn]}
+                    activeOpacity={0.8}
                     onPress={() => {
                       setSelectedUser(u);
                       setSuspendReason(u.approvalStatus === 'suspended' ? '' : 'Violated terms');
                     }}
                   >
-                    <Text style={styles.actionBtnText}>
+                    <Text style={u.approvalStatus === 'suspended' ? styles.actionBtnText : styles.rejectBtnText}>
                       {u.approvalStatus === 'suspended' ? 'Unsuspend' : 'Suspend Account'}
                     </Text>
                   </TouchableOpacity>
@@ -814,7 +820,10 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
         {/* Rejection Reason Modal */}
         {selectedApp && (
-          <View style={styles.modalOverlay}>
+          <KeyboardAvoidingView
+            style={styles.modalOverlay}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          >
             <View style={styles.modalCard}>
               <Text style={styles.modalTitle}>Reject Application</Text>
               <Text style={styles.modalSub}>
@@ -827,18 +836,22 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                 onChangeText={setRejectionReason}
                 multiline
                 numberOfLines={3}
+                textAlignVertical="top"
               />
               <View style={styles.modalActions}>
                 <Button title="Cancel" variant="outline" onPress={() => setSelectedApp(null)} style={{ flex: 1 }} />
                 <Button title="Confirm Rejection" variant="primary" onPress={handleRejectConfirm} loading={actionLoading} style={{ flex: 1 }} />
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         )}
 
         {/* Suspend User Modal */}
         {selectedUser && (
-          <View style={styles.modalOverlay}>
+          <KeyboardAvoidingView
+            style={styles.modalOverlay}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          >
             <View style={styles.modalCard}>
               <Text style={styles.modalTitle}>
                 {selectedUser.approvalStatus === 'suspended' ? 'Reactivate User' : 'Suspend User Account'}
@@ -851,6 +864,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   value={suspendReason}
                   onChangeText={setSuspendReason}
                   multiline
+                  textAlignVertical="top"
                 />
               )}
               <View style={styles.modalActions}>
@@ -864,7 +878,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                 />
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         )}
       </ScrollView>
 
@@ -1064,10 +1078,10 @@ const styles = StyleSheet.create({
   rejectionText: { fontSize: 12, color: COLORS.bad, marginTop: 2 },
   actionsRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
   actionBtn: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.md, alignItems: 'center' },
-  approveBtn: { backgroundColor: COLORS.ok },
-  rejectBtn: { backgroundColor: '#FEE2E2', borderWidth: 1, borderColor: '#EF4444' },
+  approveBtn: { backgroundColor: COLORS.okText },
+  rejectBtn: { backgroundColor: COLORS.badTint, borderWidth: 1, borderColor: COLORS.bad },
   actionBtnText: { color: COLORS.white, fontWeight: '800', fontSize: 13 },
-  rejectBtnText: { color: '#DC2626', fontWeight: '800', fontSize: 13 },
+  rejectBtnText: { color: COLORS.badDeep, fontWeight: '800', fontSize: 13 },
   auditCard: {
     backgroundColor: COLORS.white,
     borderRadius: RADIUS.lg,

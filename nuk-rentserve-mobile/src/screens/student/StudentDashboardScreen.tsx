@@ -30,6 +30,7 @@ import { COLORS, RADIUS, SHADOWS } from '../../constants/theme';
 import { Header } from '../../components/common/Header';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 import { useLocalization } from '../../context/LocalizationContext';
 import { useAuth } from '../../context/AuthContext';
 import { DocumentViewerModal, DocumentItem } from '../../components/common/DocumentViewerModal';
@@ -99,29 +100,36 @@ export const StudentDashboardScreen: React.FC<StudentDashboardScreenProps> = ({
       });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch (err: any) {
+      if (err?.message && !String(err.message).toLowerCase().includes('cancel')) {
+        Alert.alert('Share Failed', 'Could not open share sheet right now.');
+      }
+    }
   };
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [loadingProperties, setLoadingProperties] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    let active = true;
+  const loadStudentProperties = () => {
+    setLoadingProperties(true);
+    setLoadError('');
     rentalApi
       .getMyProperties()
       .then((res) => {
-        if (!active) return;
         setProperties(Array.isArray(res) ? res : []);
       })
-      .catch(() => {
-        if (active) setProperties([]);
+      .catch((err: any) => {
+        setProperties([]);
+        setLoadError(err?.message || 'Could not load your student partner listings.');
       })
       .finally(() => {
-        if (active) setLoadingProperties(false);
+        setLoadingProperties(false);
       });
-    return () => {
-      active = false;
-    };
+  };
+
+  useEffect(() => {
+    loadStudentProperties();
   }, []);
 
   const expectedCommission = properties.reduce(
@@ -300,12 +308,16 @@ export const StudentDashboardScreen: React.FC<StudentDashboardScreenProps> = ({
 
           <View style={[styles.statCard, SHADOWS.card]}>
             <Text style={styles.statLabel}>
-              {t('receivedCommission', 'ಪಡೆದ ಕಮಿಷನ್')}
+              {t('activeListings', 'ಸಕ್ರಿಯ ಪಟ್ಟಿಗಳು')}
             </Text>
-            <Text style={styles.statAmountReceived}>₹0</Text>
+            <Text style={styles.statAmountReceived}>{properties.length}</Text>
             <Text style={styles.statSub}>Directly collected offline</Text>
           </View>
         </View>
+
+        {loadError ? (
+          <ErrorBanner message={loadError} onRetry={loadStudentProperties} loading={loadingProperties} />
+        ) : null}
 
         {/* Referral Link Card */}
         <View style={[styles.card, SHADOWS.card]}>
@@ -328,16 +340,16 @@ export const StudentDashboardScreen: React.FC<StudentDashboardScreenProps> = ({
 
           <View style={styles.referralStats}>
             <View style={styles.refStat}>
-              <Text style={styles.refStatNum}>0</Text>
-              <Text style={styles.refStatLabel}>Clicks</Text>
+              <Text style={styles.refStatNum}>{properties.length}</Text>
+              <Text style={styles.refStatLabel}>Listings</Text>
             </View>
             <View style={styles.refStat}>
-              <Text style={styles.refStatNum}>0</Text>
-              <Text style={styles.refStatLabel}>Sign-ups</Text>
+              <Text style={styles.refStatNum}>100%</Text>
+              <Text style={styles.refStatLabel}>Student Payout</Text>
             </View>
             <View style={styles.refStat}>
-              <Text style={styles.refStatNum}>0</Text>
-              <Text style={styles.refStatLabel}>Enquiries</Text>
+              <Text style={styles.refStatNum}>0%</Text>
+              <Text style={styles.refStatLabel}>Platform Fee</Text>
             </View>
           </View>
         </View>
@@ -558,7 +570,7 @@ const styles = StyleSheet.create({
   policyValue: {
     fontSize: 15,
     fontWeight: '900',
-    color: COLORS.ok,
+    color: COLORS.okText,
     marginTop: 2,
   },
   policyValueZero: {
@@ -588,13 +600,13 @@ const styles = StyleSheet.create({
   statAmountExpected: {
     fontSize: 22,
     fontWeight: '900',
-    color: COLORS.sun,
+    color: COLORS.sunText,
     marginVertical: 4,
   },
   statAmountReceived: {
     fontSize: 22,
     fontWeight: '900',
-    color: COLORS.ok,
+    color: COLORS.okText,
     marginVertical: 4,
   },
   statSub: {

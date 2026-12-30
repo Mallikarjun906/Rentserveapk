@@ -165,7 +165,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
 
     try {
       const response = await authApi.verifyOtp(cleanPhone, otpCode.trim(), 'provider-registration');
-      if (response.success && response.verificationToken) {
+      if ((response.verified || response.success) && response.verificationToken) {
         setPhoneVerified(true);
         setVerificationToken(response.verificationToken);
         setOtpSent(false);
@@ -361,7 +361,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
       />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboard}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -389,39 +389,35 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
             <Input
               label={t('Full Name / Agency Name', 'ಪೂರ್ಣ ಹೆಸರು')}
               placeholder="e.g. Ramesh Badiger"
+              returnKeyType="next"
               value={fullName}
               onChangeText={setFullName}
             />
 
             {/* MANDATORY PHONE OTP VERIFICATION */}
             <View style={styles.phoneSection}>
-              <View style={styles.phoneInputRow}>
-                <View style={styles.countryCodeBox}>
-                  <Text style={styles.countryCodeText}>🇮🇳 +91</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Input
-                    label={t('Mobile Number (Mandatory OTP Verification)', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (OTP ಕಡ್ಡಾಯ)')}
-                    placeholder="10-digit mobile"
-                    value={phone}
-                    onChangeText={(val) => {
-                      setPhone(val);
-                      if (phoneVerified) handleResetPhone();
-                    }}
-                    keyboardType="phone-pad"
-                    maxLength={10}
-                    editable={!phoneVerified}
-                  />
-                </View>
-              </View>
+              <Input
+                label={t('Mobile Number (Mandatory OTP Verification)', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (OTP ಕಡ್ಡಾಯ)')}
+                placeholder="10-digit mobile number"
+                prefix="+91"
+                value={phone}
+                onChangeText={(val) => {
+                  setPhone(val);
+                  if (phoneVerified) handleResetPhone();
+                }}
+                keyboardType="phone-pad"
+                returnKeyType="done"
+                maxLength={10}
+                editable={!phoneVerified}
+              />
 
               {phoneVerified ? (
                 <View style={styles.verifiedBadge}>
-                  <CheckCircle2 size={18} color="#059669" style={{ marginRight: 6 }} />
+                  <CheckCircle2 size={18} color={COLORS.okText} style={{ marginRight: 6 }} />
                   <Text style={styles.verifiedText}>
                     {t('Mobile Number Verified: +91 ', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ದೃಢೀಕರಿಸಲಾಗಿದೆ: +91 ')}{phone}
                   </Text>
-                  <TouchableOpacity onPress={handleResetPhone} style={styles.changeBtn}>
+                  <TouchableOpacity onPress={handleResetPhone} style={styles.changeBtn} activeOpacity={0.8}>
                     <Text style={styles.changeBtnText}>{t('Change', 'ಬದಲಾಯಿಸಿ')}</Text>
                   </TouchableOpacity>
                 </View>
@@ -433,7 +429,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
                   size="md"
                   fullWidth
                   loading={otpLoading}
-                  icon={<Smartphone size={16} color={COLORS.brand} style={{ marginRight: 6 }} />}
+                  icon={<Smartphone size={16} color={COLORS.brand} />}
                   style={{ marginTop: 8 }}
                 />
               ) : (
@@ -442,7 +438,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
                     <Text style={styles.otpSentLabel}>
                       {t('OTP code sent to +91 ', '+91 ಗೆ OTP ಕಳುಹಿಸಲಾಗಿದೆ ')}{phone}
                     </Text>
-                    <TouchableOpacity onPress={handleResetPhone}>
+                    <TouchableOpacity onPress={handleResetPhone} activeOpacity={0.8}>
                       <Text style={styles.changeBtnText}>{t('Change Number', 'ಸಂಖ್ಯೆ ಬದಲಾಯಿಸಿ')}</Text>
                     </TouchableOpacity>
                   </View>
@@ -453,6 +449,8 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
                     value={otpCode}
                     onChangeText={setOtpCode}
                     keyboardType="number-pad"
+                    returnKeyType="done"
+                    onSubmitEditing={handleVerifyOtp}
                     maxLength={6}
                     style={{ letterSpacing: 8, textAlign: 'center', fontSize: 18, fontWeight: '800' }}
                   />
@@ -463,7 +461,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
                         {t('Resend OTP in ', 'ಮರುಕಳುಹಿಸಿ ')}{resendTimer}s
                       </Text>
                     ) : (
-                      <TouchableOpacity onPress={handleSendOtp} disabled={otpLoading}>
+                      <TouchableOpacity onPress={handleSendOtp} disabled={otpLoading} activeOpacity={0.8}>
                         <Text style={styles.resendActionText}>
                           {t('Resend OTP', 'ಮತ್ತೆ OTP ಕಳುಹಿಸಿ')}
                         </Text>
@@ -478,7 +476,7 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
                     size="md"
                     fullWidth
                     loading={otpLoading}
-                    icon={<CheckCircle2 size={16} color={COLORS.white} style={{ marginRight: 6 }} />}
+                    icon={<CheckCircle2 size={16} color={COLORS.white} />}
                   />
                 </View>
               )}
@@ -486,10 +484,11 @@ export const ProviderRegisterScreen: React.FC<ProviderRegisterScreenProps> = ({
 
             <Input
               label={t('Email Address', 'ಇಮೇಲ್ ವಿಳಾಸ')}
-              placeholder="provider@example.com"
+              placeholder="name@ukrentserve.in"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
+              returnKeyType="next"
               autoCapitalize="none"
             />
 

@@ -59,7 +59,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
         onBack={onBack}
       />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboard}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -78,7 +78,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             {sent ? (
               <View style={[styles.successCard, SHADOWS.card]}>
                 <View style={styles.iconCircle}>
-                  <CheckCircle2 size={36} color={COLORS.ok} />
+                  <CheckCircle2 size={36} color={COLORS.okText} />
                 </View>
                 <Text style={styles.successTitle}>
                   {t('Recovery Email Sent', 'ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಿದೆ')}
@@ -102,8 +102,10 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
               <View style={[styles.card, SHADOWS.card]}>
                 <Input
                   label={t('Registered Email', 'ನೋಂದಾಯಿತ ಇಮೇಲ್')}
-                  placeholder="name@example.com"
+                  placeholder="name@ukrentserve.in"
                   keyboardType="email-address"
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmit}
                   autoCapitalize="none"
                   value={email}
                   onChangeText={setEmail}
@@ -117,7 +119,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                   size="lg"
                   fullWidth
                   loading={loading}
-                  icon={<Mail size={18} color={COLORS.white} style={{ marginRight: 8 }} />}
+                  icon={<Mail size={18} color={COLORS.white} />}
                 />
               </View>
             )}

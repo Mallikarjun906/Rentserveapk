@@ -10,7 +10,9 @@ import {
   RefreshControl,
   ActivityIndicator,
   Alert,
+  Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
   Bell,
@@ -36,6 +38,7 @@ import {
 } from '../../api/notificationApi';
 import { getSocket } from '../../services/socketService';
 import { Modal } from '../../components/common/Modal';
+import { ErrorBanner } from '../../components/common/ErrorBanner';
 
 interface NotificationsScreenProps {
   onBack: () => void;
@@ -48,26 +51,32 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
 }) => {
   const { t, language } = useLocalization();
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [fetchError, setFetchError] = useState<string>('');
   const [prefModalOpen, setPrefModalOpen] = useState<boolean>(false);
 
   const fetchNotifications = useCallback(async () => {
+    setFetchError('');
     try {
       const res = await notificationApi.getNotifications(selectedCategory);
       setNotifications(res.items);
       setUnreadCount(res.unreadCount);
-    } catch {
-      // Keep existing state on error
+    } catch (err: any) {
+      setFetchError(
+        err?.message ||
+          (language === 'kn' ? 'ಅಧಿಸೂಚನೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Could not load notifications.')
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [selectedCategory]);
+  }, [selectedCategory, language]);
 
   useEffect(() => {
     fetchNotifications();
@@ -96,7 +105,9 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
         prev.map((n) => (n._id === item._id ? { ...n, isRead: true } : n))
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
-    } catch {}
+    } catch {
+      Alert.alert(t('Error', 'ದೋಷ'), t('Failed to mark notification as read', 'ಓದಿದಂತೆ ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ'));
+    }
   };
 
   const handleMarkAllRead = async () => {
@@ -113,7 +124,9 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
     try {
       await notificationApi.deleteNotification(id);
       setNotifications((prev) => prev.filter((n) => n._id !== id));
-    } catch {}
+    } catch {
+      Alert.alert(t('Error', 'ದೋಷ'), t('Failed to delete notification', 'ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ'));
+    }
   };
 
   const handleItemPress = (item: NotificationItem) => {
@@ -171,10 +184,11 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
   return (
     <View style={styles.container}>
       {/* Top Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + (Platform.OS === 'android' ? 8 : 6) }]}>
         <TouchableOpacity
           onPress={onBack}
           style={styles.backBtn}
+          activeOpacity={0.8}
           accessibilityLabel="Back"
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
@@ -197,6 +211,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
             <TouchableOpacity
               onPress={handleMarkAllRead}
               style={styles.iconActionBtn}
+              activeOpacity={0.8}
               accessibilityLabel="Mark all as read"
             >
               <CheckCheck size={20} color={COLORS.brand} />
@@ -204,6 +219,12 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
           )}
         </View>
       </View>
+
+      {fetchError ? (
+        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+          <ErrorBanner message={fetchError} onRetry={fetchNotifications} loading={loading} />
+        </View>
+      ) : null}
 
       {/* Category Filter Chips */}
       <View style={styles.categoryScrollWrap}>
@@ -219,6 +240,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
               <TouchableOpacity
                 onPress={() => setSelectedCategory(item.key)}
                 style={[styles.categoryChip, active && styles.categoryChipActive]}
+                activeOpacity={0.8}
               >
                 <Text style={[styles.categoryChipText, active && styles.categoryChipTextActive]}>
                   {item.label}
@@ -322,7 +344,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 14,
     paddingBottom: 12,
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
@@ -419,7 +440,7 @@ const styles = StyleSheet.create({
   },
   cardUnread: {
     borderColor: COLORS.brand,
-    backgroundColor: '#FAFDFB',
+    backgroundColor: COLORS.brandTint,
   },
   cardHeaderRow: {
     flexDirection: 'row',

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Check } from 'lucide-react';
 import { api } from '../services/api';
 
 /**
@@ -143,7 +144,7 @@ export default function PhoneOtpVerification({
               fontSize: '14px'
             }}
           >
-            ✓
+            <Check size={14} strokeWidth={2.5} />
           </span>
           <div>
             <div style={{ fontWeight: 700, fontSize: '13px', color: '#166534' }}>
@@ -177,7 +178,7 @@ export default function PhoneOtpVerification({
   return (
     <div className="phone-otp-component" style={{ marginBottom: '16px' }}>
       <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px' }}>
-        Mobile Number (Indian +91) <span style={{ color: 'var(--red, #c51d37)' }}>*</span>
+        Mobile Number (Indian +91) <span style={{ color: 'var(--red, #C8102E)' }}>*</span>
       </label>
 
       {/* Phone Input Row */}
@@ -291,7 +292,7 @@ export default function PhoneOtpVerification({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: 'var(--red, #c51d37)',
+                  color: 'var(--red, #C8102E)',
                   fontWeight: 700,
                   cursor: 'pointer',
                   padding: 0,

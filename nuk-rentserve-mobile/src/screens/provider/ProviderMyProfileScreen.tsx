@@ -105,12 +105,18 @@ export const ProviderMyProfileScreen: React.FC<ProviderMyProfileScreenProps> = (
     };
   }, []);
 
+  const [avatarError, setAvatarError] = useState(false);
+
   const handleToggleAvailability = async (val: boolean) => {
     setIsAvailable(val);
     try {
       await providerApi.updateMyProfile({ availability: val });
-    } catch {
-      // Handled silently
+    } catch (err: any) {
+      setIsAvailable(!val);
+      Alert.alert(
+        t('Update Failed', 'ನವೀಕರಣ ವಿಫಲವಾಗಿದೆ'),
+        err?.message || t('Could not update availability status.', 'ಲಭ್ಯತೆ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.')
+      );
     }
   };
 
@@ -205,8 +211,13 @@ export const ProviderMyProfileScreen: React.FC<ProviderMyProfileScreenProps> = (
             <View style={[styles.card, SHADOWS.card]}>
               <View style={styles.avatarRow}>
                 <View style={styles.avatarBox}>
-                  {user?.profileImage?.url ? (
-                    <Image source={{ uri: user.profileImage.url }} style={styles.avatarImg} />
+                  {user?.profileImage?.url && !avatarError ? (
+                    <Image
+                      source={{ uri: user.profileImage.url }}
+                      style={styles.avatarImg}
+                      resizeMode="cover"
+                      onError={() => setAvatarError(true)}
+                    />
                   ) : (
                     <User size={36} color={COLORS.brand} />
                   )}
@@ -289,7 +300,7 @@ export const ProviderMyProfileScreen: React.FC<ProviderMyProfileScreenProps> = (
                 <View style={styles.tradeChip}>
                   <Clock size={14} color={COLORS.info} style={{ marginRight: 6 }} />
                   <Text style={styles.tradeChipText}>
-                    {myApp?.experience || '3+ years experience'}
+                    {myApp?.experience || 'Verified Trade'}
                   </Text>
                 </View>
               </View>
@@ -311,7 +322,7 @@ export const ProviderMyProfileScreen: React.FC<ProviderMyProfileScreenProps> = (
                 activeOpacity={0.7}
               >
                 <View style={styles.docLeft}>
-                  <ShieldCheck size={20} color={COLORS.ok} style={{ marginRight: 10 }} />
+                  <ShieldCheck size={20} color={COLORS.okText} style={{ marginRight: 10 }} />
                   <View>
                     <Text style={styles.docTitle}>Government ID / Aadhaar</Text>
                     <Text style={styles.docSub}>Masked private document</Text>
@@ -407,7 +418,7 @@ export const ProviderMyProfileScreen: React.FC<ProviderMyProfileScreenProps> = (
           value={editPhone}
           onChangeText={setEditPhone}
           keyboardType="phone-pad"
-          placeholder="9845012345"
+          placeholder="10-digit mobile number"
         />
         <Input
           label={t('City / Town', 'ನಗರ')}

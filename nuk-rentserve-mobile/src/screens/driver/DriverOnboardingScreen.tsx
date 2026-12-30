@@ -8,6 +8,8 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {
   Clock,
@@ -135,7 +137,10 @@ export const DriverOnboardingScreen: React.FC<DriverOnboardingScreenProps> = ({
   }
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <Header
         title={t('Driver Registration', 'ಚಾಲಕರ ನೋಂದಣಿ')}
         subtitle={`Step ${step + 1} of 5: ${stepsList[step]}`}
@@ -155,7 +160,7 @@ export const DriverOnboardingScreen: React.FC<DriverOnboardingScreenProps> = ({
         ))}
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {/* Step 0: Personal Info */}
         {step === 0 && (
           <View style={[styles.card, SHADOWS.card]}>
@@ -281,7 +286,7 @@ export const DriverOnboardingScreen: React.FC<DriverOnboardingScreenProps> = ({
 
         {/* Next / Submit Button */}
         <Button
-          title={step === 4 ? 'Submit Application' : 'Save & Continue →'}
+          title={step === 4 ? 'Submit Application' : 'Save & Continue'}
           onPress={handleNext}
           variant="primary"
           size="lg"
@@ -293,7 +298,7 @@ export const DriverOnboardingScreen: React.FC<DriverOnboardingScreenProps> = ({
 
         <View style={{ height: 20 }} />
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

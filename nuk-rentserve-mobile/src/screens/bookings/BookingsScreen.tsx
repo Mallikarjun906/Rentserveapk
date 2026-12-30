@@ -89,6 +89,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
             key={item}
             style={[styles.tabBtn, tab === item && styles.tabBtnActive]}
             onPress={() => setTab(item)}
+            activeOpacity={0.8}
           >
             <Text style={[styles.tabText, tab === item && styles.tabTextActive]}>
               {item}
@@ -103,7 +104,7 @@ export const BookingsScreen: React.FC<BookingsScreenProps> = ({
         {phase !== 'idle' && (
           <View style={[styles.activeCard, SHADOWS.card]}>
             <View style={styles.activeHeader}>
-              <Badge tone="crimson" label="● LIVE ONGOING" />
+              <Badge tone="crimson" dot label="LIVE ONGOING" />
               <Text style={styles.activeFare}>
                 {activeBooking?.fare ? formatINR(activeBooking.fare) : '₹30'}
               </Text>
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
   },
   itemMeta: {
     fontSize: 11,
-    color: COLORS.ok,
+    color: COLORS.okText,
     fontWeight: '600',
   },
 });

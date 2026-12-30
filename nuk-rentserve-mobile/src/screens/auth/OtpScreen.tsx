@@ -7,8 +7,13 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
+  Keyboard,
 } from 'react-native';
-import { COLORS, RADIUS } from '../../constants/theme';
+import { ArrowLeft } from 'lucide-react-native';
+import { COLORS, RADIUS, SPACING } from '../../constants/theme';
 import { Logo } from '../../components/common/Logo';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
@@ -18,12 +23,14 @@ import { useLocalization } from '../../context/LocalizationContext';
 
 interface OtpScreenProps {
   phone: string;
-  onSuccess: () => void;
+  purpose?: string;
+  onSuccess: (verificationToken?: string) => void;
   onBack: () => void;
 }
 
 export const OtpScreen: React.FC<OtpScreenProps> = ({
   phone,
+  purpose = 'customer-registration',
   onSuccess,
   onBack,
 }) => {
@@ -41,6 +48,7 @@ export const OtpScreen: React.FC<OtpScreenProps> = ({
   }, [countdown]);
 
   const handleVerify = async () => {
+    Keyboard.dismiss();
     if (otp.length < 4) {
       setError(t('Enter valid OTP code', 'ಸರಿಯಾದ OTP ಕೋಡ್ ನಮೂದಿಸಿ'));
       return;
@@ -48,8 +56,8 @@ export const OtpScreen: React.FC<OtpScreenProps> = ({
     setError('');
     setLoading(true);
     try {
-      await authApi.verifyOtp(phone, otp);
-      onSuccess();
+      const res = await authApi.verifyOtp(phone, otp, purpose);
+      onSuccess(res?.verificationToken);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || t('Invalid OTP code. Please try again.', 'ತಪ್ಪಾದ OTP ಕೋಡ್. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'));
     } finally {
@@ -59,63 +67,83 @@ export const OtpScreen: React.FC<OtpScreenProps> = ({
 
   const handleResend = async () => {
     if (countdown > 0) return;
+    setError('');
     try {
-      await authApi.sendOtp(phone);
+      await authApi.sendOtp(phone, purpose);
       setCountdown(30);
-    } catch {}
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          t('Could not resend OTP. Please try again.', 'OTP ಮರುಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.')
+      );
+    }
   };
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <TouchableOpacity onPress={onBack} style={styles.backBtn}>
-          <Text style={styles.backText}>← {t('back', 'ಹಿಂದಕ್ಕೆ')}</Text>
-        </TouchableOpacity>
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.8}>
+            <ArrowLeft size={18} color={COLORS.ink} strokeWidth={2.2} />
+            <Text style={styles.backText}>{t('back', 'ಹಿಂದಕ್ಕೆ')}</Text>
+          </TouchableOpacity>
 
-        <View style={styles.content}>
-          <Logo size={52} />
-          <Text style={styles.title}>{t('enterOtp', '6-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ')}</Text>
-          <Text style={styles.sub}>
-            {t('Sent to', 'ಕಳುಹಿಸಲಾದ ಸಂಖ್ಯೆ')}: <Text style={styles.bold}>{phone}</Text>
-          </Text>
+          <View style={styles.content}>
+            <Logo size={52} />
+            <Text style={styles.title}>{t('enterOtp', '6-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ')}</Text>
+            <Text style={styles.sub}>
+              {t('Sent to', 'ಕಳುಹಿಸಲಾದ ಸಂಖ್ಯೆ')}: <Text style={styles.bold}>{phone}</Text>
+            </Text>
 
-          {error ? <ErrorBanner message={error} onRetry={handleVerify} /> : null}
+            {error ? <ErrorBanner message={error} onRetry={handleVerify} /> : null}
 
-          <View style={styles.card}>
-            <Input
-              label={t('OTP Code', 'OTP ಕೋಡ್')}
-              placeholder="123456"
-              keyboardType="number-pad"
-              maxLength={6}
-              value={otp}
-              onChangeText={setOtp}
-              style={styles.otpInput}
-            />
+            <View style={styles.card}>
+              <Input
+                label={t('OTP Code', 'OTP ಕೋಡ್')}
+                placeholder="••••••"
+                keyboardType="number-pad"
+                returnKeyType="done"
+                onSubmitEditing={handleVerify}
+                maxLength={6}
+                value={otp}
+                onChangeText={setOtp}
+                style={styles.otpInput}
+              />
 
-            <Button
-              title={t('verifyOtp', 'OTP ಪರಿಶೀಲಿಸಿ')}
-              onPress={handleVerify}
-              variant="primary"
-              size="lg"
-              fullWidth
-              loading={loading}
-              disabled={otp.length < 4}
-            />
+              <Button
+                title={t('verifyOtp', 'OTP ಪರಿಶೀಲಿಸಿ')}
+                onPress={handleVerify}
+                variant="primary"
+                size="lg"
+                fullWidth
+                loading={loading}
+                disabled={otp.length < 4}
+              />
 
-            <TouchableOpacity
-              onPress={handleResend}
-              disabled={countdown > 0}
-              style={styles.resendBtn}
-            >
-              <Text style={[styles.resendText, countdown > 0 && styles.resendDisabled]}>
-                {countdown > 0
-                  ? `${t('Resend OTP in', 'ಮರುಕಳುಹಿಸಲು')} ${countdown}s`
-                  : t('Resend OTP', 'ಮತ್ತೆ OTP ಕಳುಹಿಸಿ')}
-              </Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleResend}
+                disabled={countdown > 0}
+                style={styles.resendBtn}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.resendText, countdown > 0 && styles.resendDisabled]}>
+                  {countdown > 0
+                    ? `${t('Resend OTP in', 'ಮರುಕಳುಹಿಸಿ')} ${countdown}s`
+                    : t('Resend OTP', 'ಮತ್ತೆ OTP ಕಳುಹಿಸಿ')}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -125,11 +153,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.paper,
   },
-  container: {
+  keyboard: {
     flex: 1,
-    padding: 24,
+  },
+  container: {
+    flexGrow: 1,
+    padding: SPACING.xl,
   },
   backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    paddingVertical: 4,
     marginBottom: 20,
   },
   backText: {

@@ -8,6 +8,74 @@ const { normalizePhoneNumber } = require("../utils/phoneUtils");
 
 const TEXTBEE_SEND_SMS_URL = "https://api.textbee.dev/api/v1/gateway/send-sms";
 const TEXTBEE_TIMEOUT_MS = 8000;
+const CONNECTOTP_SEND_URL = "https://api.connectotp.com/v1/otp";
+const CONNECTOTP_TIMEOUT_MS = 8000;
+
+async function sendViaConnectOtp({ recipientE164, otp, validMinutes = 5 }) {
+  const apiKey = String(process.env.CONNECTOTP_SECRET_KEY || "").trim();
+  if (!apiKey) {
+    return null;
+  }
+
+  const payload = JSON.stringify({
+    phone: recipientE164,
+    code: String(otp),
+    valid_minutes: Number(validMinutes) || 5
+  });
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(CONNECTOTP_SEND_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: payload,
+        signal: AbortSignal.timeout(CONNECTOTP_TIMEOUT_MS)
+      });
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (response.ok) {
+        return {
+          success: true,
+          provider: "connectotp",
+          messageId: data?.id ? String(data.id) : ""
+        };
+      }
+
+      const reason =
+        data?.error?.code ||
+        (response.status === 429
+          ? "rate_limited"
+          : response.status >= 400
+            ? `http_${response.status}`
+            : "malformed_response");
+      console.warn(`[SMS OTP] ConnectOTP delivery rejected (${reason}).`);
+      return { success: false, provider: "connectotp", reason };
+    } catch (err) {
+      const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
+      if (attempt === 0 && isTimeout) {
+        console.warn("[SMS OTP] ConnectOTP request timed out; retrying once.");
+        continue;
+      }
+      console.error("[SMS OTP] ConnectOTP dispatch failed:", err?.name || "network_error");
+      return {
+        success: false,
+        provider: "connectotp",
+        reason: isTimeout ? "timeout" : "network_error"
+      };
+    }
+  }
+
+  return { success: false, provider: "connectotp", reason: "timeout" };
+}
 
 async function sendViaTextBee({ recipientE164, otp }) {
   const apiKey = String(process.env.TEXTBEE_API_KEY || "").trim();
@@ -69,7 +137,7 @@ async function sendViaTextBee({ recipientE164, otp }) {
   return { success: false, provider: "textbee", reason: "timeout" };
 }
 
-async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
+async function sendSmsOtp({ phone, otp, purpose = "verification", validMinutes = 5 }) {
   const { phoneNumber: normalizedPhone, normalizedPhoneNumber: recipientE164 } =
     normalizePhoneNumber("+91", phone);
   const message = `Your UK RentServe verification code is ${otp}. Do not share it.`;
@@ -78,7 +146,13 @@ async function sendSmsOtp({ phone, otp, purpose = "verification" }) {
     console.log(`[SMS OTP DEV] Prepared OTP delivery (Purpose: ${purpose})`);
   }
 
-  // Primary SMS Gateway: TextBee.dev
+  // Primary SMS Gateway: ConnectOTP (when configured)
+  const connectOtpResult = await sendViaConnectOtp({ recipientE164, otp, validMinutes });
+  if (connectOtpResult?.success) {
+    return connectOtpResult;
+  }
+
+  // Secondary SMS Gateway: TextBee.dev
   const textbeeResult = await sendViaTextBee({ recipientE164, otp });
   if (textbeeResult) {
     if (textbeeResult.success) {

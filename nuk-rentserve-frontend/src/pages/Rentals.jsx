@@ -59,6 +59,15 @@ export default function Rentals() {
   }, [query, locationFilter]);
 
   useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileFiltersOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileFiltersOpen]);
+
+  useEffect(() => {
     const t = searchParams.get('type') || 'all';
     const q = searchParams.get('q') || '';
     const loc = searchParams.get('location') || '';
@@ -191,11 +200,11 @@ export default function Rentals() {
     user && ['owner', 'student', 'admin'].includes(user.role) ? '/add-property' : '/register/owner';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+    <div className="min-h-screen bg-[#FFFAF5] pb-12">
       {/* Page Header */}
       <div className="bg-white border-b border-[#E5E7EB] py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#64748B] mb-2.5">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#4B5563] mb-2.5">
             <Link to="/" className="hover:text-[#C8102E]">Home</Link>
             <ChevronRight size={12} />
             <span className="text-[#111827] font-semibold">Rentals</span>
@@ -203,10 +212,10 @@ export default function Rentals() {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
                 Rental Properties Across North Karnataka
               </h1>
-              <p className="text-xs sm:text-sm text-[#64748B] mt-1 max-w-2xl">
+              <p className="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-2xl">
                 Independent houses, apartments, single rooms, PGs, shops, and commercial properties.
               </p>
             </div>
@@ -223,14 +232,14 @@ export default function Rentals() {
           {/* Search Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-5">
             <div className="sm:col-span-5 relative">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#4B5563]" />
               <input
                 type="text"
                 aria-label="Search rental properties"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search title, 2BHK, PG, shop, landmark…"
-                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] outline-none focus:border-[#C8102E]"
+                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] focus:border-[#C8102E]"
               />
             </div>
 
@@ -242,15 +251,17 @@ export default function Rentals() {
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
                 placeholder="City, taluk or locality (e.g. Bagalkot, Hubballi)…"
-                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] outline-none focus:border-[#C8102E]"
+                className="w-full h-11 pl-10 pr-4 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] focus:bg-white text-sm text-[#111827] focus:border-[#C8102E]"
               />
             </div>
 
             <div className="sm:col-span-2 flex items-center gap-2">
               <button
                 type="button"
+                aria-expanded={mobileFiltersOpen}
+                aria-controls="rentals-filter-panel"
                 onClick={() => setMobileFiltersOpen((v) => !v)}
-                className="w-full h-11 px-3 rounded-lg border border-[#E5E7EB] bg-white text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 sm:hidden"
+                className="w-full h-11 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 sm:hidden"
               >
                 <Filter size={14} />
                 Filters
@@ -294,6 +305,7 @@ export default function Rentals() {
       {/* Filter Bar + Results */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div
+          id="rentals-filter-panel"
           className={`bg-white border border-[#E5E7EB] rounded-xl p-4 mb-6 ${
             mobileFiltersOpen ? 'block' : 'hidden sm:block'
           }`}
@@ -335,7 +347,7 @@ export default function Rentals() {
                 aria-label="Filter by monthly rent budget"
                 value={budgetId}
                 onChange={(e) => setBudgetId(e.target.value)}
-                className="bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] text-xs font-semibold rounded-lg px-3 py-2 outline-none focus:border-[#C8102E]"
+                className="bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] text-xs font-semibold rounded-lg px-3 py-2 focus:border-[#C8102E]"
               >
                 {BUDGET_RANGES.map((b) => (
                   <option key={b.id} value={b.id}>{b.label}</option>
@@ -343,12 +355,12 @@ export default function Rentals() {
               </select>
 
               <div className="flex items-center gap-1.5">
-                <ArrowUpDown size={14} className="text-[#64748B]" />
+                <ArrowUpDown size={14} className="text-[#4B5563]" />
                 <select
                   aria-label="Sort rental listings"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] text-xs font-semibold rounded-lg px-3 py-2 outline-none focus:border-[#C8102E]"
+                  className="bg-[#F8FAFC] border border-[#E5E7EB] text-[#111827] text-xs font-semibold rounded-lg px-3 py-2 focus:border-[#C8102E]"
                 >
                   <option value="newest">Sort: Recently Added</option>
                   <option value="rentAsc">Sort: Rent (Low to High)</option>

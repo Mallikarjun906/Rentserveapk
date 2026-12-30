@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Calendar, MapPin, CheckCircle2, XCircle,
   Wrench, Home, Phone, RefreshCw
@@ -10,6 +10,7 @@ import { Chip, EmptyState, ErrorBox, SpinnerOverlay, rupee } from '../components
 
 export default function MyBookings() {
   const user = readUser();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const isPartner = ['provider', 'owner', 'admin'].includes(user?.role);
 
@@ -18,6 +19,7 @@ export default function MyBookings() {
   const [mine, setMine] = useState([]);
   const [received, setReceived] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
 
   const load = async () => {
@@ -42,12 +44,15 @@ export default function MyBookings() {
   }, []);
 
   const updateStatus = async (id, status) => {
+    setBusyId(id);
     try {
       await api(`bookings/${id}/status`, { method: 'PATCH', body: { status } });
       showToast(`Booking ${status}.`, 'success');
       await load();
     } catch (err) {
       showToast(err.message || 'Unable to update booking status.', 'error');
+    } finally {
+      setBusyId('');
     }
   };
 
@@ -64,9 +69,9 @@ export default function MyBookings() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16">
-      <div className="bg-white border-b border-slate-200/80 py-6 sm:py-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FFFAF5] pb-12">
+      <div className="bg-white border-b border-[#E5E7EB] py-6 sm:py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="eyebrow">BOOKINGS &amp; VISITS</span>
@@ -125,7 +130,7 @@ export default function MyBookings() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         {error && <ErrorBox message={error} />}
 
         {loading ? (
@@ -139,11 +144,12 @@ export default function MyBookings() {
                 : b.propertyId?.title || 'Rental Booking';
               const partner = activeView === 'mine' ? (isService ? b.providerId : b.ownerId) : b.customerId;
               const dateVal = b.scheduledDate || b.requestedMoveInDate || b.createdAt;
+              const isRowBusy = busyId === b._id;
 
               return (
                 <article
                   key={b._id}
-                  className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs"
+                  className="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 shadow-2xs"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
                     <div>
@@ -155,47 +161,47 @@ export default function MyBookings() {
                           {b.status?.replace('_', ' ')}
                         </span>
                       </div>
-                      <h3 className="font-extrabold text-lg text-slate-900">{title}</h3>
+                      <h2 className="font-extrabold text-lg text-[#111827]">{title}</h2>
                     </div>
 
                     {b.propertyId?.rent != null && (
                       <div className="text-left sm:text-right">
-                        <span className="text-[10px] text-slate-400 uppercase font-bold block">Rent</span>
-                        <b className="text-base font-extrabold text-slate-900">{rupee(b.propertyId.rent)}/mo</b>
+                        <span className="text-[10px] text-[#4B5563] uppercase font-bold block">Rent</span>
+                        <b className="text-base font-extrabold text-[#111827]">{rupee(b.propertyId.rent)}/mo</b>
                       </div>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs mb-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 border-y border-[#E5E7EB] text-xs mb-4">
                     <div className="flex items-center gap-2">
                       <Calendar size={14} className="text-[#C8102E] shrink-0" />
                       <span>
-                        <small className="block text-slate-400">Date</small>
-                        <b className="text-slate-800">{dateVal ? new Date(dateVal).toLocaleDateString('en-IN') : 'Flexible'}</b>
+                        <small className="block text-[#4B5563]">Date</small>
+                        <b className="text-[#111827]">{dateVal ? new Date(dateVal).toLocaleDateString('en-IN') : 'Flexible'}</b>
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin size={14} className="text-[#C8102E] shrink-0" />
                       <span className="truncate">
-                        <small className="block text-slate-400">Location</small>
-                        <b className="text-slate-800 truncate">{b.location || b.propertyId?.location || 'North Karnataka'}</b>
+                        <small className="block text-[#4B5563]">Location</small>
+                        <b className="text-[#111827] truncate">{b.location || b.propertyId?.location || 'North Karnataka'}</b>
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
                       <span className="truncate">
-                        <small className="block text-slate-400">{activeView === 'mine' ? 'Partner' : 'Customer'}</small>
-                        <b className="text-slate-800 truncate">{partner?.name || 'Assigned upon confirmation'}</b>
+                        <small className="block text-[#4B5563]">{activeView === 'mine' ? 'Partner' : 'Customer'}</small>
+                        <b className="text-[#111827] truncate">{partner?.name || 'Assigned upon confirmation'}</b>
                       </span>
                     </div>
                   </div>
 
                   {b.message && (
-                    <p className="text-xs sm:text-sm text-slate-600 mb-4">{b.message}</p>
+                    <p className="text-xs sm:text-sm text-[#4B5563] mb-4">{b.message}</p>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                    <span className="text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <span className="text-xs text-[#4B5563]">
                       Created {new Date(b.createdAt).toLocaleString()}
                     </span>
 
@@ -204,13 +210,15 @@ export default function MyBookings() {
                         <>
                           <button
                             type="button"
+                            disabled={isRowBusy}
                             onClick={() => updateStatus(b._id, 'accepted')}
                             className="btn btn-small"
                           >
-                            Accept
+                            {isRowBusy ? 'Updating…' : 'Accept'}
                           </button>
                           <button
                             type="button"
+                            disabled={isRowBusy}
                             onClick={() => updateStatus(b._id, 'rejected')}
                             className="btn btn-small btn-outline"
                           >
@@ -222,18 +230,19 @@ export default function MyBookings() {
                       {activeView === 'mine' && b.status === 'pending' && (
                         <button
                           type="button"
+                          disabled={isRowBusy}
                           onClick={() => updateStatus(b._id, 'cancelled')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-[#C8102E] text-xs font-bold hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-[#C8102E] text-xs font-bold hover:bg-[#FDF2F4] transition-colors disabled:opacity-50"
                         >
                           <XCircle size={13} />
-                          Cancel
+                          {isRowBusy ? 'Cancelling…' : 'Cancel'}
                         </button>
                       )}
 
                       {partner?.phone && (
                         <a
                           href={`tel:${partner.phone}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#111827] hover:bg-slate-800 text-white text-xs font-bold transition-colors"
                         >
                           <Phone size={12} />
                           {partner.phone}
@@ -250,7 +259,9 @@ export default function MyBookings() {
             title="No bookings found"
             description="Your property viewing requests and service bookings will appear here."
             actionText="Explore Rentals"
-            onReset={() => {}}
+            onReset={() => navigate('/rentals')}
+            secondaryTo="/services"
+            secondaryText="Browse Services"
           />
         )}
 

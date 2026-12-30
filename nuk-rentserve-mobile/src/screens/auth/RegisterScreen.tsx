@@ -150,10 +150,10 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
         onBack={onBack || onLogin}
       />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboard}
       >
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {error ? <ErrorBanner message={error} onRetry={handleRegister} /> : null}
 
           {/* Form */}
@@ -161,23 +161,27 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             <Input
               label={t('fullName', 'ಪೂರ್ಣ ಹೆಸರು')}
               placeholder="e.g. Basavaraj Patil"
+              returnKeyType="next"
               value={name}
               onChangeText={setName}
             />
 
             <Input
               label={t('mobileNumber', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ')}
-              placeholder="98450 12345"
+              placeholder="10-digit mobile number"
               prefix="+91"
               keyboardType="phone-pad"
+              returnKeyType="next"
+              maxLength={10}
               value={phone}
               onChangeText={setPhone}
             />
 
             <Input
               label={t('emailAddress', 'ಇಮೇಲ್ ವಿಳಾಸ')}
-              placeholder="name@example.com"
+              placeholder="name@ukrentserve.in"
               keyboardType="email-address"
+              returnKeyType="next"
               autoCapitalize="none"
               value={email}
               onChangeText={setEmail}
@@ -187,6 +191,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
               label={t('password', 'ಗುಪ್ತಪದ (Password)')}
               placeholder="••••••••"
               secureTextEntry
+              returnKeyType="done"
               value={password}
               onChangeText={setPassword}
             />
@@ -208,6 +213,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
                   key={c}
                   style={[styles.cityChip, city === c && styles.cityChipActive]}
                   onPress={() => setCity(c)}
+                  activeOpacity={0.8}
                 >
                   <Text style={[styles.cityChipText, city === c && styles.cityChipTextActive]}>
                     {c}
@@ -229,6 +235,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
                   key={r}
                   style={[styles.roleChip, roleChoice === r && styles.roleChipActive]}
                   onPress={() => setRoleChoice(r as any)}
+                  activeOpacity={0.8}
                 >
                   <Text style={[styles.roleChipText, roleChoice === r && styles.roleChipTextActive]}>
                     {r}
@@ -244,7 +251,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
               activeOpacity={0.8}
             >
               <View style={[styles.checkbox, termsAcceptedLocal && styles.checkboxActive]}>
-                {termsAcceptedLocal && <Check size={14} color={COLORS.brand} />}
+                {termsAcceptedLocal && <Check size={14} color={COLORS.white} strokeWidth={3} />}
               </View>
               <Text style={styles.termsText}>
                 {t('acceptTermsPrefix', 'ನಾನು')}{' '}
@@ -274,7 +281,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             <Text style={styles.footerText}>
               {t('Already registered?', 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?')}{' '}
             </Text>
-            <TouchableOpacity onPress={onLogin}>
+            <TouchableOpacity onPress={onLogin} activeOpacity={0.8}>
               <Text style={styles.loginLink}>{t('Sign In', 'ಲಾಗಿನ್ ಆಗಿ')}</Text>
             </TouchableOpacity>
           </View>
@@ -293,7 +300,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scroll: {
-    padding: 24,
+    padding: 20,
     flexGrow: 1,
   },
   header: {
